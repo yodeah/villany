@@ -85,7 +85,7 @@ const faultLabels = {
   series:pair('Two loads share one series path','Két fogyasztó közös soros ágon'),
   short:pair('A switch connects + to − without a load','Egy kapcsoló fogyasztó nélkül köti össze a + és − pontot')
 };
-function detectiveBoard(index) {
+export function detectiveBoard(index) {
   const board = houseStarter(index === 0 ? 'fault' : 'example');
   if (index === 1) board.wires = [['0:0','1:0'],['1:1','2:0'],['2:1','3:0'],['3:1','4:0'],['4:1','0:1']];
   if (index === 2) {

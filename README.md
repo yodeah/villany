@@ -6,4 +6,4 @@ Current School is a bilingual electricity course with an offline circuit worksho
 
 Run `npm ci`, then `npm run build`. The build bundles React, the course, and its styles into the standalone `index.html`. Edit the files in `src/` and rebuild to update it.
 
-Run `npm test` to check the circuit solver and the two-lamp design test.
+Run `npm test` to check the circuit solver, the design test for each workshop mode, circuit tracing, and review scheduling.

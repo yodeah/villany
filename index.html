@@ -1,0 +1,1863 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17241f">
+<title>Current School · Home electricity</title>
+<style>
+:root{color-scheme:light;--ink:#17241f;--forest:#20392d;--paper:#f7f7ef;--white:#fffefa;--yellow:#f4de64;--line:#d8ddd1;--muted:#4e6056;--green:#dbe9d6;--red:#842e23;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #a34b16;outline-offset:3px}button,a,input{touch-action:manipulation}a{color:inherit}h1,h2,h3,p{margin:0}p{line-height:1.57}.skip{position:absolute;z-index:10;left:.5rem;top:.5rem;transform:translateY(-150%);background:var(--white);padding:.7rem}.skip:focus{transform:none}
+.top{background:var(--ink);color:var(--white);border-bottom:1px solid #ffffff29}.top-inner{max-width:1440px;margin:auto;min-height:74px;display:flex;justify-content:space-between;align-items:center;padding:.7rem clamp(1rem,4vw,3.5rem);gap:1rem}.brand{display:flex;align-items:center;gap:.65rem;background:none;color:inherit;border:0;padding:0;text-align:left;font-weight:800;font-size:1.12rem;letter-spacing:-.025em}.brand i{width:34px;height:34px;display:grid;place-items:center;background:var(--yellow);border-radius:8px;color:var(--ink);font-style:normal;font-size:1.25rem}.lang{border:1px solid #ffffff55;background:transparent;color:inherit;padding:.55rem .8rem;border-radius:8px;white-space:nowrap;font-size:.875rem;font-weight:700;min-height:42px}.lang:hover{background:#ffffff19}
+.shell{display:grid;grid-template-columns:244px minmax(0,1fr);max-width:1440px;margin:auto;min-height:calc(100vh - 75px)}.rail{background:#eef0e6;border-right:1px solid var(--line);padding:2rem 1rem 1.5rem;display:flex;flex-direction:column;gap:1.35rem}.rail-group{display:grid;gap:.25rem}.nav-heading,.eyebrow{font-size:.81rem;font-weight:800;letter-spacing:.10em;text-transform:uppercase}.nav-heading{color:var(--muted);padding:0 .65rem .36rem}.nav-btn{display:flex;align-items:center;text-align:left;gap:.62rem;width:100%;min-height:43px;padding:.48rem .65rem;border:1px solid transparent;border-radius:8px;color:var(--forest);background:transparent;font-weight:650;font-size:.89rem}.nav-btn:hover{background:#e2e8db}.nav-btn[aria-current=page]{background:var(--white);border-color:#cbd3c4;color:var(--ink);box-shadow:0 1px 2px #18241d0e}.nav-icon{display:inline-grid;place-items:center;min-width:1.35rem;color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}.nav-done{margin-left:auto;color:#276740}.progress-box{background:var(--forest);color:var(--white);border-radius:12px;padding:.9rem;margin-top:.4rem}.progress-box p{font-size:.83rem;color:#e1ebdd}.progress-line{display:flex;justify-content:space-between;gap:.45rem;font-weight:750;font-size:.89rem;margin-bottom:.55rem}.track{height:8px;border-radius:12px;background:#ffffff36;overflow:hidden;margin-bottom:.5rem}.fill{height:100%;background:var(--yellow);border-radius:12px}.save-warning{margin:.7rem 0!important;color:#ffe490!important}
+main{padding:clamp(1.1rem,4vw,3.15rem);min-width:0}.main-inner{max-width:1050px;margin:auto}.hero{display:grid;grid-template-columns:1.18fr 1fr;align-items:stretch;background:var(--yellow);border:1px solid #b8a539;border-radius:17px;overflow:hidden;min-height:355px}.hero-copy{padding:clamp(1.45rem,4vw,3.15rem);align-self:center}.hero .eyebrow{color:#39432e;margin-bottom:.7rem}h1{font-size:clamp(2.4rem,5.1vw,4.65rem);line-height:.96;letter-spacing:-.065em;font-weight:850;overflow-wrap:break-word}.hero p{margin:1.15rem 0 1.4rem;max-width:34rem;color:#28382f}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:44px;gap:.4rem;padding:.6rem 1rem;border:1px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--white);font-weight:750;text-decoration:none}.btn:hover:not(:disabled){background:#335344}.btn.secondary{background:var(--white);color:var(--ink);border-color:#aab5a8}.btn.secondary:hover:not(:disabled){background:var(--green)}
+.hero-art{position:relative;min-height:230px;display:grid;place-items:center;background-color:#233c30;background-image:linear-gradient(#e2f3b81d 1px,transparent 1px),linear-gradient(90deg,#e2f3b81d 1px,transparent 1px);background-size:24px 24px;isolation:isolate}.art-frame{width:76%;max-width:340px;aspect-ratio:1.32;position:relative;display:grid;place-items:center}.art-frame:before,.art-frame:after{content:"";position:absolute;inset:13% 7%;border:2px solid #f4de64;border-radius:3px}.art-frame:after{inset:2% 0;border:1px solid #f4de6460}.art-bulb{border-radius:50%;width:39%;aspect-ratio:1;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-size:clamp(2rem,5vw,5rem);box-shadow:0 0 45px #f4de644e;z-index:1}.terminal{position:absolute;width:13px;height:13px;border:2px solid var(--yellow);background:#233c30;border-radius:50%;z-index:1}.terminal:nth-of-type(2){top:11%;left:5%}.terminal:nth-of-type(3){top:11%;right:5%}.terminal:nth-of-type(4){bottom:11%;left:5%}.terminal:nth-of-type(5){bottom:11%;right:5%}.art-label{position:absolute;color:#f4de64;background:#233c30;font:700 .85rem ui-monospace,monospace;padding:0 .4rem;z-index:1}.art-label.volts{top:10%;left:19%}.art-label.ohms{bottom:10%;right:18%}
+.notice{display:flex;align-items:flex-start;gap:.75rem;background:#eeeede;border:1px solid #d7d9c4;border-radius:10px;padding:.9rem 1rem;margin-top:1.1rem;font-size:.94rem}.notice b{color:var(--forest)}.notice-mark{font-size:1.12rem;font-weight:bold}.section{margin-top:2rem}.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.7rem;flex-wrap:wrap;margin-bottom:.8rem}h2{font-size:clamp(1.45rem,3.2vw,2.16rem);letter-spacing:-.045em;line-height:1.15}h3{font-size:1.14rem;line-height:1.25;letter-spacing:-.016em}.muted{color:var(--muted)}.section-heading p,.small{font-size:.88rem}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:.48rem;padding:1rem;background:var(--white);border:1px solid var(--line);border-radius:12px;color:var(--ink);min-width:0}.card:hover{border-color:#627d66;background:#fefff7}.card p{font-size:.91rem;color:var(--muted)}.card-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.15rem}.tile{display:inline-grid;place-items:center;min-width:37px;height:35px;padding:0 .35rem;border-radius:7px;background:var(--green);font:800 .9rem ui-monospace,monospace;color:var(--forest)}.badge{border-radius:20px;background:#eef0e6;padding:.24rem .59rem;font-size:.8rem;color:var(--forest);font-weight:750}.badge.done{background:#dbe9d6}
+.page-head{margin-bottom:1.35rem}.page-head h1{font-size:clamp(2rem,5vw,3.7rem);line-height:1.04;margin:.38rem 0 .65rem}.page-head p{max-width:48rem}.panel{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:clamp(1rem,3vw,1.65rem);margin:0 0 .85rem}.panel h2,.panel h3{margin-bottom:.55rem}.panel p+p{margin-top:.45rem}.lesson-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.lesson-grid .panel{margin:0}.example{border-left:4px solid #8ba586;margin-top:.85rem}.toolbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:1rem}.status{font-size:.92rem;font-weight:750}.quiz{margin-top:1.2rem}.quiz fieldset{min-width:0;border:0;border-top:1px solid var(--line);margin:1rem 0 0;padding:.9rem 0 0}.quiz legend{padding:0 .45rem 0 0;font-weight:750;line-height:1.4}.choice{display:flex;gap:.65rem;align-items:flex-start;border:1px solid var(--line);border-radius:8px;margin:.4rem 0;padding:.55rem .7rem;min-height:42px;line-height:1.45}.choice:has(input:checked){background:#eff4e9;border-color:#829b83}.choice input{margin:.29rem 0 0;accent-color:#315942}.feedback{border-radius:7px;padding:.55rem .7rem;font-size:.92rem;margin-top:.5rem}.feedback.good{background:#e3f0df;color:#1e4a2d}.feedback.bad{background:#f8e8e2;color:var(--red)}.result{background:#ecf0e6;border-radius:8px;padding:.7rem .9rem;margin-top:.7rem;scroll-margin-top:1rem}.lab-layout{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}.controls{display:grid;gap:.85rem}.controls label{display:flex;justify-content:space-between;gap:.5rem;font-weight:700}.controls input[type=range]{width:100%;accent-color:#385c47;min-height:30px}.readout{display:grid;gap:.4rem;background:var(--forest);color:white;border-radius:10px;padding:1rem;margin-top:.95rem}.readout strong{font:750 clamp(1.15rem,3vw,1.65rem) ui-monospace,monospace;color:var(--yellow)}.devices{display:grid;gap:.45rem}.devices label{justify-content:flex-start;align-items:center;font-weight:600;border-bottom:1px solid var(--line);padding:.35rem 0}.devices input{accent-color:#385c47;width:1.1rem;height:1.1rem}.reference summary{cursor:pointer;font-weight:750}.reference p{margin-top:.45rem}.source-links{display:grid;gap:.55rem;padding-left:1.25rem}.source-links a{color:#245440}.mobile-nav{display:none}
+@media(max-width:900px){.shell{grid-template-columns:200px minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:300px}}
+@media(max-width:680px){.top-inner{min-height:62px}.shell{display:block}.rail{padding:.65rem 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem;border-right:0;border-bottom:1px solid var(--line)}.rail:not(.expanded) .rail-group,.rail:not(.expanded) .progress-box{display:none}.mobile-nav{display:flex;justify-content:space-between;gap:.65rem;align-items:center;border:0;background:transparent;text-align:left;color:var(--ink);min-height:40px;padding:0;font-weight:750}.mobile-nav span:last-child{font-size:.85rem;color:var(--muted)}.hero{grid-template-columns:1fr}.hero-art{min-height:170px}.art-frame{width:48%;max-width:220px}.hero-copy{padding:1.4rem}.lesson-grid,.lab-layout{grid-template-columns:1fr}}
+@media(max-width:370px){.cards{grid-template-columns:1fr}}
+
+.nav-count{margin-left:auto;border-radius:99px;background:#f4de64;color:var(--ink);min-width:1.55rem;text-align:center;padding:.15rem .35rem;font-size:.77rem}
+.study-panel{border-top:4px solid #77977e}.study-panel .section-heading h2,.concept-panel .section-heading h3{margin:0}.concept-panel>.badge{display:inline-block;margin-bottom:.55rem}.concept-panel>.btn{margin-top:.85rem}.badge.familiar{background:#dbe9d6}.badge.needs{color:#772820;background:#f8e8e2}.badge.due{background:#f7edaf;color:#3e3818}.badge.learning{background:#e2eae9}.hint{background:#eef0e6;border-left:4px solid #819886;border-radius:6px;padding:.75rem .9rem;margin-top:.75rem}.hint p{margin-top:.25rem}.exercise{margin-top:.7rem}.exercise fieldset{margin-top:.6rem}.exercise legend{font-size:1.07rem}.study-panel :focus-visible{scroll-margin:1rem}.challenge{background:#eef2e9;border-color:#c3d1c0}.challenge .feedback:empty{display:none}.diagram{display:block;width:100%;height:auto;max-height:16rem;background:#20392d;border-radius:9px}.diagram-output{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.55rem}.diagram-output span{border-radius:6px;background:#edf1e8;padding:.35rem .6rem;font-weight:650}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.house-home{margin:.65rem 0 0;display:flex;gap:.5rem;flex-wrap:wrap}.house-home .btn{border-color:#625c30;background:#fff9cb;color:var(--ink)}.house-home .btn:hover{background:#fff4ac}
+.house-modes{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}.house-tool{background:#fffefa;border:1px solid #aab7a9;border-radius:7px;color:#20392d;padding:.5rem .65rem;font-weight:700;min-height:40px;font-size:.88rem;line-height:1.2}.house-tool:hover:not(:disabled){background:#eff3e6}.house-tool[aria-current],.house-tool[aria-pressed=true]{background:#e3ecd9;border-color:#6a8f72;color:#153d26}.house-tool[data-primary]{background:#234233;border-color:#234233;color:#fffefa}.house-tool[data-primary]:hover:not(:disabled){background:#365b45}
+.house-mission{display:flex;justify-content:space-between;gap:.9rem;align-items:flex-start;border-left:4px solid #759377}.house-mission h2{font-size:1.4rem}.house-mission p{max-width:64ch}.house-actions{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}.house-hint{margin-top:.55rem;padding:.65rem .7rem;background:#eef2e5;border-radius:6px}
+.house-workspace{display:grid;grid-template-columns:minmax(155px,190px) minmax(0,1fr);gap:.8rem;align-items:start}.house-kit{margin:0;padding:.85rem}.house-kit h2{font-size:1.11rem}.house-tray{display:grid;grid-template-columns:1fr;gap:.4rem;margin:.75rem 0}.house-tray .house-tool{touch-action:none;cursor:grab;display:flex;align-items:center;gap:.48rem;text-align:left;padding:.45rem .52rem;min-height:43px}.house-tray .house-tool span:first-child{min-width:1.75rem;height:1.65rem;border-radius:5px;display:grid;place-items:center;color:#244632;background:#e4ece0;font:800 1.1rem system-ui}.house-tools{display:grid;gap:.38rem;border-top:1px solid var(--line);padding-top:.7rem}.house-inspector{border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem;display:flex;gap:.3rem;flex-wrap:wrap}.house-inspector p{flex-basis:100%;font-size:.88rem}
+.house-board-wrap{border:1px solid #9bac9d;border-radius:12px;overflow:hidden;background:#fffefa;min-width:0}.house-board-bar{background:#20392d;color:#fffefa;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.55rem .7rem}.house-board-bar strong{flex:1;min-width:9rem;font-size:.83rem}.house-board-bar .house-tool{min-height:35px;padding:.4rem .5rem;font-size:.78rem}.house-current{font:700 .8rem ui-monospace,monospace;color:#f4de64;white-space:nowrap}.house-board-foot{padding:.6rem .75rem;color:#314b3c;font-size:.85rem}.meter-readout{margin-top:.35rem;color:#5d3215}
+.house-plan{position:relative;isolation:isolate;height:clamp(350px,43vw,465px);background:#f6f5e6}.house-rooms,.house-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.house-rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;background:#809486;border:5px solid #809486}.house-room{background-color:#f1f0df;background-image:linear-gradient(#718a711c 1px,transparent 1px),linear-gradient(90deg,#718a711c 1px,transparent 1px);background-size:18px 18px;position:relative;overflow:hidden}.house-room span{position:relative;display:inline-block;margin:.5rem .48rem;padding:.2rem .35rem;background:#fffdf3;border:1px solid #c6d0bf;border-radius:4px;color:#274238;font-size:clamp(.67rem,1.3vw,.82rem);font-weight:800;line-height:1.1}.house-room i{position:absolute;display:block;opacity:.62;border:2px solid #b6c4ac;z-index:-1}.room-0 i{width:34%;height:24%;top:61%;left:32%;border-radius:50% / 12%}.room-1 i{width:50%;height:22%;top:53%;left:28%;border-radius:15px;box-shadow:inset 0 5px #d8deca,inset 0 -5px #d8deca}.room-2 i{border-radius:2px;width:40%;height:29%;left:30%;top:37%;background:repeating-linear-gradient(90deg,#dbe2cc 0 12px,#eff0df 12px 14px)}.room-3 i{width:43%;height:28%;top:42%;left:42%;border-radius:4px;box-shadow:-11px 0 #dbe2cc}.house-rooms{z-index:-2}.house-room{isolation:isolate}.house-wires{z-index:-1}
+.house-part,.house-slot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%)}.house-part{width:clamp(47px,14%,96px);height:43px;border:1px solid #6d8b78;border-radius:8px;background:#fffef5;box-shadow:0 2px 6px #14281c2b;z-index:1}.house-part:focus-within,.house-part:hover{z-index:3}.house-part.part-selected{border-color:#20392d;box-shadow:0 0 0 2px #d0dfb8,0 2px 6px #14281c2b}.part-body{width:100%;height:100%;border:0;border-radius:inherit;background:transparent;color:#213c2d;display:grid;justify-items:center;align-content:center;gap:1px;padding:0 3px;font-size:.69rem;font-weight:750}.part-body b{font-size:1.06rem;line-height:1}.type-source{background:#253f33;border-color:#253f33}.type-source .part-body{color:#fff4ab}.type-lamp.part-active .part-body{background:var(--lamp-color);box-shadow:0 0 calc(6px + 17px * var(--strength)) #e5b93c9c}.type-fan.part-active .part-body{background:#d2eddb}.type-fan.part-active b{animation:house-fan 2s linear infinite}@keyframes house-fan{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.type-fan.part-active b{animation:none}}
+.part-label{position:absolute;top:100%;padding-top:.14rem;white-space:nowrap;left:50%;transform:translateX(-50%);font-size:clamp(.63rem,1.2vw,.74rem);font-weight:700;pointer-events:none;color:#263d30;text-shadow:0 0 4px #fffefa,0 0 3px #fffefa}.part-grip{position:absolute;right:-1px;top:-15px;min-width:27px;height:19px;border:1px solid #8fa598;border-radius:5px;background:#f5f7ea;color:#344d3d;line-height:.85;font-weight:800;padding:0;touch-action:none;cursor:grab;z-index:2}
+.house-pin{position:absolute;top:50%;transform:translate(-50%,-50%);width:24px;height:29px;border:0;border-radius:20px;background:transparent;color:#fffefa;padding:0;font-weight:800;font-size:.75rem;display:grid;place-items:center;touch-action:none;z-index:3}.house-pin::before{content:"";position:absolute;z-index:-1;display:block;width:13px;height:13px;border-radius:50%;background:#234c3f;border:2px solid #fffef5;box-shadow:0 0 0 1px #37564b}.house-pin.pin-0{left:0}.house-pin.pin-1{left:100%}.type-junction .house-pin.pin-0{left:50%;top:0}.type-source .house-pin::before{width:17px;height:17px}.house-pin:hover::before,.house-pin.marked::before{box-shadow:0 0 0 3px #ae670d}.house-pin.probe-0::before{background:#a33428}.house-pin.probe-1::before{background:#25231f}.house-toggle{width:24px;height:13px;border-radius:15px;background:#bfc8ba;position:relative;display:block}.house-toggle::before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:white;top:2px;left:2px}.house-toggle.is-on{background:#35724e}.house-toggle.is-on::before{left:13px}
+.house-slot{z-index:0;visibility:hidden;opacity:0;pointer-events:none;width:38px;height:38px;border:1px dashed #6b8e72;border-radius:8px;font-size:1.24rem;background:#fafff2;color:#335e45;padding:0}.house-plan.show-slots .house-slot{visibility:visible;opacity:.9;pointer-events:auto}.house-plan.show-slots .house-slot:hover,.house-slot.drop-target,.house-slot:focus-visible{background:#f4de64}
+.house-list{margin:.75rem 0;padding:.75rem 1rem}.house-list ul{padding:0;margin:.4rem 0 0;list-style:none}.house-list li{display:flex;justify-content:space-between;align-items:center;gap:.45rem;font-size:.87rem;border-top:1px solid var(--line);padding:.35rem 0}.house-list li button{flex-shrink:0}.house-model{margin-top:.75rem}.house-drag-wire{position:fixed;z-index:19;height:3px;background:#ac671b;pointer-events:none;transform-origin:left center;box-shadow:0 0 0 1px #fff9e3}.house-ghost{position:fixed;z-index:20;top:0;left:0;pointer-events:none;background:#20392d;color:#fffefa;border:1px solid #afcbad;border-radius:7px;padding:.45rem .6rem;font-size:.85rem;font-weight:750;box-shadow:0 3px 12px #14281c45}
+@media(max-width:970px){.house-workspace{grid-template-columns:minmax(0,1fr)}.house-tray,.house-tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.house-tray,.house-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.house-mission{display:block}.house-actions{margin-top:.65rem;justify-content:flex-start}.house-plan{height:355px}.house-list li{font-size:.78rem}.house-list .house-tool{font-size:.77rem}}
+.house-lesson{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}.house-lesson h2,.house-learning h2{font-size:1.32rem}.house-learning{border-left:4px solid #728d76}.house-selects{display:flex;gap:.65rem;flex-wrap:wrap;margin:.6rem 0}.house-selects label{display:grid;gap:.25rem;font-size:.86rem;font-weight:700}.house-selects select{min-height:42px;padding:.4rem;background:#fffefa;border:1px solid #90a28f;border-radius:6px;color:var(--ink);font:inherit}.house-checks{list-style:none;padding:0;display:grid;gap:.35rem;margin:.75rem 0}.house-checks li{padding:.52rem .7rem;border:1px solid var(--line);border-radius:8px}.house-checks .badge{margin-inline-start:.5rem}.house-failed-row,.house-hints li{background:#fff3dd}.house-hints{padding-left:1.55rem}.house-hints li{padding:.35rem .5rem;margin:.35rem 0;border-radius:5px}.house-part.house-failed-part{outline:3px solid #9a4921;outline-offset:3px}.house-failed-room{box-shadow:inset 0 0 0 4px #a9582f}.house-replay-banner{background:#f8eaca;border:1px solid #cfae79;padding:.55rem .8rem;border-radius:8px;margin:.65rem 0;color:#563519}
+.circuit-review-diagram{white-space:pre-wrap;background:#e8eee1;border:1px solid #b2c3ad;border-radius:8px;padding:.7rem;line-height:1.55;color:#1b3a28}
+.compare-diagram{display:flex;gap:.45rem;margin-top:.7rem;align-items:stretch}.compare-parallel{flex-direction:column}.compare-path{flex:1;display:grid;gap:.4rem;justify-items:center;text-align:center;padding:.65rem;border:2px solid #799484;background:#eef4e8;border-radius:8px;font-size:.81rem}.compare-lamp{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#c9d2c8;color:#233c30;font-size:1.15rem}.compare-dim{background:#f6eea4}.compare-bright{background:#f4de64;box-shadow:0 0 12px #fbcb4a}
+.job-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:.5rem;background:#809486;border-radius:10px}.job-map .panel{margin:0;border:0;background:#f5f5e8}.job-map .panel h2{font-size:clamp(1rem,2.4vw,1.45rem)}.job-map .panel p{font-size:.9rem}@media(max-width:390px){.job-map .panel{padding:.75rem}.job-map .toolbar{margin-top:.65rem}}
+.house-trace-open{margin:.5rem 0}.house-pin.trace-pin::before{background:#543bd1;box-shadow:0 0 0 3px #d5ccff}
+.prediction-supply{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.house-board-wrap{scroll-margin-top:.65rem}.house-replay-workspace{grid-template-columns:minmax(0,1fr)}.house-replay-bar{background:#f8eaca;color:#563519}.house-replay-bar .house-tool{border-color:#b99655}
+@media(max-width:970px){.house-kit{display:contents}.house-palette,.house-edit-controls{border:1px solid var(--line);border-radius:8px;padding:.65rem .75rem;background:var(--white)}.house-palette{grid-row:1;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px #20392d19}.house-palette h2{margin-bottom:.2rem;font-size:1rem}.house-palette .house-tray{margin:.45rem 0 0}.house-edit-controls{grid-row:3}.house-edit-controls .house-tools{border-top:0;padding:0}.house-board-wrap{grid-row:2;scroll-margin-top:9rem}.house-replay-workspace .house-board-wrap{grid-row:1;scroll-margin-top:.65rem}}
+@media(max-width:560px){.house-palette .house-tray{grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}.house-palette .house-tool{display:grid;justify-items:center;align-content:center;gap:.12rem;text-align:center;padding:.3rem .1rem;font-size:.73rem;min-height:48px;overflow-wrap:anywhere}.house-palette .house-tool span:first-child{width:auto;height:1.35rem}.house-modes{gap:.3rem}.house-modes .house-tool{min-height:36px;font-size:.8rem;padding:.38rem .48rem}}
+</style>
+</head>
+<body>
+<a href="#content" class="skip" id="skip"></a>
+<header class="top"><div class="top-inner"><button class="brand" type="button" data-page="home"><i aria-hidden="true">ϟ</i><span>Current School</span></button><button class="lang" id="language" type="button"></button></div></header>
+<div class="shell"><aside class="rail" id="rail"></aside><main id="content" tabindex="-1"><div class="main-inner" id="screen"></div><span class="sr-only" id="house-announcer" role="status"></span></main></div>
+<noscript>Enable JavaScript to use the course. / A tanfolyamhoz engedélyezd a JavaScriptet.</noscript>
+<script>
+'use strict';
+const pair = (english, hungarian) => ({en: english, hu: hungarian});
+const section = (title, body) => ({title, body});
+const question = (prompt, options, answer, why) => ({prompt, options, answer, why});
+const lessons = [
+{
+  title: pair("Safety first", "Első a biztonság"), icon: "!",
+  summary: pair("Recognize electrical hazards and choose a safe response.", "Ismerd fel a villamos veszélyeket, és válassz biztonságos teendőt."),
+  concepts: [
+    section(pair("Shock, heat and fire", "Áramütés, hő és tűz"), pair("Current through the body can cause serious injury. Damaged insulation can expose energized parts. Loose or damaged connections can overheat even when the appliance seems to work. Water and damp skin increase shock risk.", "A testen átfolyó áram súlyos sérülést okozhat. A sérült szigetelés miatt feszültség alatt álló részek válhatnak hozzáférhetővé. A laza vagy sérült kötések akkor is túlmelegedhetnek, ha a készülék működik. A víz és a nedves bőr növeli az áramütés veszélyét.")),
+    section(pair("Separate observation from repair", "A megfigyelés és a javítás határa"), pair("Use equipment as intended and look for damage from the outside. Leave fixed wiring, exposed conductors and live measurements to a qualified electrician. A switch in the off position alone cannot establish that wiring is safe to touch.", "A berendezést rendeltetésszerűen használd, és csak kívülről keress látható sérülést. A rögzített vezetékhálózatot, a szabadon lévő vezetőket és a feszültség alatti mérést bízd villanyszerelőre. A kapcsoló kikapcsolt állása önmagában nem igazolja, hogy a vezeték biztonságosan érinthető."))
+  ],
+  example: pair("An outlet crackles and smells burnt. Stop using it and arrange an electrician’s inspection. If there is smoke or fire, leave the area and call emergency services from a safe place.", "Egy aljzat serceg, és égett szaga van. Ne használd tovább, és vizsgáltasd meg villanyszerelővel. Füst vagy tűz esetén hagyd el a veszélyes területet, és biztonságos helyről hívd a segélyhívót."),
+  questions: [
+    question(pair("What is the appropriate response to a crackling outlet?", "Mi a teendő, ha serceg az aljzat?"), pair(["Try a different appliance in it","Stop using it and arrange an inspection","Open it to check the wires"],["Próbálj ki benne egy másik készüléket","Ne használd, és vizsgáltasd meg","Nyisd ki, és nézd meg a vezetékeket"]),1,pair("Crackling can indicate arcing or a damaged connection.", "A sercegés ívképződésre vagy sérült kötésre utalhat.")),
+    question(pair("What does turning off a light switch establish?", "Mit igazol a lámpakapcsoló lekapcsolása?"), pair(["That every wire in the fitting is safe","That the whole circuit is isolated","Only that the switch is in its off position"],["Minden vezeték biztonságosan érinthető a lámpában","A teljes áramkör le van választva","Csak azt, hogy a kapcsoló kikapcsolt állásban van"]),2,pair("A wall switch alone cannot verify isolation.", "A fali kapcsoló önmagában nem igazolja a leválasztást.")),
+    question(pair("There is smoke coming from electrical equipment. What comes first?", "Füst jön egy elektromos berendezésből. Mi az első teendő?"), pair(["Leave the danger area and call emergency services from safety","Throw water onto the equipment","Open the equipment to look for the source"],["Hagyd el a veszélyes területet, és biztonságos helyről hívd a segélyhívót","Önts vizet a berendezésre","Nyisd fel a berendezést, és keresd meg a forrást"]),0,pair("Prioritize getting people away and calling for help.", "Első az emberek biztonsága és a segítséghívás."))
+  ]
+},
+{
+  title: pair("Electricity fundamentals", "Az elektromosság alapjai"), icon:"V",
+  summary: pair("Understand voltage, current, resistance, power and energy.", "Értsd meg a feszültséget, áramot, ellenállást, teljesítményt és energiát."),
+  concepts: [
+    section(pair("Voltage, current and resistance", "Feszültség, áram és ellenállás"), pair("Voltage is a difference in electric potential, measured in volts (V). Current is the rate of charge flow, measured in amperes (A). Resistance opposes current, measured in ohms (Ω). For an ideal resistor, current equals voltage divided by resistance: I = V ÷ R.", "A feszültség két pont villamos potenciáljának különbsége, mértékegysége a volt (V). Az áramerősség megmutatja, mennyi töltés halad át időegység alatt, mértékegysége az amper (A). Az ellenállás akadályozza az áramot, mértékegysége az ohm (Ω). Ideális ellenállásnál I = U ÷ R.")),
+    section(pair("Power and energy", "Teljesítmény és energia"), pair("Power measures the rate at which energy is transferred, in watts (W). For the simple DC resistor in this course, P = V × I. Energy is power multiplied by time. A device drawing 1 kW continuously for 2 hours uses 2 kWh. Convert watts to kilowatts by dividing by 1,000 before multiplying by hours.", "A teljesítmény az energiaátadás üteme, mértékegysége a watt (W). A tanfolyam egyszerű egyenáramú ellenállásánál P = U × I. Az energia a teljesítmény és az idő szorzata. Egy 1 kW-os készülék 2 óra folyamatos működés alatt 2 kWh energiát használ. Az órákkal való szorzás előtt oszd el a wattban megadott teljesítményt 1000-rel, hogy kilowattot kapj."))
+  ],
+  example: pair("In the simulator, set 6 V across a 12 Ω resistor. The model gives 0.5 A and 3 W. Double the resistance at the same voltage and compare the readings.", "A szimulátorban állíts be 6 V feszültséget egy 12 Ω-os ellenálláson. Az eredmény 0,5 A és 3 W. Duplázd meg az ellenállást változatlan feszültség mellett, és hasonlítsd össze az értékeket."),
+  lab: "ohm",
+  questions:[
+    question(pair("What is the current through an ideal 12 Ω resistor at 6 V?", "Mekkora az áram egy ideális 12 Ω-os ellenálláson 6 V feszültségnél?"),pair(["2 A","0.5 A","72 A"],["2 A","0,5 A","72 A"]),1,pair("Divide voltage by resistance: 6 ÷ 12 = 0.5 A.", "Oszd el a feszültséget az ellenállással: 6 ÷ 12 = 0,5 A.")),
+    question(pair("Which unit measures energy used over time?", "Melyik mértékegység adja meg az idő alatt felhasznált energiát?"),pair(["Ampere","Watt","Kilowatt-hour"],["Amper","Watt","Kilowattóra"]),2,pair("A kilowatt-hour is power multiplied by time.", "A kilowattóra teljesítmény és idő szorzata.")),
+    question(pair("What happens to current when resistance doubles at fixed voltage?", "Mi történik az áramerősséggel, ha az ellenállás megduplázódik, a feszültség pedig állandó?"),pair(["It halves","It doubles","It stays the same"],["A felére csökken","Megduplázódik","Változatlan marad"]),0,pair("An ideal resistor follows I = voltage ÷ resistance.", "Ideális ellenállásnál az áramerősség a feszültség és az ellenállás hányadosa."))
+  ]
+},
+{
+  title: pair("How circuits work", "Az áramkörök működése"), icon:"⎍",
+  summary: pair("Follow a closed loop and compare series and parallel circuits.", "Kövesd a zárt áramutat, és hasonlítsd össze a soros és párhuzamos kapcsolást."),
+  concepts: [
+    section(pair("A path back to the source", "Zárt út az áramforráshoz"), pair("A simple circuit contains a source, a load and a conducting loop. An open switch breaks the path, so current stops in that loop. In this model, a battery drives direct current (DC) in one direction. Household mains voltage alternates (AC), so in a simple resistive load the current reverses periodically.", "Egy egyszerű áramkör áramforrásból, fogyasztóból és vezető hurokból áll. A nyitott kapcsoló megszakítja az áramutat. Ebben a modellben az elem egy irányban folyó egyenáramot (DC) hoz létre. A háztartási hálózat feszültsége váltakozik (AC), ezért egy egyszerű ohmos fogyasztó árama időszakosan irányt vált.")),
+    section(pair("Series and parallel", "Soros és párhuzamos kapcsolás"), pair("Series components share one current path. A break stops current through the entire path. Parallel components sit on separate branches across the same source voltage. When one branch opens, the others can still operate.", "Soros kapcsolásban az alkatrészek ugyanazon az áramúton helyezkednek el. Egyetlen szakadás az egész áramúton megszünteti az áramot. Párhuzamos kapcsolásban az alkatrészek külön ágakban vannak, azonos tápfeszültségen. Ha egy ág megszakad, a többi működhet tovább."))
+  ],
+  example: pair("Two lights on independent branches can stay independent: switching one off leaves the other lit. Try the same switch in the series model and compare.", "Két külön ágon lévő lámpa egymástól függetlenül működhet: ha az egyiket lekapcsolod, a másik világít. Próbáld ki ugyanazt a kapcsolót a soros modellben is."),
+  lab:"circuit",
+  questions:[
+    question(pair("What does a simple circuit need for sustained current?", "Mi kell egy egyszerű áramkörben a tartós áramfolyáshoz?"),pair(["An open switch","A closed path and a source","Two disconnected loads"],["Nyitott kapcsoló","Zárt áramút és áramforrás","Két leválasztott fogyasztó"]),1,pair("Charge flows around a complete path when the source provides a potential difference.", "A töltés zárt úton áramlik, ha a forrás feszültséget hoz létre.")),
+    question(pair("Two lamps share one series path. One opens. What happens?", "Két lámpa közös soros áramúton van. Az egyik áramköre megszakad. Mi történik?"),pair(["Both go out","The other stays on","The source becomes AC"],["Mindkettő kialszik","A másik tovább világít","A forrás váltakozó áramúvá válik"]),0,pair("An interruption anywhere opens the only series path.", "A soros körben egyetlen áramút van, és a szakadás ezt megszakítja.")),
+    question(pair("What stays the same across two ideal parallel branches?", "Mi azonos két ideális párhuzamos ágon?"),pair(["Their resistance","Their current regardless of load","Their voltage"],["Az ellenállásuk","Az áramuk a terheléstől függetlenül","A feszültségük"]),2,pair("Both branches connect across the same two points.", "Mindkét ág ugyanahhoz a két ponthoz csatlakozik."))
+  ]
+},
+{
+  title: pair("Household circuits", "Háztartási áramkörök"), icon:"⌂",
+  summary: pair("Read a home’s electrical layout from the meter to the loads.", "Ismerd meg a lakás hálózatát a mérőtől a fogyasztókig."),
+  concepts: [
+    section(pair("Meter, distribution board and branches", "Mérő, elosztótábla és áramkörök"), pair("The meter records energy use. The distribution board divides the supply among circuits and houses protective devices. Lighting, outlets and larger appliances may be on separate circuits. Circuit labels can help describe a problem from outside a closed board.", "A fogyasztásmérő rögzíti a felhasznált energiát. Az elosztótábla elosztja a betáplálást az áramkörök között, és védelmi eszközöket tartalmaz. A világítás, az aljzatok és a nagyobb készülékek külön áramkörökön lehetnek. Az elosztó kívülről olvasható feliratai segíthetnek a hiba leírásában.")),
+    section(pair("Line, neutral and protective earth", "Fázis, nulla és védővezető"), pair("Line and neutral form the normal supply path in a typical single-phase circuit. Protective earth connects exposed conductive parts where required and can carry fault current. Neither appearance nor wire color proves a conductor’s function or that it is safe to touch.", "Egy tipikus egyfázisú áramkörben a fázis- és a nullavezető alkotja az üzemi áramutat. A védővezető az előírt helyeken a hozzáférhető vezető részekhez csatlakozik, és hibaáramot vezethet. A vezeték kinézete vagy színe önmagában nem igazolja a szerepét vagy a biztonságos érinthetőséget."))
+  ],
+  example: pair("Kitchen outlets go dead while hallway lights work. That pattern can help an electrician narrow the search to an affected circuit or group, but it does not identify the fault.", "A konyhai aljzatok nem működnek, miközben a folyosói világítás működik. Ez segíthet a villanyszerelőnek leszűkíteni a vizsgálatot egy áramkörre vagy csoportra, de a hiba okát nem bizonyítja."),
+  questions:[
+    question(pair("What does the household electricity meter record?", "Mit rögzít a háztartási villanyóra?"),pair(["Protective earth continuity","Energy used","The location of cable routes"],["A védővezető folytonosságát","A felhasznált energiát","A vezetékek nyomvonalát"]),1,pair("Meters record energy consumption, commonly in kWh.", "A fogyasztásmérő az energiát rögzíti, jellemzően kWh-ban.")),
+    question(pair("What is a protective earth conductor for?", "Mi a védővezető szerepe?"),pair(["Carrying the normal load current","Marking high-power outlets","Helping provide a fault-current path where required"],["Az üzemi terhelőáram vezetése","A nagy teljesítményű aljzatok jelölése","Szükség esetén áramút biztosítása hibaáram számára"]),2,pair("Protective earthing helps limit the danger from a fault involving accessible metal.", "A védőföldelés segít csökkenteni a hozzáférhető fémrészt érintő hiba veszélyét.")),
+    question(pair("What can wire color alone tell you about touch safety?", "Mit bizonyít a vezeték színe a biztonságos érinthetőségről?"),pair(["Nothing conclusive","That a neutral is always safe","That old wiring follows current conventions"],["Semmi biztosat","A nullavezető mindig érinthető","A régi vezetékek mai jelöléseket követnek"]),0,pair("Wiring can be altered, mislabeled or from a different era.", "A vezetékezés lehet átalakított, hibásan jelölt vagy más korszakból származó."))
+  ]
+},
+{
+  title: pair("Protection and loads", "Védelem és terhelés"), icon:"A",
+  summary: pair("Understand overloads, short circuits, leakage and protective devices.", "Értsd meg a túlterhelés, zárlat, szivárgó áram és védelem szerepét."),
+  concepts:[
+    section(pair("Overcurrent protection", "Túláramvédelem"),pair("A load can draw too much current for a circuit, creating an overload. A short circuit creates an unintended path with very little opposition to current, so current can rise sharply. A suitably selected breaker or fuse protects the circuit against overcurrent. Trip timing depends on the device and the size and duration of the overcurrent. Repeated trips need investigation.", "Ha a fogyasztók túl sok áramot vesznek fel egy áramkörön, túlterhelés jön létre. Zárlatkor az áram nagyon kis akadályba ütközik egy nem szándékos útvonalon, ezért az áramerősség hirtelen megnőhet. A megfelelően kiválasztott kismegszakító vagy olvadóbiztosító túláram ellen védi az áramkört. A leoldás ideje az eszköztől, valamint a túláram nagyságától és időtartamától függ. Az ismételt leoldás okát ki kell vizsgálni.")),
+    section(pair("Residual current protection", "Áram-védőkapcsoló"),pair("An RCD compares current leaving and returning through the monitored conductors. An imbalance can indicate current escaping by another path. It adds protection against some faults. An RCD cannot detect every kind of electric shock. An RCBO combines residual-current and overcurrent functions.", "Az áram-védőkapcsoló (ÁVK, közismert nevén FI-relé) összehasonlítja a figyelt vezetőkön ki- és visszafolyó áramot. Az eltérés arra utalhat, hogy az áram más úton távozik. Ez bizonyos hibák ellen kiegészítő védelmet ad. Az ÁVK nem érzékel minden típusú áramütést. A kombinált RCBO túláramvédelmet is ellát."))
+  ],
+  example:pair("A 2 kW heater and a 1.8 kW kettle total 3.8 kW if both draw their stated power together. Explore the load model to see how adding devices changes the estimate.", "Egy 2 kW-os fűtőtest és egy 1,8 kW-os vízforraló együtt 3,8 kW-ot vesz fel, ha mindkettő a megadott teljesítménnyel működik. A terhelési modellben nézd meg, hogyan változik a becslés további készülékekkel."),
+  lab:"load",
+  questions:[
+    question(pair("What is a typical breaker designed to detect?", "Mit érzékel egy hagyományos kismegszakító?"),pair(["Excess current","Every electrical shock","The room temperature"],["Túláramot","Minden áramütést","A helyiség hőmérsékletét"]),0,pair("A breaker helps protect against overcurrent from overloads and short circuits.", "A kismegszakító a túlterhelés és zárlat okozta túláram ellen véd.")),
+    question(pair("What does an RCD look for?", "Mit figyel az áram-védőkapcsoló?"),pair(["The total kWh on the meter","An imbalance between monitored outgoing and returning currents","How many devices are plugged in"],["A mérőn lévő összes kWh-t","Az eltérést a figyelt ki- és visszafolyó áramok között","A csatlakoztatott készülékek számát"]),1,pair("A difference can indicate current flowing through an unintended path.", "Az eltérés nem szándékos áramútra utalhat.")),
+    question(pair("What is appropriate after repeated protective-device trips?", "Mi a helyes teendő ismételt leoldás után?"),pair(["Hold the device in the on position","Replace it with a higher-rated device","Stop using the affected equipment or circuit and get it checked"],["Tartsd kézzel bekapcsolt állásban","Cseréld nagyobb névleges értékű eszközre","Ne használd az érintett készüléket vagy áramkört, és vizsgáltasd meg"]),2,pair("Repeated trips are a symptom to investigate. The protective rating is part of the circuit design.", "Az ismételt leoldás kivizsgálandó tünet. A védelem névleges értéke az áramkör tervezésének része."))
+  ]
+},
+{
+  title:pair("Everyday home tasks","Hétköznapi otthoni feladatok"), icon:"✓",
+  summary:pair("Check cords, read labels and choose a suitable replacement bulb.","Ellenőrizd a kábeleket, olvasd a címkéket, és válassz megfelelő csereizzót."),
+  concepts:[
+    section(pair("Bulbs and accessible parts", "Izzók és hozzáférhető részek"),pair("If the manufacturer allows user replacement, follow its instructions. For an intact plug-in lamp, switch it off, unplug it and let the bulb cool. Choose the correct base and voltage and stay within the fixture’s stated wattage. Report damaged contacts, a broken bulb base or a damaged fixture.", "Ha a gyártó engedélyezi a felhasználói cserét, kövesd az útmutatót. Egy ép, dugvillás lámpát kapcsolj ki, húzz ki, és hagyd kihűlni. Válassz megfelelő foglalatú és feszültségű izzót, a lámpatest megadott teljesítményhatárán belül. Sérült érintkező, beletört izzófej vagy sérült lámpatest esetén kérj segítséget.")),
+    section(pair("Portable equipment and extension leads", "Hordozható eszközök és hosszabbítók"),pair("Inspect accessible plugs and cords for cracks, cuts or heat damage. Take damaged items out of use. Read load and environment ratings, follow the manufacturer’s directions about cable reels and avoid chaining power strips. Use the appliance instructions when choosing a supply.", "A hozzáférhető dugvillákon és kábeleken keress repedést, vágást vagy hőkárosodást. A sérült eszközt vond ki a használatból. Ellenőrizd a terhelési és környezeti besorolást, kövesd a kábeldob gyártói utasításait, és ne fűzz elosztókat egymásba. A csatlakoztatásnál kövesd a készülék útmutatóját."))
+  ],
+  example: pair("A plug-in reading lamp calls for an E27 bulb with a maximum rating of 10 W. Check the bulb base and actual input watts, and confirm any dimmer or enclosed-fixture requirements in the lamp manual.", "Egy dugvillás olvasólámpa E27-es foglalatú, legfeljebb 10 W-os izzót kér. Ellenőrizd a foglalatot és a tényleges felvett teljesítményt, valamint a fényerő-szabályozóra vagy zárt lámpatestre vonatkozó gyártói feltételeket."),
+  questions:[
+    question(pair("Which power value matters for a fixture’s wattage limit?", "Melyik teljesítményérték számít a lámpatest megadott határához?"),pair(["The bulb’s actual input watts","The equivalent brightness claim","The light output in lumens"],["Az izzó tényleges felvett teljesítménye wattban","A fényerő-egyenérték","A fényáram lumenben"]),0,pair("The wattage limit refers to actual input power. Fit and compatibility still matter.", "A határérték a tényleges felvett teljesítményre vonatkozik. A foglalat és az egyéb kompatibilitás is számít.")),
+    question(pair("What do you do with a cracked plug or cut cable?", "Mi a teendő repedt dugvillával vagy elvágott kábellel?"),pair(["Keep using it at lower power","Take it out of use and arrange replacement or repair","Tape it while plugged in"],["Használd tovább kisebb teljesítménnyel","Vond ki a használatból, és intézd a cserét vagy javítást","Csatlakoztatva ragaszd körbe"]),1,pair("Damaged insulation or fittings can expose live parts or overheat.", "A sérült szigetelés vagy szerelvény feszültség alatt álló részeket tehet szabaddá vagy túlmelegedhet.")),
+    question(pair("Before changing a user-replaceable bulb in an intact plug-in lamp, what should you do?", "Mit tegyél izzócsere előtt, ha egy ép, dugvillás lámpában a felhasználó cserélheti az izzót?"),pair(["Leave it plugged in to check the new bulb sooner","Loosen the lamp socket","Switch off, unplug and allow it to cool"],["Hagyd bedugva, hogy gyorsabban kipróbálhasd az új izzót","Lazítsd meg a foglalatot","Kapcsold ki, húzd ki, és hagyd kihűlni"]),2,pair("This removes the supply to the plug-in lamp and reduces burn risk.", "Így megszűnik a dugvillás lámpa tápellátása, és kisebb az égési sérülés veszélye."))
+  ]
+},
+{
+  title:pair("Troubleshooting at home","Hibák felismerése otthon"),icon:"?",
+  summary:pair("Gather useful clues and decide when to stop and get help.","Gyűjts hasznos megfigyeléseket, és ismerd fel, mikor kell segítséget kérni."),
+  concepts:[
+    section(pair("Describe the scope", "A hiba hatókörének leírása"),pair("Without opening equipment, note what stopped working, which rooms are affected, what was running and when it happened. A wider outage can be checked against a utility outage notice. Record any visible trip indication or label from outside the distribution board.", "A berendezések felnyitása nélkül jegyezd fel, mi állt le, mely helyiségeket érinti, mi működött éppen, és mikor történt. Kiterjedt áramszünetnél nézd meg a szolgáltató áramszüneti tájékoztatóját. Az elosztón kívülről látható leoldási jelzést és feliratot írd fel.")),
+    section(pair("Look for patterns safely", "Ismerd fel a mintázatot biztonságosan"),pair("A fault following one appliance suggests a different starting point for investigation than several unrelated devices failing in one room. Report the pattern as an observation. Tingling from an appliance, visible burning or water near electrical parts calls for immediate distance and professional help.", "Ha a hiba mindig egy készüléknél jelentkezik, az más kiindulópontot adhat a vizsgálathoz, mint amikor több különböző eszköz áll le egy helyiségben. A mintázatot megfigyelésként add tovább. Ha egy készülék érintése bizsergést okoz, égésnyom látszik, vagy víz került a villamos részek közelébe, húzódj távol, és kérj szakmai segítséget."))
+  ],
+  example:pair("A breaker trips each time a heater is used in the same room. Stop using the heater and affected circuit and tell the electrician when it trips, what else was running and what the circuit label says.", "Egy kismegszakító minden alkalommal leold, amikor ugyanabban a helyiségben bekapcsolod a fűtőtestet. Ne használd tovább a fűtőtestet és az érintett áramkört. Mondd el a villanyszerelőnek, mikor old le, mi működött még, és mi az áramkör felirata."),
+  questions:[
+    question(pair("Which detail is most useful to an electrician investigating repeated trips?", "Melyik adat a leghasznosabb a többszöri leoldást vizsgáló villanyszerelőnek?"),pair(["What was running and when the trip happened","The wall paint color","The outlet’s external brand alone"],["Mi működött, és mikor történt a leoldás","A falfesték színe","Csak az aljzat látható márkája"]),0,pair("Timing and running loads help narrow the investigation.", "Az időpont és a működő fogyasztók segítenek szűkíteni a vizsgálatot.")),
+    question(pair("A metal appliance gives a tingling sensation. What should you do?", "Egy fémházas készülék érintése bizsergést okoz. Mi a teendő?"),pair(["Touch it again to see if it repeats","Keep using it with gloves","Keep clear and get professional help"],["Érintsd meg újra, hogy megismétlődik-e","Használd tovább kesztyűben","Maradj távol, és kérj szakmai segítséget"]),2,pair("Tingling can signal electric shock. Avoid further contact.", "A bizsergés áramütésre utalhat. Kerüld a további érintést.")),
+    question(pair("What does one room losing power tell you for certain?", "Mit bizonyít biztosan az, hogy egyetlen helyiségben ment el az áram?"),pair(["The breaker needs replacement","The observed outage scope only","The wiring has a short circuit"],["Ki kell cserélni a kismegszakítót","Csak az áramszünet megfigyelt hatókörét","Zárlatos a vezetékezés"]),1,pair("The pattern is evidence to report. Several causes could produce it.", "A megfigyelt mintázatot érdemes továbbadni. Többféle ok idézheti elő."))
+  ]
+},
+{
+  title:pair("Planning electrical work","Villanyszerelés tervezése"),icon:"＋",
+  summary:pair("Scope common jobs and understand professional testing and handover.","Határozd meg a gyakori munkák körét, és ismerd meg az ellenőrzést és átadást."),
+  concepts:[
+    section(pair("Describe the job and environment","A feladat és a környezet leírása"),pair("For new outlets, lighting or an appliance circuit, record intended locations, equipment ratings and expected use. Bathrooms, outdoor areas, cookers, EV chargers and solar or battery systems need job-specific design and verification. Professionals account for environmental exposure, cable routes, load, protective devices and local requirements.", "Új aljzat, világítás vagy készülékáramkör esetén írd fel a tervezett helyeket, a készülékek névleges adatait és a várható használatot. A fürdőszoba, kültér, tűzhely, elektromosautó-töltő, napelem és akkumulátor egyedi tervezést és ellenőrzést igényel. A szakember figyelembe veszi a környezetet, a nyomvonalat, a terhelést, a védelmet és a helyi előírásokat.")),
+    section(pair("Verification and handover","Ellenőrzés és átadás"),pair("Depending on the job, an electrician inspects the work and verifies continuity, insulation, polarity and protective operation with suitable instruments. Ask for updated labels and the documentation appropriate to the work. The route to doing fixed wiring is supervised practical training and any required local credentials.", "A munka jellegétől függően a villanyszerelő szemrevételezi a szerelést, és megfelelő műszerrel ellenőrzi a folytonosságot, szigetelést, polaritást és a védelem működését. Kérd a frissített feliratokat és a munkához tartozó dokumentációt. A rögzített hálózat szereléséhez felügyelt gyakorlat és az előírt helyi képesítés vagy jogosultság szükséges."))
+  ],
+  example:pair("For an outdoor outlet, tell the electrician where it would go, what it would power and how exposed it would be to moisture or damage. Ask how the new circuit or outlet will be verified and documented.", "Kültéri aljzathoz mondd el a villanyszerelőnek, hová kerülne, mit táplálna, és mennyire lenne kitéve nedvességnek vagy sérülésnek. Kérdezz rá, hogyan ellenőrzi és dokumentálja az új áramkört vagy aljzatot."),
+  questions:[
+    question(pair("What information helps plan a new appliance circuit?", "Milyen információ segít egy új készülékáramkör tervezésében?"),pair(["Only the appliance color","The model, rating, intended location and use","Only the length of the plug cord"],["Csak a készülék színe","A típus, névleges adatok, tervezett hely és használat","Csak a dugvillás kábel hossza"]),1,pair("Design depends on the equipment, the load and where it will operate.", "A tervezés függ a berendezéstől, a terheléstől és a működési helytől.")),
+    question(pair("A new outdoor outlet powers a lamp. What does that show?", "Egy új kültéri aljzatról működik egy lámpa. Mit igazol ez?"),pair(["All protective checks are complete","The outlet is suitable for every outdoor load","It supplies the lamp under that condition"],["Minden védelmi ellenőrzés lezárult","Az aljzat minden kültéri terhelésre megfelel","Az adott körülmények között táplálja a lámpát"]),2,pair("Functional operation is one observation. The installation requires appropriate verification.", "A működés egyetlen megfigyelés. A szerelést megfelelő vizsgálatokkal kell ellenőrizni.")),
+    question(pair("What should you ask for at handover?", "Mit érdemes elkérni az átadáskor?"),pair(["Updated circuit labels and the documentation appropriate to the job","Just a photo of the tools","Permission to skip inspection"],["Naprakész áramköri feliratokat és a munkához tartozó dokumentációt","Csak egy képet a szerszámokról","Engedélyt az ellenőrzés kihagyására"]),0,pair("Records help occupants and future electricians understand what was done.", "A dokumentáció a lakóknak és a későbbi szerelőknek is segít megérteni az elvégzett munkát."))
+  ]
+}
+];
+const exam = [
+  question(pair("A socket is warm and has a scorched mark. What is the next step?", "Egy aljzat meleg és égésnyomos. Mi a következő lépés?"),pair(["Stop using it and get it inspected","Test it with a different appliance","Clean the mark and keep using it"],["Ne használd, és vizsgáltasd meg","Próbáld ki egy másik készülékkel","Tisztítsd le, és használd tovább"]),0,pair("Heat and scorching can indicate a dangerous connection fault.", "A melegedés és az égésnyom veszélyes kötési hibára utalhat.")),
+  question(pair("An ideal resistor draws 2 A at 8 V. What is its power?", "Egy ideális ellenálláson 8 V mellett 2 A folyik. Mekkora a teljesítménye?"),pair(["4 W","16 W","10 W"],["4 W","16 W","10 W"]),1,pair("Power equals voltage times current: 8 × 2 = 16 W.", "A teljesítmény a feszültség és az áram szorzata: 8 × 2 = 16 W.")),
+  question(pair("Two lamps have independent parallel branches. You open branch A. What happens to lamp B?", "Két lámpa független párhuzamos ágakon van. Megszakítod az A ágat. Mi történik a B lámpával?"),pair(["It loses its current path","It becomes a voltage source","It keeps its own path and stays on"],["Megszűnik az áramútja","Feszültségforrássá válik","Megmarad a saját áramútja, és világít"]),2,pair("Branch B remains connected across the source.", "A B ág továbbra is csatlakozik a forrás két pontjához.")),
+  question(pair("The distribution board lists separate kitchen and lighting circuits. What is it doing?", "Az elosztón külön konyhai és világítási áramkör szerepel. Mi az elosztó szerepe?"),pair(["Recording the household’s energy bill","Dividing the supply among circuits","Guaranteeing every outlet is on the kitchen circuit"],["Rögzíti a háztartás energiaszámláját","Elosztja a betáplálást az áramkörök között","Biztosítja, hogy minden aljzat a konyhai áramkörön legyen"]),1,pair("The distribution board supplies and houses protection for branch circuits.", "Az elosztótábla táplálja az áramköröket és helyet ad a védelmi eszközöknek.")),
+  question(pair("Some outgoing current returns along an unintended path. Which device detects the imbalance?", "A kimenő áram egy része nem szándékos úton tér vissza. Melyik eszköz érzékeli a különbséget?"),pair(["The energy meter","A plain wall switch","An RCD"],["A fogyasztásmérő","Egy egyszerű fali kapcsoló","Az áram-védőkapcsoló"]),2,pair("An RCD responds to a difference between outgoing and returning monitored currents.", "Az ÁVK a figyelt ki- és visszafolyó áram különbségére reagál.")),
+  question(pair("An intact plug-in fixture allows bulb replacement and specifies E27, 10 W max. Which option matches those two limits?", "Egy ép, dugvillás lámpatestnél cserélhető az izzó. E27-es foglalatot és legfeljebb 10 W-ot ír elő. Melyik felel meg ennek a két feltételnek?"),pair(["E27, 8 W","E14, 8 W","E27, 14 W"],["E27, 8 W","E14, 8 W","E27, 14 W"]),0,pair("The base must match, and actual input power must stay within the stated limit.", "A foglalatnak egyeznie kell, és a tényleges felvett teljesítménynek a határon belül kell maradnia.")),
+  question(pair("The same circuit trips several times when a heater starts. What should you do?", "Ugyanaz az áramkör többször leold, amikor elindul egy fűtőtest. Mi a teendő?"),pair(["Reset it every time","Stop using the heater and affected circuit, and report the pattern","Swap the breaker for a larger one"],["Minden alkalommal kapcsold vissza","Ne használd a fűtőtestet és az érintett áramkört, és jelezd a mintázatot","Cseréld nagyobbra a kismegszakítót"]),1,pair("Repeated trips require investigation. The timing is useful information for the electrician.", "Az ismételt leoldást ki kell vizsgálni. Az időzítés hasznos információ a villanyszerelőnek.")),
+  question(pair("A new bathroom outlet powers a hair dryer. What else matters at handover?", "Egy új fürdőszobai aljzatról működik a hajszárító. Mi fontos még az átadáskor?"),pair(["Only that the outlet matches the paint","Only the hair dryer’s brand","Appropriate verification and documentation for the work"],["Csak az, hogy az aljzat illik-e a festéshez","Csak a hajszárító márkája","A munkához tartozó ellenőrzés és dokumentáció"]),2,pair("Operating a load cannot show whether the required protections work correctly.", "Egy fogyasztó működése nem mutatja meg, hogy az előírt védelmek megfelelően működnek-e."))
+];
+const conceptIds = [
+  ['hazards','isolation'], ['ohm-law','power-energy'], ['closed-loop','topology'], ['distribution','conductors'],
+  ['overcurrent','rcd'], ['bulbs','cords'], ['fault-scope','fault-patterns'], ['job-planning','verification']
+];
+const concepts = new Map(lessons.flatMap((lesson,i) => lesson.concepts.map((concept,j) =>
+  [conceptIds[i][j], {...concept, lesson:i}]
+)));
+const lessonTags = [
+  ['hazards','isolation','hazards'], ['ohm-law','power-energy','ohm-law'], ['closed-loop','topology','topology'],
+  ['distribution','conductors','conductors'], ['overcurrent','rcd','overcurrent'], ['bulbs','cords','bulbs'],
+  ['fault-scope','fault-patterns','fault-scope'], ['job-planning','verification','verification']
+];
+const examTags = ['hazards','power-energy','topology','distribution','rcd','bulbs','fault-patterns','verification'];
+const casebook = [
+  {
+    id:'reading-lamp', icon:'!',
+    title:pair("A lamp that flickers","Egy villogó lámpa"),
+    description:pair("A desk lamp flickers and the cord looks damaged. Decide what to do and what information to pass on.","Villog az asztali lámpa, és sérültnek látszik a kábel. Döntsd el, mit teszel, és milyen információt adsz tovább."),
+    steps:[
+      ['cords', question(pair("You can see a split in the cord insulation. What action is appropriate?","Repedést látsz a kábel szigetelésén. Mi a helyes teendő?"),
+        pair(["Take the lamp out of use and arrange repair or replacement","Cover the split and continue using it","Run the lamp for a minute to see whether it gets warm"],["Vond ki a lámpát a használatból, és intézd a javítást vagy cserét","Fedd le a repedést, és használd tovább","Járasd a lámpát egy percig, hogy kiderüljön, melegszik-e"]),0,
+        pair("Visible damage is enough to stop using the lamp. Avoid touching the damaged section.","Már a látható sérülés elég ahhoz, hogy ne használd tovább a lámpát. A sérült részt ne érintsd meg."))],
+      ['isolation', question(pair("The light is off. Is the damaged cord safe to handle?","A lámpa nem világít. Biztonságosan megfogható a sérült kábel?"),
+        pair(["Yes, the bulb would glow if any part were energized","No. A dark bulb gives no assurance that the cord is de-energized","Yes, if the lamp switch is off as well"],["Igen, az izzó világítana, ha bármi feszültség alatt lenne","Nem. A kialudt izzó nem igazolja, hogy a kábel feszültségmentes","Igen, ha a lámpa kapcsolója is ki van kapcsolva"]),1,
+        pair("A lamp can be dark because of an open switch or a fault while supply is still present at the cord.","A lámpa nyitott kapcsoló vagy hiba miatt is kialudhat, miközben a kábel még feszültség alatt van."))],
+      ['fault-scope', question(pair("What should your report include?","Mit tartalmazzon a hibabejelentés?"),
+        pair(["A guess about which internal component has failed","A claim that the outlet is faulty","Where the damage is and when the flickering was noticed"],["Egy találgatást a meghibásodott belső alkatrészről","Azt az állítást, hogy az aljzat hibás","A sérülés helyét és azt, hogy mikor észlelted a villogást"]),2,
+        pair("Observed symptoms and their timing are useful clues without assuming the cause.","A megfigyelt tünetek és az időpont hasznosak a hiba okának feltételezése nélkül."))]
+    ]
+  },
+  {
+    id:'battery-model', icon:'Ω',
+    title:pair("Two lamps on a virtual bench","Két lámpa a virtuális munkapadon"),
+    description:pair("Predict what happens in an ideal battery circuit. Use the circuit bench to check your reasoning.","Jósold meg, mi történik egy ideális elemes áramkörben. Ellenőrizd a gondolatmeneted az áramköri gyakorlóban."),
+    lab:'circuit',
+    steps:[
+      ['closed-loop', question(pair("An open switch interrupts the only path through a virtual battery and lamp. What happens to current in that path?","Egy nyitott kapcsoló megszakítja a virtuális elem és a lámpa egyetlen áramútját. Mi történik az árammal?"),
+        pair(["It stays the same","It increases","It stops"],["Változatlan marad","Nő","Megszűnik"]),2,
+        pair("A complete conducting path is needed for sustained current.","A tartós áramfolyáshoz teljes, zárt áramút szükséges."))],
+      ['topology', question(pair("With two equal lamps in parallel on an ideal 6 V source, what is the voltage across each branch?","Két azonos lámpa párhuzamosan csatlakozik egy ideális 6 V-os forráshoz. Mekkora a feszültség az egyes ágakon?"),
+        pair(["6 V","3 V","12 V"],["6 V","3 V","12 V"]),0,
+        pair("Both branches span the same pair of source terminals, so each has 6 V across it.","Mindkét ág ugyanahhoz a két kapocshoz csatlakozik, ezért mindkettőn 6 V a feszültség."))],
+      ['power-energy', question(pair("An ideal load draws 0.5 A at 6 V. How much energy does it use in 2 hours at that steady power?","Egy ideális fogyasztó 6 V feszültségen 0,5 A-t vesz fel. Mennyi energiát használ 2 óra alatt állandó teljesítmény mellett?"),
+        pair(["3 Wh","6 Wh","12 Wh"],["3 Wh","6 Wh","12 Wh"]),1,
+        pair("Power is 6 × 0.5 = 3 W. Multiply by 2 h to get 6 Wh.","A teljesítmény 6 × 0,5 = 3 W. Szorozd meg 2 órával: az energia 6 Wh."))]
+    ]
+  },
+  {
+    id:'garden-outlet', icon:'⌂',
+    title:pair("An outlet for the garden","Aljzat a kertbe"),
+    description:pair("You want an outdoor outlet. Prepare useful information for the electrician, then think through handover.","Kültéri aljzatot szeretnél. Gyűjts hasznos információt a villanyszerelőnek, és gondold végig az átadást."),
+    steps:[
+      ['job-planning', question(pair("Which details should you share before the visit?","Melyik adatokat oszd meg a kiszállás előtt?"),
+        pair(["The outlet cover color alone","The intended location, exposure to rain, and equipment you expect to use","Only how far away the garden is"],["Csak az aljzatfedél színét","A tervezett helyet, az esőnek való kitettséget és a használni kívánt készülékeket","Csak a kert távolságát"]),1,
+        pair("Location, environmental exposure and expected equipment inform the job design.","A hely, a környezeti hatások és a várható készülékek segítik a tervezést."))],
+      ['rcd', question(pair("Someone says an RCD makes contact with a live part safe. How should you interpret that?","Valaki azt mondja, hogy az ÁVK miatt biztonságos feszültség alatt álló részhez érni. Hogyan értelmezd ezt?"),
+        pair(["An RCD can reduce risk from some faults. Keep clear of live parts.","An RCD makes any live part safe to touch.","A breaker and an RCD make live contact safe together."],["Az ÁVK bizonyos hibáknál csökkenti a kockázatot. Feszültség alatt álló részt ne érints meg.","Az ÁVK minden feszültség alatt álló részt érinthetővé tesz.","A kismegszakító és az ÁVK együtt biztonságossá teszi az érintést."]),0,
+        pair("An RCD reacts to an imbalance. Some shock situations cause no detectable imbalance.","Az ÁVK áramkülönbségre reagál. Bizonyos áramütéseknél nincs érzékelhető különbség."))],
+      ['verification', question(pair("A plug-in lamp works in the new outlet. What should you ask about at handover?","Egy dugvillás lámpa működik az új aljzatról. Mire kérdezz rá az átadáskor?"),
+        pair(["Only whether the lamp looks bright enough","Only what brand the outlet is","Which checks were performed and what documentation applies"],["Csak arra, hogy elég fényes-e a lámpa","Csak az aljzat márkájára","Az elvégzett vizsgálatokra és a munkához tartozó dokumentációra"]),2,
+        pair("A working lamp shows that it receives power. Appropriate verification checks the installation and its protections.","A működő lámpa jelzi, hogy kap áramot. A megfelelő vizsgálat a szerelést és a védelmeket ellenőrzi."))]
+    ]
+  }
+];
+const questionBank = new Map();
+function registerQuestions(key, items, tags) {
+  items.forEach((item,i) => {
+    item.id = key + ':' + i;
+    item.concept = tags[i];
+    questionBank.set(item.id,item);
+  });
+}
+lessons.forEach((lesson,i) => registerQuestions('lesson-'+i,lesson.questions,lessonTags[i]));
+registerQuestions('final',exam,examTags);
+casebook.forEach(entry => registerQuestions(entry.id,entry.steps.map(step => step[1]),entry.steps.map(step => step[0])));
+const circuitReviewItems = [
+  ['topology',pair('Two branches share a 6 V supply. Switch A opens. Which lamp still shines?','Két ág közös 6 V-os tápról működik. Az A kapcsoló nyit. Melyik lámpa világít tovább?'),
+    pair('Branch 1: switch A and desk lamp\nBranch 2: switch B and reading lamp\nSwitch B stays closed','1. ág: A kapcsoló és asztali lámpa\n2. ág: B kapcsoló és olvasólámpa\nA B kapcsoló zárva marad'),
+    pair(['Only the desk lamp','Only the reading lamp','Both lamps go out'],['Csak az asztali lámpa','Csak az olvasólámpa','Mindkettő kialszik']),1,
+    pair('Opening branch 1 interrupts its path. Branch 2 still has a closed path to the supply.','Az 1. ág megszakad. A 2. ágnak továbbra is zárt útja van a táphoz.')],
+  ['topology',pair('A single loop feeds two bedside lamps. What happens when the only switch opens?','Egyetlen hurok táplál két éjjeli lámpát. Mi történik, ha az egyetlen kapcsoló nyit?'),
+    pair('+ → switch → left lamp → right lamp → −','+ → kapcsoló → bal lámpa → jobb lámpa → −'),
+    pair(['Only the left lamp goes out','Only the right lamp goes out','Both lamps go out'],['Csak a bal lámpa alszik ki','Csak a jobb lámpa alszik ki','Mindkettő kialszik']),2,
+    pair('Both lamps use the same path. Opening the switch interrupts current to both.','Mindkét lámpa ugyanazt az áramutat használja. A kapcsoló nyitása mindkettőn megszakítja az áramot.')],
+  ['closed-loop',pair('The reading lamp is dark even with its switch closed. Which connection completes its only path?','Az olvasólámpa zárt kapcsoló mellett is sötét. Mi zárja az egyetlen áramutat?'),
+    pair('+ → closed switch → lamp → gap → −','+ → zárt kapcsoló → lámpa → megszakítás → −'),
+    pair(['Lamp output to supply −','Lamp output back to lamp input','Supply + straight to supply −'],['A lámpa kimenete a táp − pontjára','A lámpa kimenete a lámpa bemenetére','A táp + és − pontja közvetlenül']),0,
+    pair('The return connection closes the path through the lamp. Connecting supply + directly to − would cause a short circuit.','A visszatérő vezeték zárja a lámpán át vezető áramutat. A táp + és − pontjának közvetlen összekötése rövidzárlatot okozna.')],
+  ['overcurrent',pair('A virtual supply cuts out only when B closes. Which branch explains it?','A virtuális táp csak a B kapcsoló zárásakor kapcsol le. Melyik ág magyarázza ezt?'),
+    pair('Branch 1: + → lamp → −\nBranch 2: + → switch B → −','1. ág: + → lámpa → −\n2. ág: + → B kapcsoló → −'),
+    pair(['Branch 1, because the lamp draws current','Branch 2, because it joins the supply without a load','Neither, because the branches are separate'],['Az 1. ág, mert a lámpa áramot vesz fel','A 2. ág, mert fogyasztó nélkül köti össze a tápot','Egyik sem, mert az ágak külön vannak']),1,
+    pair('Closing B creates a path with no load between the supply terminals. That is a short circuit in this ideal model.','A B zárása fogyasztó nélküli utat hoz létre a táp két pontja között. Az ideális modellben ez rövidzárlat.')]
+];
+registerQuestions('circuit-review',circuitReviewItems.map(([,prompt,diagram,options,answer,why]) =>
+  ({...question(prompt,options,answer,why),diagram})),circuitReviewItems.map(([concept]) => concept));
+const labInfo = {
+  ohm: [pair("Ohm’s law", "Ohm törvénye"), pair("Move both sliders to see how a virtual resistor responds to different voltages and resistances.", "Mozgasd a két csúszkát, és figyeld meg, hogyan reagál a virtuális ellenállás különböző feszültség- és ellenállásértékekre.")],
+  circuit: [pair("Circuit bench", "Áramköri gyakorló"), pair("Open and close each switch. Compare the same settings in series and parallel.", "Nyisd és zárd a két kapcsolót. Hasonlítsd össze ugyanazokat a beállításokat soros és párhuzamos kapcsolásban.")],
+  energy: [pair("Energy and runtime","Energia és üzemidő"), pair("Change the power and runtime of a steady load. Compare power in watts with energy in kilowatt-hours.","Változtasd egy állandó terhelés teljesítményét és üzemidejét. Hasonlítsd össze a wattban mért teljesítményt a kilowattórában mért energiával.")],
+  load: [pair("Load calculator", "Terheléskalkulátor"), pair("Select appliances to see their combined power and an approximate current for an ideal 230 V resistive load. Nameplate data and real loads can differ from this model.", "Válassz készülékeket az összteljesítmény és egy ideális, 230 V-os ohmos terhelés becsült áramának megtekintéséhez. A címkeadatok és a valós terhelések eltérhetnek a modelltől.")]
+};
+const words = {
+  skip:pair("Skip to content","Ugrás a tartalomra"), overview:pair("Overview","Áttekintés"), course:pair("Course","Tanfolyam"), practice:pair("Practice","Gyakorlás"),
+  labs:pair("Interactive labs","Interaktív gyakorlatok"), assessment:pair("Final assessment","Záróteszt"), refs:pair("Glossary and sources","Fogalomtár és források"),
+  progress:pair("Your progress","Haladásod"), lesson:pair("Lesson","Lecke"), lessons:pair("Course lessons","Tananyag"),
+  lab:pair("Simulation","Szimuláció"), quiz:pair("Knowledge check","Tudáspróba"), passed:pair("Passed","Sikeres"), retry:pair("Try again","Újrapróbálom"),
+  submit:pair("Check answers","Válaszok ellenőrzése"), correct:pair("Correct","Helyes"),
+  next:pair("Next lesson","Következő lecke"), example:pair("Worked example","Kidolgozott példa"), openLab:pair("Open simulation","Szimuláció megnyitása"),
+  start:pair("Start learning","Tanulás indítása"), resume:pair("Continue learning","Tanulás folytatása"), completed:pair("Course complete","Tanfolyam teljesítve"),
+  mobile:pair("Course menu","Tanfolyam menüje"), storage:pair("Progress is saved in this browser.","A haladás ebben a böngészőben mentődik."),
+  storageError:pair("This browser blocked local saving. Progress will last only while this page is open.","A böngésző letiltotta a helyi mentést. A haladás csak az oldal bezárásáig marad meg."),
+  scope:pair("For learning and safe everyday checks. Use a qualified electrician for fixed wiring, distribution board work and live testing. Course completion records knowledge; it does not qualify you to carry out electrical installation work.","A tananyag az elméletet és a biztonságos hétköznapi ellenőrzéseket tanítja. A rögzített hálózatot, az elosztótábla szerelését és a feszültség alatti mérést bízd villanyszerelőre. A teljesítés az elméleti tudást jelzi, villanyszerelési jogosultságot nem ad.")
+};
+const reviewIntervals = [1,3,7,14,30];
+const storeKey = 'current-school.progress.v1';
+const routes = ['home','house','review','concepts','cases',...casebook.map(entry => entry.id), ...lessons.map((_, i) => 'lesson-' + i), 'labs', ...Object.keys(labInfo), 'final', 'reference'];
+let storageAvailable = true;
+let state = {language:'en', page:'home', scores:{}, drafts:{}, results:{}, evidence:{}, caseProgress:{}, labGoals:{}, reviewSession:null, house:{mode:'hall',boards:{},solved:{},practice:{},compare:[true,true],ticket:0,diagnoses:{},meterNotes:{},efficient:{}}};
+try {
+  const stored = JSON.parse(localStorage.getItem(storeKey) || '{}') || {};
+  state.language = stored.language === 'hu' ? 'hu' : 'en';
+  state.page = routes.includes(stored.page) ? stored.page : 'home';
+  for (const key of ['scores','drafts','results','evidence','caseProgress','labGoals']) {
+    if (stored[key] && typeof stored[key] === 'object') state[key] = stored[key];
+  }
+  if (stored.reviewSession && Array.isArray(stored.reviewSession.queue) && stored.reviewSession.queue.every(id => questionBank.has(id))) {
+    state.reviewSession = stored.reviewSession;
+  }
+  if (stored.house && ['hall','rooms','fault','sandbox','compare','detective','jobs','study'].includes(stored.house.mode) && stored.house.boards && stored.house.solved) {
+    Object.assign(state.house,stored.house);
+  }
+  if (!stored.evidence) importQuizEvidence();
+} catch (error) {
+  if (!(error instanceof SyntaxError)) storageAvailable = false;
+}
+function save() {
+  try { localStorage.setItem(storeKey, JSON.stringify(state)); storageAvailable = true; }
+  catch { storageAvailable = false; }
+}
+save();
+const tr = value => value[state.language];
+const label = key => tr(words[key]);
+const say = (en, hu) => state.language === 'en' ? en : hu;
+const number = (value, digits = 0) => new Intl.NumberFormat(state.language, {maximumFractionDigits:digits}).format(value);
+const lessonsPassed = () => lessons.filter((_, i) => passed('lesson-' + i)).length;
+const passed = key => state.scores[key] === (key === 'final' ? exam.length : 3);
+const finished = () => lessonsPassed() === lessons.length && passed('final');
+const percent = () => Math.round(100 * (lessonsPassed() + Number(passed('final'))) / (lessons.length + 1));
+const screen = document.getElementById('screen');
+const main = document.getElementById('content');
+const rail = document.getElementById('rail');
+const language = document.getElementById('language');
+let menuOpen = false;
+const labState = {voltage:6, resistance:12, watts:500, hours:1, parallel:false, a:true, b:true, devices:[false,false,false,false]};
+const devices = [
+  [pair("Space heater","Fűtőtest"),2000],[pair("Kettle","Vízforraló"),1800],
+  [pair("Toaster","Kenyérpirító"),900],[pair("Incandescent lamp","Hagyományos izzó"),60]
+];
+function importQuizEvidence() {
+  for (const item of questionBank.values()) {
+    const [key,index] = item.id.split(':');
+    if (key !== 'final' && !key.startsWith('lesson-')) continue;
+    const answer = state.results[key]?.[index];
+    if (Number.isInteger(answer) && answer >= 0 && answer < item.options.en.length) {
+      recordAnswer(item, answer === item.answer);
+    } else if (state.scores[key] === (key === 'final' ? exam.length : 3)) {
+      recordAnswer(item,true);
+    }
+  }
+}
+function recordAnswer(item, correct, assisted = false, now = Date.now()) {
+  const previous = state.evidence[item.id];
+  const recalled = correct && !assisted;
+  const retainDate = recalled && previous && !previous.needs && previous.due > now;
+  const streak = !recalled ? 0 : retainDate ? previous.streak : Math.min((previous?.streak || 0) + 1, reviewIntervals.length);
+  state.evidence[item.id] = {
+    attempts:(previous?.attempts || 0) + 1,
+    recalled,
+    needs:!recalled,
+    streak,
+    due:retainDate ? previous.due : recalled ? now + reviewIntervals[streak-1] * 86400000 : now
+  };
+}
+function studyStats(concept, now = Date.now()) {
+  const items = [...questionBank.values()].filter(item => item.concept === concept);
+  const records = items.map(item => state.evidence[item.id]).filter(Boolean);
+  const recalled = records.filter(record => record.recalled).length;
+  const misses = records.filter(record => record.needs).length;
+  const due = records.filter(record => !record.needs && record.due <= now).length;
+  const status = misses ? 'needs' : due ? 'due' : recalled >= 2 ? 'familiar' : records.length ? 'learning' : 'new';
+  return {status, recalled, total:items.length, misses, due};
+}
+const studyLabels = {
+  needs:pair("Needs practice","Gyakorlandó"), due:pair("Review due","Esedékes ismétlés"),
+  familiar:pair("Familiar","Ismerős"), learning:pair("Learning","Tanulás alatt"), new:pair("Unpracticed","Még nem gyakorolt")
+};
+function pendingCount(now = Date.now()) {
+  return [...questionBank.keys()].filter(id => state.evidence[id]?.due <= now).length;
+}
+function flagCircuitReview(concept) {
+  if (circuitReviewItems.some(item => item[0] === concept)) state.house.practice[concept] = true;
+}
+function buildQueue(concept, now = Date.now()) {
+  const items = [...questionBank.values()].filter(item => !concept || item.concept === concept);
+  const seenConcepts = new Set(items.filter(item => state.evidence[item.id]).map(item => item.concept));
+  const variants = new Map();
+  for (const item of items.filter(item => item.diagram && state.house.practice[item.concept])) {
+    const current = variants.get(item.concept);
+    const order = candidate => state.evidence[candidate.id]?.due || 0;
+    if (!current || order(item) < order(current)) variants.set(item.concept,item);
+  }
+  const priority = item => {
+    const record = state.evidence[item.id];
+    if (record?.needs) return 0;
+    if (variants.get(item.concept) === item) return 0.5;
+    if (record?.due <= now) return 1;
+    if (!record) return seenConcepts.has(item.concept) ? 2 : 3;
+    return 4;
+  };
+  return items.sort((a,b) => priority(a)-priority(b) ||
+    (state.evidence[a.id]?.due || 0)-(state.evidence[b.id]?.due || 0)).slice(0,5).map(item => item.id);
+}
+function orderedChoices(item, turn = 0) {
+  const seed = [...item.id].reduce((hash,char) => (hash * 31 + char.charCodeAt(0)) >>> 0,0);
+  const orders = [[0,1,2],[1,2,0],[2,0,1],[0,2,1],[2,1,0],[1,0,2]];
+  return orders[(seed + turn) % orders.length];
+}
+function choiceMarkup(item, name, selection, locked, turn = 0) {
+  return orderedChoices(item,turn).map(index =>
+    `<label class="choice"><input type="radio" name="${name}" value="${index}" required ${selection === index ? 'checked' : ''} ${locked ? 'disabled' : ''}><span>${tr(item.options)[index]}</span></label>`
+  ).join('');
+}
+function answerFeedback(item, answer) {
+  const correct = answer === item.answer;
+  return `<p class="feedback ${correct ? 'good' : 'bad'}"><strong>${correct ? label('correct') : say('Correct answer','Helyes válasz')}.</strong>
+  ${correct ? '' : `${tr(item.options)[item.answer]}<br>`} ${tr(item.why)}</p>`;
+}
+const reviewTitle = () => say('Smart review','Célzott ismétlés');
+const conceptTitle = () => say('Concept tracker','Fogalmak követése');
+const caseTitle = () => say('Case studies','Esettanulmányok');
+function startReview(concept = '') {
+  state.reviewSession = {concept,queue:buildQueue(concept),index:0,selection:null,answer:null,hint:false,right:0};
+  go('review');
+}
+function exerciseMarkup(item, practice, turn = 0) {
+  const locked = practice.answer !== null;
+  const concept = concepts.get(item.concept);
+  return `<form class="quiz exercise" data-exercise>
+    ${item.diagram ? `<pre class="circuit-review-diagram">${tr(item.diagram)}</pre>` : ''}
+    <fieldset id="practice-question" tabindex="-1"><legend>${tr(item.prompt)}</legend>
+    ${choiceMarkup(item,'answer',practice.selection,locked,turn)}</fieldset>
+    ${practice.hint ? `<div class="hint" id="practice-hint" tabindex="-1"><strong>${tr(concept.title)}</strong><p>${tr(concept.body)}</p></div>` : ''}
+    ${locked ? `<div id="practice-feedback" tabindex="-1">${answerFeedback(item,practice.answer)}
+      ${practice.hint && practice.answer === item.answer ? `<p class="small muted">${say('You used a hint. This question stays in your review queue.','Tippet használtál. A kérdés az ismétlési sorban marad.')}</p>` : ''}</div>
+      <div class="toolbar"><button type="button" class="btn" data-advance>${say('Continue','Tovább')}</button>
+      ${button('lesson-'+concept.lesson,say('Read the lesson','Lecke megnyitása'),true)}</div>` :
+      `<div class="toolbar"><button class="btn" type="submit">${say('Check answer','Válasz ellenőrzése')}</button>
+      ${practice.hint ? '' : `<button class="btn secondary" type="button" data-hint>${say('Show hint','Tipp megjelenítése')}</button>`}
+      <button class="btn secondary" type="button" data-unsure>${say('Not sure','Nem tudom')}</button></div>`}
+  </form>`;
+}
+function reviewPage() {
+  const session = state.reviewSession;
+  const item = session && questionBank.get(session.queue[session.index]);
+  const intro = head(label('practice'),reviewTitle(),say("Missed questions come first, followed by questions due for review and material you haven’t tried.","Először a hibás válaszok térnek vissza, majd az esedékes ismétlések és a még ki nem próbált kérdések következnek."));
+  if (item) {
+    return `${intro}<section class="panel study-panel"><div class="section-heading"><h2>${tr(concepts.get(item.concept).title)}</h2>
+      <span class="badge">${say('Question','Kérdés')} ${session.index+1} / ${session.queue.length}</span></div>
+      ${exerciseMarkup(item,session,session.index)}</section>`;
+  }
+  const now = Date.now();
+  const ready = pendingCount(now);
+  const upcoming = Object.values(state.evidence).map(record => record.due).filter(due => due > now);
+  const nextDate = upcoming.length ? new Intl.DateTimeFormat(state.language,{dateStyle:'medium',timeStyle:'short'}).format(Math.min(...upcoming)) : '';
+  return `${intro}<section class="panel study-panel">
+    <h2>${session ? say('Review finished','Az ismétlés véget ért') : say('Start a review set','Kezdj egy ismétlési kört')}</h2>
+    ${session ? `<p>${say(`${session.right} / ${session.queue.length} answers recalled without a hint.`,`${session.right} / ${session.queue.length} válasz sikerült tipp nélkül.`)}</p>` : ''}
+    <p>${say(`Questions ready to revisit: ${ready}.`,`Ismétlésre váró kérdések: ${ready}.`)}</p>
+    ${!ready && nextDate ? `<p>${say(`Next scheduled review: ${nextDate}.`,`A következő ütemezett ismétlés: ${nextDate}.`)}</p>` : ''}
+    <p class="muted">${say('A missed question can repeat once in this set. Correct recall schedules the question again in 1, 3, 7, 14, or 30 days.','Egy elhibázott kérdés egyszer visszatérhet ebben a körben. Sikeres felidézés után a kérdés 1, 3, 7, 14 vagy 30 nap múlva lesz újra esedékes.')}</p>
+    <div class="toolbar"><button class="btn" type="button" data-start-review="${session?.concept || ''}">${session ? say('Practice again','Gyakorlás újra') : say('Start review','Ismétlés indítása')}</button>
+    ${session?.concept ? `<button class="btn secondary" type="button" data-start-review="">${say('Review all concepts','Összes fogalom gyakorlása')}</button>` : ''}
+    ${button('concepts',conceptTitle(),true)}</div></section>`;
+}
+function conceptPage() {
+  const now = Date.now();
+  const groups = lessons.map((lesson,index) => {
+    const tiles = conceptIds[index].map(id => {
+      const concept = concepts.get(id);
+      const {status,recalled,total,misses,due} = studyStats(id,now);
+      return `<article class="panel concept-panel"><div class="section-heading"><h3>${tr(concept.title)}</h3><span class="badge ${status}">${tr(studyLabels[status])}</span></div>
+        <p class="muted small">${say(`${recalled} / ${total} questions recalled · ${misses + due} ready to revisit`,`${recalled} / ${total} felidézett kérdés · ${misses + due} ismétlésre vár`)}</p>
+        <button type="button" class="btn secondary" data-start-review="${id}">${say('Practice this concept','Fogalom gyakorlása')}</button></article>`;
+    }).join('');
+    return `<section class="section"><div class="section-heading"><h2>${tr(lesson.title)}</h2>${button('lesson-'+index,say('Open lesson','Lecke megnyitása'),true)}</div><div class="lesson-grid">${tiles}</div></section>`;
+  }).join('');
+  const statuses = [...concepts.keys()].map(id => studyStats(id,now).status);
+  const familiar = statuses.filter(status => status === 'familiar').length;
+  const attention = statuses.filter(status => status === 'needs' || status === 'due').length;
+  return `${head(label('practice'),conceptTitle(),say('See what you can recall and what to practice next. A concept becomes familiar after you recall two different questions without hints and clear its missed and due questions.','Nézd meg, mit tudsz felidézni, és mit érdemes gyakorolnod. Egy fogalom akkor lesz ismerős, ha két különböző kérdésre tipp nélkül válaszolsz helyesen, és az elrontott vagy esedékes kérdéseit is megoldod.'))}
+    <div class="panel study-panel"><h2>${say(`${familiar} of ${concepts.size} concepts familiar`,`${familiar} / ${concepts.size} ismerős fogalom`)}</h2><p>${say(`Concepts with missed or due questions: ${attention}.`,`Elhibázott vagy esedékes kérdést tartalmazó fogalmak: ${attention}.`)}</p>
+    <div class="toolbar">${button('review',reviewTitle(),true)}</div></div>${groups}`;
+}
+function caseState(entry) {
+  return state.caseProgress[entry.id] ||= {index:0,selection:null,answer:null,hint:false,right:0};
+}
+function casePage(entry) {
+  const progress = caseState(entry);
+  const item = entry.steps[progress.index]?.[1];
+  return `${head(caseTitle(),tr(entry.title),tr(entry.description))}
+    <section class="panel study-panel">${item ?
+      `<div class="section-heading"><h2>${say('Make a decision','Döntsd el')}</h2><span class="badge">${progress.index+1} / ${entry.steps.length}</span></div>${exerciseMarkup(item,progress)}` :
+      `<h2>${say('Case finished','Az eset véget ért')}</h2>
+      <p>${say(`${progress.right} / ${entry.steps.length} correct without a hint. Missed questions move to Smart review.`,`${progress.right} / ${entry.steps.length} helyes válasz tipp nélkül. Az elhibázott kérdések a célzott ismétlésbe kerülnek.`)}</p>
+      <div class="toolbar"><button class="btn" type="button" data-restart-case>${label('retry')}</button>${button('review',reviewTitle(),true)}</div>`}
+    </section><div class="toolbar">${button('cases',caseTitle(),true)}${entry.lab ? button(entry.lab,label('openLab'),true) : ''}</div>`;
+}
+function casesPage() {
+  return `${head(label('practice'),caseTitle(),say('Work through a household situation one decision at a time. Each answer explains the reasoning.','Haladj végig egy otthoni helyzeten döntésről döntésre. Minden válaszhoz magyarázat jár.'))}
+    <div class="cards">${casebook.map(entry => card(entry.id,entry.icon,tr(entry.title),tr(entry.description),state.caseProgress[entry.id]?.index >= entry.steps.length ? say('Finished','Befejezve') : '')).join('')}</div>`;
+}
+function activeExercise() {
+  if (state.page === 'review') {
+    const progress = state.reviewSession;
+    return {progress, item:progress && questionBank.get(progress.queue[progress.index])};
+  }
+  const entry = casebook.find(candidate => candidate.id === state.page);
+  if (!entry) return {};
+  const progress = caseState(entry);
+  return {progress,item:entry.steps[progress.index]?.[1]};
+}
+function renderExercise(focusId) {
+  save();
+  render();
+  const focusTarget = document.getElementById(focusId);
+  (focusTarget || main).focus();
+}
+function respond(answer) {
+  const {progress,item} = activeExercise();
+  if (!item || progress.answer !== null) return;
+  progress.answer = answer;
+  const recalled = answer === item.answer && !progress.hint;
+  progress.right += Number(recalled);
+  recordAnswer(item,answer === item.answer,progress.hint);
+  if (!recalled) flagCircuitReview(item.concept);
+  else if (item.diagram) delete state.house.practice[item.concept];
+  if (state.page === 'review' && !recalled && progress.queue.filter(id => id === item.id).length === 1) {
+    progress.queue.push(item.id);
+  }
+  renderExercise('practice-feedback');
+}
+const houseParts = {
+  source:{name:pair('Supply','Tápegység'),sign:'6 V',pins:2},
+  switch:{name:pair('Switch','Kapcsoló'),sign:'⏻',pins:2},
+  lamp:{name:pair('Lamp','Lámpa'),sign:'✦',pins:2,ohms:12},
+  fan:{name:pair('Fan','Ventilátor'),sign:'✣',pins:2,ohms:24},
+  junction:{name:pair('Junction','Elágazás'),sign:'●',pins:1}
+};
+const houseRooms = [
+  pair('Hall','Előszoba'),pair('Living room','Nappali'),pair('Kitchen','Konyha'),pair('Study','Dolgozószoba')
+];
+const houseModes = {
+  hall:{
+    name:pair('Hall light','Előszobai lámpa'),
+    goal:pair('Place a lamp in the hall. Make the hall switch turn it fully on and off.','Helyezz lámpát az előszobába. Érd el, hogy az előszobai kapcsoló teljes fényerővel felkapcsolja, majd lekapcsolja.'),
+    hint:pair('One wire is already in place. Connect the switch’s free terminal to either lamp terminal, then connect the other lamp terminal to the − terminal on the supply. Flip the switch to try it.','Egy vezeték már a helyén van. Kösd a kapcsoló szabad pontját a lámpa egyik pontjához, majd a másik lámpapontot a tápegység − pontjához. Próbáld ki a kapcsolót.')
+  },
+  rooms:{
+    name:pair('Independent rooms','Független helyiségek'),
+    goal:pair('Give the living room and kitchen one lamp and one switch each. Each switch should turn only its own light fully on and off.','Helyezz egy-egy lámpát és kapcsolót a nappaliba és a konyhába. Minden kapcsoló csak a saját helyiségének lámpáját kapcsolja teljes fényerőre, illetve ki.'),
+    hint:pair('Make two separate paths from + to −, each through its own switch and lamp. A junction gives several wires a common connection point.','Készíts két külön utat a + és a − pont között, mindegyiket a saját kapcsolóján és lámpáján át. Az elágazás több vezetéknek ad közös csatlakozási pontot.')
+  },
+  fault:{
+    name:pair('Find the fault','Hibakeresés'),
+    goal:pair('The kitchen light works, but the living room stays dark. Locate the missing connection and restore independent control.','A konyhai lámpa működik, de a nappaliban sötét van. Keresd meg a hiányzó összeköttetést, és állítsd helyre a független vezérlést.'),
+    hint:pair('Trace each path from supply + through its switch and lamp, back to supply −. Compare the two paths and look for a terminal whose wire is missing.','Kövesd mindkét utat a tápegység + pontjától a kapcsolón és a lámpán át a − pontig. Hasonlítsd össze az utakat, és keress olyan pontot, amelyről hiányzik a vezeték.')
+  },
+  detective:{name:pair('Circuit detective','Áramköri nyomozó'),
+    goal:pair('Use the report and the circuit to track down the fault.','A bejelentés és az áramkör alapján keresd meg a hibát.'),
+    hint:pair('Compare the two paths and see how the kitchen switch changes the supply current.','Hasonlítsd össze a két áramutat, és nézd meg, hogyan változtatja a konyhai kapcsoló a táp áramát.')},
+  jobs:{name:pair('Job board','Munkatábla')},
+  study:{name:pair('Study light','Dolgozószobai lámpa'),
+    goal:pair('Place one lamp and one switch in the study. Use the switch to turn the lamp fully on and off.','Helyezz egy lámpát és egy kapcsolót a dolgozószobába. A kapcsoló kapcsolja a lámpát teljes fényerőre, illetve ki.'),
+    hint:pair('Build one loop from + through the study switch and lamp, then back to −.','Építs egy hurkot a + ponttól a dolgozószobai kapcsolón és lámpán át vissza a − ponthoz.')},
+  compare:{name:pair('Compare circuits','Áramkörök összevetése')},
+  sandbox:{
+    name:pair('Free build','Szabad építés'),
+    goal:pair('Build your own circuit. Try two lamps in series, a fan on a separate branch, or a junction that feeds several rooms.','Építs saját áramkört. Próbálj ki két soros lámpát, egy külön ágon futó ventilátort vagy egy több helyiséget tápláló elágazást.')
+  }
+};
+const houseTitle = () => say('House circuit workshop','Házáramkör-műhely');
+const houseRoom = slot => (slot >= 8 ? 2 : 0) + (slot % 4 >= 2 ? 1 : 0);
+const houseTerm = (id,pin) => id + ':' + pin;
+function houseStarter(mode) {
+  const board = {on:true, next:1, parts:[{id:0,type:'source',slot:0}], wires:[]};
+  if (mode === 'hall' || mode === 'study') {
+    board.parts.push({id:1,type:'switch',slot:mode === 'hall' ? 1 : 10,closed:false});
+    if (mode === 'hall') board.wires.push(['0:0','1:0']);
+    board.next = 2;
+  } else if (mode === 'fault' || mode === 'example') {
+    board.parts.push({id:1,type:'switch',slot:2,closed:true},{id:2,type:'lamp',slot:7},
+      {id:3,type:'switch',slot:8,closed:true},{id:4,type:'lamp',slot:13});
+    board.wires.push(['0:0','1:0'],['1:1','2:0'],['0:0','3:0'],['3:1','4:0'],['4:1','0:1']);
+    if (mode === 'example') board.wires.push(['2:1','0:1']);
+    board.next = 5;
+  }
+  return board;
+}
+function solveHouse(board) {
+  // Ideal wires and closed switches share a node. Each load is a fixed resistor.
+  const parents = new Map(board.parts.flatMap(part => Array.from({length:houseParts[part.type].pins},(_,i) => {
+    const pin = houseTerm(part.id,i);
+    return [pin,pin];
+  })));
+  function root(pin) {
+    if (parents.get(pin) !== pin) parents.set(pin,root(parents.get(pin)));
+    return parents.get(pin);
+  }
+  function join(a,b) { parents.set(root(a),root(b)); }
+  board.wires.forEach(([a,b]) => join(a,b));
+  board.parts.filter(part => part.type === 'switch' && part.closed)
+    .forEach(part => join(houseTerm(part.id,0),houseTerm(part.id,1)));
+  const positive = root('0:0'), negative = root('0:1');
+  const fault = board.on && positive === negative;
+  const loads = board.parts.filter(part => houseParts[part.type].ohms).map(part => ({
+    id:part.id, a:root(houseTerm(part.id,0)), b:root(houseTerm(part.id,1)), ohms:houseParts[part.type].ohms
+  }));
+  const voltage = new Map([[positive,board.on && !fault ? 6 : 0],[negative,0]]);
+  // Isolated groups have no defined reference and are omitted from the solve.
+  const anchored = new Set([positive,negative]);
+  const neighbors = new Map();
+  for (const {a,b} of loads) {
+    if (!neighbors.has(a)) neighbors.set(a,[]);
+    if (!neighbors.has(b)) neighbors.set(b,[]);
+    neighbors.get(a).push(b);
+    neighbors.get(b).push(a);
+  }
+  for (const node of anchored) for (const next of neighbors.get(node) || []) anchored.add(next);
+  const unknown = [...anchored].filter(node => !voltage.has(node));
+  const indices = new Map(unknown.map((node,i) => [node,i]));
+  const size = unknown.length;
+  const matrix = unknown.map(() => Array(size+1).fill(0));
+  for (const {a,b,ohms} of loads) {
+    if (a === b || !anchored.has(a)) continue;
+    for (const [node,other] of [[a,b],[b,a]]) {
+      if (!indices.has(node)) continue;
+      const row = matrix[indices.get(node)];
+      row[indices.get(node)] += 1/ohms;
+      if (indices.has(other)) row[indices.get(other)] -= 1/ohms;
+      else row[size] += voltage.get(other)/ohms;
+    }
+  }
+  // Connected resistive networks with a fixed reference yield a positive diagonal.
+  for (let i=0;i<size;i++) {
+    for (let j=i+1;j<size;j++) {
+      const factor = matrix[j][i]/matrix[i][i];
+      for (let k=i;k<=size;k++) matrix[j][k] -= factor*matrix[i][k];
+    }
+  }
+  for (let i=size-1;i>=0;i--) {
+    let value = matrix[i][size];
+    for (let j=i+1;j<size;j++) value -= matrix[i][j]*voltage.get(unknown[j]);
+    voltage.set(unknown[i],value/matrix[i][i]);
+  }
+  const power = new Map();
+  let amps = 0;
+  for (const {id,a,b,ohms} of loads) {
+    const difference = voltage.has(a) && voltage.has(b) ? voltage.get(a)-voltage.get(b) : 0;
+    power.set(id,difference*difference/ohms);
+    if (a === positive) amps += difference/ohms;
+    if (b === positive) amps -= difference/ohms;
+  }
+  const pins = new Map([...parents.keys()].map(pin => [pin,voltage.get(root(pin))]));
+  return {fault,pins,power,amps:Math.max(0,amps)};
+}
+function lampLevel(watts) {
+  return watts >= 2.99 ? 'bright' : watts >= 0.0001 ? 'dim' : 'off';
+}
+const lampLabels = {
+  off:pair('Off','Ki'),dim:pair('Dim','Halvány'),bright:pair('Full brightness','Teljes fényerő')
+};
+function switchPosition(closed) {
+  return closed ? say('Closed','Zárt') : say('Open','Nyitott');
+}
+function withHouseSwitches(board,positions,on = board.on) {
+  return {...board,on,parts:board.parts.map(part => positions.has(part.id) ? {...part,closed:positions.get(part.id)} : part)};
+}
+function assessHouse(board,mode) {
+  const rooms = houseTargetRooms(mode);
+  const placement = rooms.map(room => {
+    const parts = board.parts.filter(part => houseRoom(part.slot) === room);
+    return {room,lamps:parts.filter(part => part.type === 'lamp'),switches:parts.filter(part => part.type === 'switch')};
+  });
+  const missing = placement.filter(row => row.lamps.length !== 1 || row.switches.length !== 1);
+  if (missing.length) return {kind:'placement',missing};
+  for (let mask=0;mask<(1<<placement.length);mask++) {
+    const positions = new Map(placement.map(({switches},i) => [switches[0].id,Boolean(mask & (1<<i))]));
+    const trial = withHouseSwitches(board,positions,true);
+    const result = solveHouse(trial);
+    const lamps = placement.map(({lamps,switches,room}) => {
+      const expected = positions.get(switches[0].id) ? 'bright' : 'off';
+      const watts = result.power.get(lamps[0].id);
+      return {id:lamps[0].id,room,expected,actual:lampLevel(watts),watts};
+    });
+    if (result.fault || lamps.some(lamp => lamp.expected !== lamp.actual)) {
+      return {kind:result.fault ? 'short' : 'behavior',positions,lamps,trial};
+    }
+  }
+  return {kind:'pass',tests:1<<placement.length};
+}
+const predictionLevel = (result,id) => lampLevel(result.power.get(id) || 0);
+function predictionReason(before,after,oldLevel,newLevel) {
+  if (after.fault) return say('This switch setting joins the supply terminals through a path with no load. The virtual supply cuts its output.','Ebben a kapcsolóállásban fogyasztó nélküli út köti össze a táppontokat. A virtuális táp lekapcsol.');
+  if (before.fault) return say('Flipping the switch interrupted a short circuit. The remaining paths now determine which lamps receive power.','A kapcsoló átváltása megszakította a rövidzárlatot. A megmaradt áramutak határozzák meg, mely lámpák kapnak energiát.');
+  if (oldLevel === newLevel) return say('Its brightness category stayed the same in this switch setting. Compare the power readings for any smaller change.','A lámpa fényerejének kategóriája nem változott. A kisebb változásokat a teljesítményértékek összehasonlításával láthatod.');
+  if (newLevel === 'off') return say('There is effectively no voltage across the lamp. The change may open its path or bypass it.','A lámpa két pontja között gyakorlatilag nincs feszültség. A változás megszakíthatta az útját vagy megkerülhette a lámpát.');
+  if (newLevel === 'dim') return say('The lamp has some voltage across it, below the full supply voltage, so it receives less power.','A lámpa két pontja között a tápfeszültségnél kisebb feszültség van, így kisebb a teljesítménye.');
+  return say('The lamp now has nearly the full supply voltage across it.','A lámpa két pontja között most közel a teljes tápfeszültség mérhető.');
+}
+function housePrediction(board) {
+  const switches = board.parts.filter(part => part.type === 'switch');
+  const lamps = board.parts.filter(part => part.type === 'lamp');
+  if (!switches.length || !lamps.length) return '';
+  const session = houseUI.prediction;
+  if (!session) return `<section class="panel house-lesson"><div><h2>${say('Predict a switch flip','Jósolj a kapcsolás előtt')}</h2><p>${say('Choose a switch and predict what each lamp will do before you flip it.','Válassz kapcsolót, majd jósolj minden lámpára, mielőtt átváltod.')}</p></div>
+    ${houseTool('predict-start','',say('Make a prediction','Jóslás indítása'))}</section>`;
+  const part = switches.find(item => item.id === session.id);
+  if (!part) return '';
+  return `<section class="panel house-learning" id="house-prediction" tabindex="-1">
+    <h2>${say('Predict a switch flip','Jósolj a kapcsolás előtt')}</h2>
+    ${session.result ? `<p><strong id="house-prediction-result" tabindex="-1">${say('Your prediction and the result','A jóslatod és az eredmény')}</strong></p>
+      <p>${housePartName(part)} · ${switchPosition(session.result.from)} → ${switchPosition(!session.result.from)}</p>
+      <ul class="house-checks">${lamps.map(lamp => {
+        const {before,after} = session.result;
+        const actual = predictionLevel(after,lamp.id), previous = predictionLevel(before,lamp.id), guess = session.guesses[lamp.id];
+        return `<li><strong>${housePartName(lamp)}</strong><span class="badge ${guess === actual ? 'done' : 'needs'}">${guess === actual ? say('Matched','Egyezett') : say('Different','Eltért')}</span>
+          <p>${say('Predicted','Jóslat')} <b>${tr(lampLabels[guess])}</b> · ${say('Observed','Megfigyelt')} <b>${tr(lampLabels[actual])}</b> (${number(before.power.get(lamp.id) || 0,3)} W → ${number(after.power.get(lamp.id) || 0,3)} W)</p>
+          <p class="small muted">${predictionReason(before,after,previous,actual)}</p></li>`;
+      }).join('')}</ul><div class="toolbar">${houseTool('predict-start','',say('Predict another flip','Új kapcsolás jóslása'))}${houseTool('jump-board','',say('See lamps on floor plan','Lámpák megtekintése az alaprajzon'))}</div>` :
+      `<div class="house-selects"><label>${say('Switch to flip','Átváltandó kapcsoló')}<select data-house-input="switch" id="house-predict-switch">${switches.map(item => `<option value="${item.id}" ${item.id === part.id ? 'selected' : ''}>${housePartName(item)} · ${tr(houseRooms[houseRoom(item.slot)])}</option>`).join('')}</select></label></div>
+      <p>${say('The switch will go from','A kapcsoló állapota megváltozik')}: <strong>${switchPosition(part.closed)} → ${switchPosition(!part.closed)}</strong>.</p>
+      ${board.on ? '' : `<div class="feedback bad prediction-supply"><p>${say('The virtual supply is off.','A virtuális táp ki van kapcsolva.')}</p>
+        ${houseTool('power','prediction',say('Turn on supply','Táp bekapcsolása'))}</div>`}
+      <div class="house-selects">${lamps.map(lamp => `<label>${housePartName(lamp)} · ${tr(houseRooms[houseRoom(lamp.slot)])}<select data-house-input="guess" data-value="${lamp.id}" id="house-guess-${lamp.id}"><option value="">${say('Choose a prediction','Válassz jóslatot')}</option>
+        ${Object.entries(lampLabels).map(([key,title]) => `<option value="${key}" ${session.guesses[lamp.id] === key ? 'selected' : ''}>${tr(title)}</option>`).join('')}</select></label>`).join('')}</div>
+      <div class="toolbar">${houseTool('predict-run','',say('Flip and reveal','Átváltás és eredmény'),`data-primary ${board.on && lamps.every(lamp => session.guesses[lamp.id]) ? '' : 'disabled'}`)}</div>`}
+    ${houseTool('predict-close','',say('Close prediction','Jóslás bezárása'))}</section>`;
+}
+function houseHints(mode,check) {
+  const kind = check?.kind;
+  const clues = kind === 'placement' ? [
+    pair('Look for the outlined rooms in the floor plan.','Keresd a kiemelt helyiségeket az alaprajzon.'),
+    pair('Use the counts in the result. Add a missing part or move an extra one to another room.','Nézd meg a darabszámokat. Adj hozzá egy hiányzó alkatrészt, vagy mozgasd máshová a fölöslegeset.')
+  ] : kind === 'short' ? [
+    pair('Look at which switches are closed in the failed test.','Nézd meg, mely kapcsolók zártak a sikertelen próbában.'),
+    pair('Follow wires and closed switches beginning at supply +. See whether you can reach − without passing through a load.','Kövesd a vezetékeket és zárt kapcsolókat a + ponttól. Megvizsgálhatod, elérhető-e a − pont fogyasztó érintése nélkül.'),
+    pair('Exit the replay and open Connections. Remove the wire that creates the unwanted bypass, then test again.','Lépj ki a visszajátszásból, és nyisd meg a Vezetékeket. Bontsd a nem kívánt kerülőutat létrehozó vezetéket, majd tesztelj újra.')
+  ] : [
+    check ? pair('Compare the expected and observed behavior of the highlighted lamp.','Hasonlítsd össze a kiemelt lámpa várt és tényleges működését.') :
+      pair('Start with one lamp and one switch. Identify which two supply terminals your path needs to reach.','Kezdd egy lámpával és egy kapcsolóval. Keresd meg, melyik két táppontot kell elérnie az áramútnak.'),
+    check?.lamps?.some(lamp => lamp.expected === 'off' && lamp.actual !== 'off') ?
+      pair('A lamp is still lit with its own switch open. Look for an alternate path around that switch.','A lámpa nyitott saját kapcsoló mellett is világít. Keress olyan áramutat, amely megkerüli a kapcsolót.') :
+      pair('With its switch closed, trace from supply + to the lamp and back to supply −. Check for a gap or another load in the same path.','Zárt kapcsoló mellett kövesd az utat a + ponttól a lámpához és vissza a − ponthoz. Keress megszakítást vagy másik fogyasztót ugyanazon az úton.'),
+    houseModes[mode].hint
+  ];
+  return clues.filter(Boolean);
+}
+function houseTestReport(board,mode) {
+  const check = houseUI.check;
+  const hints = houseHints(mode,check);
+  const showHints = houseUI.hintSteps && check?.kind !== 'pass';
+  if (!check && !showHints) return '';
+  let details = '';
+  if (check?.kind === 'pass') {
+    details = `<p class="feedback good">${say(`Passed all ${check.tests} switch settings.`,`Mind a(z) ${check.tests} kapcsolóállás megfelelt.`)}</p>`;
+  } else if (check?.kind === 'placement') {
+    details = `<ul class="house-checks">${check.missing.map(({room,lamps,switches}) => `<li><strong>${tr(houseRooms[room])}</strong>
+      <p>${say(`Lamps ${lamps.length}/1 · Switches ${switches.length}/1`,`Lámpák ${lamps.length}/1 · Kapcsolók ${switches.length}/1`)}</p></li>`).join('')}</ul>`;
+  } else if (check) {
+    details = `<p>${say('First failing switch setting','Az első hibás kapcsolóállás')}: ${[...check.positions].map(([id,closed]) => {
+      const part = board.parts.find(item => item.id === id);
+      return housePartName(part)+' · '+tr(houseRooms[houseRoom(part.slot)])+' '+switchPosition(closed);
+    }).join(' / ')}</p>
+    ${check.kind === 'short' ? `<p class="feedback bad">${say('The virtual supply cuts power in this setting because there is a short circuit.','A virtuális táp ebben az állásban rövidzárlat miatt lekapcsol.')}</p>` : ''}
+    <ul class="house-checks">${check.lamps.map(({id,room,expected,actual,watts}) => `<li class="${expected !== actual ? 'house-failed-row' : ''}"><strong>${housePartName(board.parts.find(part => part.id === id))} · ${tr(houseRooms[room])}</strong>
+      <p>${say('Expected','Elvárt')} <b>${tr(lampLabels[expected])}</b> · ${say('Observed','Megfigyelt')} <b>${tr(lampLabels[actual])}</b> (${number(watts,3)} W)</p></li>`).join('')}</ul>
+    <div class="toolbar">${houseUI.replay ? houseTool('jump-board','',say('See failed circuit on floor plan','Hibás áramkör megtekintése az alaprajzon'),'data-primary') : ''}
+    ${houseTool('replay','',houseUI.replay ? say('Exit replay','Kilépés a visszajátszásból') : say('Replay failed setting','Hibás állás visszajátszása'),'aria-pressed="'+houseUI.replay+'"')}</div>`;
+  }
+  return `<section class="panel house-learning" id="house-test-report" tabindex="-1"><h2>${check ? say('Design test result','A tervteszt eredménye') : say('Design hints','Tervezési tippek')}</h2>${details}
+    ${showHints ? `<ol class="house-hints">${hints.slice(0,houseUI.hintSteps).map(hint => `<li>${tr(hint)}</li>`).join('')}</ol>` : ''}
+    ${check?.kind !== 'pass' && houseUI.hintSteps < hints.length ? `<div class="toolbar">${houseTool('hint','',houseUI.hintSteps ? say('Next hint','Következő tipp') : say('Reveal first hint','Első tipp megjelenítése'))}</div>` : ''}
+  </section>`;
+}
+function readHouseMeter(result,[red,black]) {
+  const a = result.pins.get(red), b = result.pins.get(black);
+  return a === undefined || b === undefined || result.fault ? null : a-b;
+}
+const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false};
+const houseHistory = {};
+const housePoints = Array.from({length:16},(_,slot) => ({x:[13,37,63,87][slot%4],y:[22,39,70,87][Math.floor(slot/4)]}));
+let houseObserver;
+const detectiveCases = [
+  {title:pair('The dark living room','A sötét nappali'),story:pair('The kitchen light works. The living room stays dark even with its switch closed.','A konyhai lámpa működik. A nappali zárt kapcsoló mellett is sötét.'),fault:'open'},
+  {title:pair('Two dim lamps','Két halvány lámpa'),story:pair('Both lamps glow dimly. Opening either switch turns both off.','Mindkét lámpa halványan világít. Bármelyik kapcsoló nyitásakor mindkettő kialszik.'),fault:'series'},
+  {title:pair('Supply cuts out','A tápegység lekapcsol'),story:pair('The living room works until the kitchen switch closes. Then the virtual supply cuts out.','A nappali addig működik, amíg a konyhai kapcsoló zárása miatt a virtuális tápegység le nem kapcsol.'),fault:'short'}
+];
+const faultLabels = {
+  open:pair('Open return path','Megszakadt visszatérő út'),
+  series:pair('Two loads share one series path','Két fogyasztó közös soros ágon'),
+  short:pair('A switch connects + to − without a load','Egy kapcsoló fogyasztó nélkül köti össze a + és − pontot')
+};
+function detectiveBoard(index) {
+  const board = houseStarter(index === 0 ? 'fault' : 'example');
+  if (index === 1) board.wires = [['0:0','1:0'],['1:1','2:0'],['2:1','3:0'],['3:1','4:0'],['4:1','0:1']];
+  if (index === 2) {
+    board.parts.find(part => part.id === 3).closed = false;
+    board.wires.push(['3:1','0:1']);
+  }
+  return board;
+}
+function houseBoardKey() {
+  const mode = state.house.mode;
+  return mode === 'detective' ? 'detective-'+state.house.ticket : mode;
+}
+function detectivePanel(board) {
+  const index = state.house.ticket;
+  const entry = detectiveCases[index];
+  const notes = state.house.meterNotes[index] || [];
+  const diagnosis = state.house.diagnoses[index];
+  return `<section class="panel house-learning"><h2>${tr(entry.title)}</h2>
+    <div class="toolbar">${detectiveCases.map((ticket,i) => houseTool('ticket',i,`${i+1}. ${tr(ticket.title)}${state.house.solved['detective-'+i] ? ' ✓' : ''}`,`aria-pressed="${index === i}"`)).join('')}</div>
+    <p>${tr(entry.story)}</p><p>${say('Record a diagnosis, then restore full brightness and independent switching in both rooms. The voltmeter keeps your last five readings for this ticket.','Rögzíts diagnózist, majd állítsd helyre a teljes fényerőt és a független kapcsolást mindkét helyiségben. A voltmérő az ügy utolsó öt mérését megőrzi.')}</p>
+    <div class="toolbar">${Object.entries(faultLabels).map(([key,title]) => houseTool('diagnose',key,tr(title),`aria-pressed="${diagnosis === key}"`)).join('')}</div>
+    ${diagnosis ? `<p class="feedback ${diagnosis === entry.fault ? 'good' : 'bad'}">${diagnosis === entry.fault ? say('Diagnosis confirmed. Try the repair and test every switch position.','A diagnózis helyes. Javítsd meg, majd ellenőrizd az összes kapcsolóállást.') : say('That diagnosis does not explain the reported symptom. Change one switch at a time and check again.','Ez a diagnózis nem magyarázza a jelentett tünetet. Egyszerre egy kapcsolót válts át, majd vizsgáld újra.')}</p>` : ''}
+    ${notes.length ? `<details class="reference"><summary>${say('Meter notes','Mérési jegyzetek')}</summary><ul>${notes.map(note => `<li>${note.pins.map(pin => board.parts.some(part => part.id === Number(pin.split(':')[0])) ? housePinName(board,pin) : pin).join(' → ')} · ${number(note.volts,2)} V</li>`).join('')}</ul></details>` : ''}
+  </section>`;
+}
+function currentHouse() {
+  return state.house.boards[houseBoardKey()] ||= state.house.mode === 'detective' ? detectiveBoard(state.house.ticket) : houseStarter(state.house.mode);
+}
+function housePartName(part) {
+  return tr(houseParts[part.type].name) + (part.id ? ' ' + part.id : '');
+}
+function housePinName(board,pin) {
+  const [id,index] = pin.split(':').map(Number);
+  const part = board.parts.find(item => item.id === id);
+  const terminal = part.type === 'source' ? ['+','−'][index] : houseParts[part.type].pins === 1 ? '●' : ['A','B'][index];
+  return housePartName(part) + ' · ' + terminal;
+}
+function houseTool(action,value,text,attrs = '') {
+  return `<button type="button" class="house-tool" data-work="${action}" data-value="${value}" ${attrs}>${text}</button>`;
+}
+function houseComponent(part,result,traceStep) {
+  const {x,y} = housePoints[part.slot];
+  const {type,id} = part;
+  const spec = houseParts[type];
+  const name = housePartName(part);
+  const isSwitch = type === 'switch';
+  const active = isSwitch ? part.closed : Boolean(result.power.get(id) > 0.0001);
+  const strength = result.power.get(id) / (36/spec.ohms) || 0;
+  const onOff = flag => flag ? say('On','Be') : say('Off','Ki');
+  const displayState = type === 'lamp' && lampLevel(result.power.get(id)) === 'dim' ? say('Dim','Halvány') : onOff(active);
+  const description = [name,tr(houseRooms[houseRoom(part.slot)]),isSwitch || spec.ohms ? displayState : ''].filter(Boolean).join(' · ');
+  const contents = isSwitch ? `<span class="house-toggle ${active ? 'is-on' : ''}" aria-hidden="true"></span><span>${onOff(active)}</span>` :
+    `<b aria-hidden="true">${spec.sign}</b><span>${type === 'source' ? 'DC' : spec.ohms ? displayState : '●'}</span>`;
+  const pins = Array.from({length:spec.pins},(_,i) => {
+    const pin = houseTerm(id,i);
+    const probe = houseUI.probes.indexOf(pin);
+    const tracing = traceStep?.from === pin || traceStep?.to === pin;
+    const marked = houseUI.first === pin || probe >= 0 || tracing;
+    return `<button type="button" class="house-pin pin-${i} ${marked ? 'marked' : ''} ${probe >= 0 ? 'probe-'+probe : ''} ${tracing ? 'trace-pin' : ''}"
+       id="pin-${pin}" data-work="pin" data-value="${pin}" aria-pressed="${marked}" title="${housePinName(currentHouse(),pin)}" aria-label="${housePinName(currentHouse(),pin)}">${type === 'source' ? ['+','−'][i] : ''}</button>`;
+  }).join('');
+  return `<div class="house-part type-${type} ${active ? 'part-active' : ''} ${houseUI.selected === id ? 'part-selected' : ''} ${houseUI.check?.lamps?.some(lamp => lamp.id === id && lamp.expected !== lamp.actual) ? 'house-failed-part' : ''}"
+    style="--x:${x}%;--y:${y}%;--strength:${Math.min(1,strength)};--lamp-color:hsl(47 93% ${96-Math.min(1,strength)*22}%)">
+    <span class="part-label" aria-hidden="true">${name}</span>
+    <button type="button" class="part-body" data-work="${isSwitch ? 'flip' : 'select'}" data-value="${id}" id="part-${id}"
+      aria-label="${description}" aria-pressed="${isSwitch ? active : houseUI.selected === id}">${contents}</button>
+    ${id && !houseUI.replay ? `<button type="button" class="part-grip" data-work="move" data-value="${id}" title="${say('Move','Mozgatás')} ${name}" aria-label="${say('Move','Mozgatás')} ${name}">⠿</button>` : ''}
+    ${pins}</div>`;
+}
+function houseMessage(board,result) {
+  if (result.fault) return say('Short circuit. The virtual supply cut its output. Use Connections to remove the wire that completes a path from + to − without a load.','Rövidzárlat. A virtuális tápegység lekapcsolta a kimenetét. A Vezetékek listáján bontsd azt a vezetéket, amely fogyasztó nélkül zárja az áramutat a + és a − pont között.');
+  if (houseUI.add) return say('Choose an empty spot in a room.','Válassz egy üres helyet valamelyik helyiségben.');
+  if (houseUI.move !== null) return say('Choose an empty spot to move the part. Its wires stay connected.','Válassz üres helyet a mozgatáshoz. A vezetékek csatlakoztatva maradnak.');
+  if (houseUI.first) return say('Select a second terminal to connect a wire.','Válassz másik csatlakozási pontot a vezetékhez.');
+  if (houseUI.tool === 'meter' && houseUI.probes.length < 2) return houseUI.probes.length ?
+    say('Select a terminal for the black probe.','Válassz csatlakozási pontot a fekete mérőcsúcshoz.') :
+    say('Select a terminal for the red probe.','Válassz csatlakozási pontot a piros mérőcsúcshoz.');
+  return board.on ? say('Select two terminals to connect a wire. Click a switch to flip it.','Vezetékhez válassz két csatlakozási pontot. A kapcsolóra kattintva átválthatod.') :
+    say('The supply is off. Turn it on to test your circuit.','A tápegység ki van kapcsolva. Kapcsold be az áramkör kipróbálásához.');
+}
+const houseJobs = [
+  {mode:'hall',room:0,title:pair('Light the hallway','Világítsd meg az előszobát'),brief:pair('Install one lamp with its own switch.','Helyezz el egy lámpát saját kapcsolóval.')},
+  {mode:'rooms',room:1,title:pair('Separate the room lights','Válaszd szét a világítást'),brief:pair('Give the living room and kitchen independent controls.','A nappali és a konyha világítása külön kapcsolható legyen.')},
+  {mode:'detective',room:2,title:pair('Answer a service call','Vállalj hibajavítást'),brief:pair('Investigate and repair three simulated faults.','Vizsgálj meg és javíts ki három virtuális hibát.')},
+  {mode:'study',room:3,title:pair('Add a study light','Világítsd meg a dolgozószobát'),brief:pair('Build a switched reading light across the house.','Építs kapcsolható olvasólámpát a ház másik felében.')}
+];
+function houseTargetRooms(mode) {
+  if (mode === 'hall') return [0];
+  if (mode === 'study') return [3];
+  return [1,2];
+}
+function houseEfficiency(board,mode) {
+  const count = houseTargetRooms(mode).length;
+  return ['hall','rooms','study'].includes(mode) && board.parts.length === 2*count+1 && board.wires.length <= 3*count;
+}
+function houseJobPage() {
+  const complete = houseJobs.filter(job => state.house.solved[job.mode]).length;
+  return `${head(label('practice'),say('Apprentice job board','Tanonc munkatábla'),say('Pick a job on the floor plan. You can try them in any order.','Válassz munkát az alaprajzon. Bármilyen sorrendben kipróbálhatod őket.'))}
+    ${houseModeNav('jobs')}
+    <p class="house-replay-banner">${say(`Jobs completed: ${complete} / ${houseJobs.length}`,`Elvégzett munkák: ${complete} / ${houseJobs.length}`)}</p>
+    <div class="job-map">${houseJobs.map(job => `<article class="panel"><div class="section-heading"><span class="badge">${tr(houseRooms[job.room])}</span>
+      ${state.house.solved[job.mode] ? `<span class="badge done">${label('passed')}</span>` : ''}</div>
+      <h2>${tr(job.title)}</h2><p>${tr(job.brief)}</p>
+      ${state.house.efficient[job.mode] ? `<p class="small"><strong>${say('Parts challenge complete','Alkatrész-kihívás teljesítve')}</strong></p>` : ''}
+      <div class="toolbar">${houseTool('mode',job.mode,say('Open job','Munka megnyitása'),'data-primary')}</div></article>`).join('')}</div>`;
+}
+function houseModeNav(mode) {
+  return `<nav class="house-modes" aria-label="${say('Workshop activities','Műhelyfeladatok')}">${Object.entries(houseModes).map(([key,value]) =>
+    houseTool('mode',key,`${tr(value.name)}${state.house.solved[key] ? ' ✓' : ''}`,mode === key ? 'aria-current="page"' : '')
+  ).join('')}</nav>`;
+}
+function compareHousePage() {
+  const positions = state.house.compare;
+  const parallel = withHouseSwitches(houseStarter('example'),new Map([[1,positions[0]],[3,positions[1]]]));
+  const series = {...parallel,wires:[['0:0','1:0'],['1:1','2:0'],['2:1','3:0'],['3:1','4:0'],['4:1','0:1']]};
+  const lampReading = (result,index) => {
+    const lampId = index ? 4 : 2;
+    const level = predictionLevel(result,lampId);
+    const voltage = readHouseMeter(result,[houseTerm(lampId,0),houseTerm(lampId,1)]);
+    const letter = index ? 'B' : 'A';
+    return `<div class="compare-path"><span>${switchPosition(positions[index])} · ${letter}</span>
+      <span class="compare-lamp compare-${level}" aria-hidden="true">✦</span><strong>${say('Lamp','Lámpa')} ${letter} · ${tr(lampLabels[level])}</strong>
+      <span>${voltage === null ? say('Floating','Lebegő') : number(Math.abs(voltage),2)+' V'} · ${number(result.power.get(lampId),3)} W</span></div>`;
+  };
+  return `${head(label('practice'),houseTitle(),say('Compare the same switch positions on two 6 V circuits.','Hasonlítsd össze ugyanazokat a kapcsolóállásokat két 6 V-os áramkörön.'))}${houseModeNav('compare')}
+    <section class="panel house-learning"><h2>${say('Series and parallel','Soros és párhuzamos kapcsolás')}</h2><p>${say('Start with both switches closed. Open A and see which lamp stays lit.','Kezdj mindkét kapcsoló zárt állásában. Nyisd az A kapcsolót, és figyeld, melyik lámpa világít tovább.')}</p>
+    <div class="toolbar">${positions.map((closed,i) => houseTool('compare-flip',i,`${say('Switch','Kapcsoló')} ${i ? 'B':'A'} · ${switchPosition(closed)}`,`aria-pressed="${closed}"`)).join('')}</div></section>
+    <div class="lesson-grid" aria-live="polite">${[series,parallel].map((board,index) => {
+      const result = solveHouse(board);
+      return `<section class="panel"><h2>${index ? say('Parallel','Párhuzamos') : say('Series','Soros')}</h2>
+        <p>${index ? say('Two separate paths','Két külön áramút') : say('One shared path','Egy közös áramút')} · ${number(result.amps,3)} A</p>
+        <div class="compare-diagram ${index ? 'compare-parallel' : ''}">${[0,1].map(i => lampReading(result,i)).join('')}</div></section>`;
+    }).join('')}</div>`;
+}
+function traceCircuit(board,lampId) {
+  const result = solveHouse(board);
+  const a = houseTerm(lampId,0), b = houseTerm(lampId,1);
+  const rails = board.wires.flatMap(([from,to],wire) => [{from,to,wire},{from:to,to:from,wire}]);
+  for (const part of board.parts.filter(part => part.type === 'switch' && part.closed)) {
+    const from = houseTerm(part.id,0), to = houseTerm(part.id,1);
+    rails.push({from,to},{from:to,to:from});
+  }
+  const route = (edges,start,end) => {
+    const visited = new Map([[start,null]]);
+    for (const node of visited.keys()) {
+      if (node === end) break;
+      for (const edge of edges) if (edge.from === node && !visited.has(edge.to)) visited.set(edge.to,edge);
+    }
+    if (!visited.has(end)) return null;
+    const steps = [];
+    for (let edge=visited.get(end);edge;edge=visited.get(edge.from)) steps.unshift(edge);
+    return steps;
+  };
+  if (!board.on) return {kind:'power',steps:[]};
+  if (result.fault) return {kind:'short',steps:route(rails,'0:0','0:1') || []};
+  if (predictionLevel(result,lampId) !== 'off') {
+    const flows = rails.slice();
+    for (const part of board.parts.filter(part => houseParts[part.type].ohms && part.id !== lampId)) {
+      const start = houseTerm(part.id,0), end = houseTerm(part.id,1);
+      const difference = result.pins.get(start)-result.pins.get(end);
+      if (Math.abs(difference) > 0.000001) flows.push(difference > 0 ? {from:start,to:end} : {from:end,to:start});
+    }
+    const [high,low] = result.pins.get(a) > result.pins.get(b) ? [a,b] : [b,a];
+    const feed = route(flows,'0:0',high), back = route(flows,low,'0:1');
+    return {kind:'complete',steps:feed && back ? [...feed,{from:high,to:low},...back] : []};
+  }
+  for (const part of board.parts.filter(part => part.type === 'switch' && !part.closed)) {
+    const first = houseTerm(part.id,0), second = houseTerm(part.id,1);
+    for (const [from,to] of [[first,second],[second,first]]) {
+      for (const terminal of ['0:0','0:1']) {
+        const feed = route(rails,terminal,from);
+        if (feed && (route(rails,to,a) || route(rails,to,b))) return {kind:'open',steps:[...feed,{from,to,gap:true}]};
+      }
+    }
+  }
+  const routes = ['0:0','0:1'].flatMap(source => [a,b].map(pin => route(rails,source,pin))).filter(Boolean);
+  return {kind:'dark',steps:routes.sort((left,right) => right.length-left.length)[0] || []};
+}
+function activeTrace(board) {
+  if (!houseUI.trace) return null;
+  const {lamp,index} = houseUI.trace;
+  const result = traceCircuit(board,lamp);
+  return {...result,step:result.steps[index]};
+}
+function houseTracePanel(board) {
+  const lamps = board.parts.filter(part => part.type === 'lamp');
+  if (!lamps.length) return '';
+  const trace = activeTrace(board);
+  if (!trace) return `<div class="toolbar house-trace-open">${houseTool('trace-start','',say('Trace a lamp','Lámpa áramútjának követése'))}</div>`;
+  const messages = {
+    power:pair('The supply is off. Close the trace and turn it on to follow a powered path.','A táp ki van kapcsolva. Zárd be a követést, és kapcsold be a tápegységet az áramút megfigyeléséhez.'),
+    short:pair('This path joins the supply terminals through wires and closed switches only. The virtual supply cuts out.','Ez az út csak vezetékeken és zárt kapcsolókon át köti össze a táppontokat. A virtuális táp lekapcsol.'),
+    complete:pair('Follow one complete path carrying current through this lamp. A parallel circuit may have other paths.','Kövess egy zárt áramutat ezen a lámpán keresztül. Párhuzamos körben más utak is lehetnek.'),
+    open:pair('The trace stops at an open switch connected to the dark lamp.','A követés a sötét lámpához kapcsolódó nyitott kapcsolónál megáll.'),
+    dark:pair('The lamp has no effective voltage across it. Check for a break, a bypass, or two terminals at the same potential.','A lámpán nincs számottevő feszültség. Keress szakadást, kerülőutat vagy két azonos potenciálú pontot.')
+  };
+  const {index,lamp} = houseUI.trace;
+  return `<section class="panel house-learning" id="house-trace-panel" tabindex="-1"><h2>${say('Follow the circuit','Az áramút követése')}</h2>
+    <div class="house-selects"><label>${say('Choose a lamp','Válassz lámpát')}<select id="trace-lamp" data-house-input="trace">${lamps.map(part => `<option value="${part.id}" ${part.id === lamp ? 'selected' : ''}>${housePartName(part)} · ${tr(houseRooms[houseRoom(part.slot)])}</option>`).join('')}</select></label></div>
+    <p>${tr(messages[trace.kind])}</p>
+    ${trace.step ? `<p><b>${say('Step','Lépés')} ${index+1} / ${trace.steps.length}</b> · ${housePinName(board,trace.step.from)} → ${housePinName(board,trace.step.to)} ${trace.step.gap ? '· '+say('Open: current stops here','Nyitva: itt megszakad az áramút') : ''}</p>` : ''}
+    <div class="toolbar">${houseTool('trace-step',-1,say('Previous step','Előző lépés'),index <= 0 ? 'disabled' : '')}
+    ${houseTool('trace-step',1,say('Next step','Következő lépés'),index+1 >= trace.steps.length ? 'disabled' : '')}
+    ${houseTool('trace-close','',say('Close trace','Követés bezárása'))}</div></section>`;
+}
+function displayedHouse() { return houseUI.replay ? houseUI.check.trial : currentHouse(); }
+function housePage() {
+  const mode = state.house.mode;
+  if (mode === 'compare') return compareHousePage();
+  if (mode === 'jobs') return houseJobPage();
+  const {name,goal,hint} = houseModes[mode];
+  const board = displayedHouse();
+  const efficient = ['hall','rooms','study'].includes(mode);
+  const targetCount = houseTargetRooms(mode).length;
+  const result = solveHouse(board);
+  const selected = board.parts.find(part => part.id === houseUI.selected);
+  const traceStep = activeTrace(board)?.step;
+  const hasPlacement = houseUI.add || houseUI.move !== null;
+  const meter = readHouseMeter(result,houseUI.probes);
+  return `${head(label('practice'),houseTitle(),say('Build a circuit on the floor plan and see each room respond as you flip its switches.','Építs áramkört az alaprajzon, és figyeld, hogyan reagálnak a helyiségek a kapcsolókra.'))}
+  ${houseModeNav(mode)}
+  <section class="panel house-mission"><div><h2>${tr(name)}</h2><p>${tr(goal)}</p>
+    ${efficient ? `<p class="small muted">${state.house.efficient[mode] ? say('Parts challenge complete.','Az alkatrész-kihívás teljesítve.') : say(`Optional: pass with ${targetCount*2} parts plus the supply and at most ${targetCount*3} wires.`,`Opcionális: oldd meg ${targetCount*2} alkatrésszel a tápon felül, legfeljebb ${targetCount*3} vezetékkel.`)}</p>` : ''}
+    </div><div class="house-actions">${hint ? `${!houseUI.check && !houseUI.hintSteps ? houseTool('hint','',say('Reveal first hint','Első tipp megjelenítése')) : ''}${houseTool('test','',say('Test design','Terv ellenőrzése'),'data-primary')}` : ''}
+    ${mode === 'sandbox' && board.parts.length === 1 && !board.wires.length ? houseTool('example','',say('Try a working example','Működő példa megnyitása')) : ''}</div></section>
+  ${mode === 'detective' ? detectivePanel(board) : ''}
+  ${houseTestReport(board,mode)}
+  ${houseUI.replay ? '' : housePrediction(board)}
+  ${houseTracePanel(board)}
+  <div class="house-workspace ${houseUI.replay ? 'house-replay-workspace' : ''}">
+    ${houseUI.replay ? '' : `<section class="panel house-kit"><div class="house-palette"><h2>${say('Parts &amp; tools','Alkatrészek és eszközök')}</h2>
+      <p class="small muted">${say('Drag a part onto the plan, or select it and choose an empty spot.','Húzz egy alkatrészt az alaprajzra, vagy válaszd ki, majd jelölj meg egy üres helyet.')}</p>
+      <div class="house-tray">${Object.entries(houseParts).filter(([type]) => type !== 'source').map(([type,part]) =>
+        houseTool('add',type,`<span aria-hidden="true">${part.sign}</span><span>${tr(part.name)}</span>`,`aria-pressed="${houseUI.add === type}"`)
+      ).join('')}</div>
+      </div><div class="house-edit-controls"><div class="house-tools">${houseTool('wire','',say('Wire','Vezeték'),`aria-pressed="${houseUI.tool === 'wire' && !hasPlacement}"`)}
+        ${houseTool('meter','',say('Voltmeter','Voltmérő'),`aria-pressed="${houseUI.tool === 'meter' && !hasPlacement}"`)}
+        ${houseTool('undo','',say('Undo','Visszavonás'),houseHistory[houseBoardKey()]?.length ? '' : 'disabled')}
+        ${houseTool('cancel','',say('Cancel selection','Kijelölés törlése'),hasPlacement || houseUI.first || houseUI.probes.length ? '' : 'disabled')}
+      </div>
+      ${selected && selected.id ? `<div class="house-inspector"><p><strong>${housePartName(selected)}</strong></p>
+        ${houseTool('move',selected.id,say('Move','Mozgatás'))}${houseTool('remove',selected.id,say('Remove','Eltávolítás'))}</div>` : ''}
+      </div></section>`}
+    <section class="house-board-wrap" id="house-board" tabindex="-1" aria-label="${say('Circuit floor plan','Áramköri alaprajz')}">
+      ${houseUI.replay ? `<div class="house-board-bar house-replay-bar"><strong>${say('Failed test replay · Read only','Hibás teszt visszajátszása · Csak megtekintés')}</strong>
+        ${houseTool('replay','board',say('Exit and edit','Vissza a szerkesztéshez'))}</div>` : ''}
+      <div class="house-board-bar"><strong>${say('6 V DC practice supply','6 V-os DC gyakorlótáp')}</strong>
+        <span class="house-current">${result.fault ? say('Short circuit','Rövidzárlat') : number(result.amps,3) + ' A'}</span>
+        ${houseUI.replay ? '' : houseTool('power','',board.on ? say('Supply on','Táp bekapcsolva') : say('Supply off','Táp kikapcsolva'),`aria-pressed="${board.on}"`)}</div>
+      <div class="house-plan ${hasPlacement ? 'show-slots' : ''}" id="house-plan" ${houseUI.replay ? 'inert' : ''}>
+        <div class="house-rooms" aria-hidden="true">${houseRooms.map((room,i) => `<div class="house-room room-${i} ${houseUI.check?.missing?.some(row => row.room === i) ? 'house-failed-room' : ''}"><span>${tr(room)}</span><i></i></div>`).join('')}</div>
+        <canvas class="house-wires" id="house-wires" aria-hidden="true"></canvas>
+        ${housePoints.map(({x,y},slot) => board.parts.some(part => part.slot === slot) ? '' : `
+          <button type="button" class="house-slot" style="--x:${x}%;--y:${y}%" data-work="place" data-value="${slot}"
+          ${hasPlacement ? '' : 'tabindex="-1"'} aria-label="${tr(houseRooms[houseRoom(slot)])} · ${say('Empty spot','Üres hely')} ${slot+1}">+</button>`).join('')}
+        ${board.parts.map(part => houseComponent(part,result,traceStep)).join('')}
+      </div>
+      <div class="house-board-foot">
+        <p>${houseUI.replay ? say('Orange outlines mark lamps whose actual result differed from the test goal.','Narancssárga keret jelöli azokat a lámpákat, amelyek működése eltért a tesztben elvárttól.') : houseMessage(board,result)}</p>
+        ${houseUI.tool === 'meter' ? `<p class="meter-readout"><strong>${say('Voltmeter','Voltmérő')}</strong> · ${houseUI.probes.length !== 2 ? say('Select both probes','Válassz két mérési pontot') : meter === null ? say('No valid reading','Nincs értelmezhető mérés') : number(meter,2)+' V'}</p>` : ''}
+      </div>
+    </section>
+  </div>
+  <details class="panel reference house-list" id="house-wire-list" ${houseUI.showWires ? 'open' : ''}>
+    <summary>${say('Connections','Vezetékek')} (${board.wires.length})</summary>
+    ${board.wires.length ? `<ul>${board.wires.map(([a,b],i) => `<li><span>${housePinName(board,a)} – ${housePinName(board,b)}</span>${houseUI.replay ? '' : houseTool('unlink',i,say('Remove wire','Vezeték bontása'),`aria-label="${say('Remove wire','Vezeték bontása')} ${i+1}"`)}</li>`).join('')}</ul>` : `<p>${say('There are no wires yet.','Még nincsenek vezetékek.')}</p>`}
+  </details>
+  <p class="house-model small muted">${say('This model uses a virtual 6 V DC supply and ideal parts. Crossed wires only connect at shared terminals. Use it to explore circuit behavior. Household wiring requires a qualified electrician.','A modell virtuális 6 V-os egyenfeszültségű tápegységet és ideális alkatrészeket használ. A kereszteződő vezetékek csak közös csatlakozási pontokon kapcsolódnak. A modell az áramkör működésének felfedezésére szolgál. A lakás vezetékezését bízd villanyszerelőre.')}</p>`;
+}
+function drawHouseWires() {
+  const plan = document.getElementById('house-plan');
+  if (!plan) return;
+  const canvas = document.getElementById('house-wires');
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const ratio = Math.min(window.devicePixelRatio || 1,2);
+  canvas.width = Math.round(rect.width*ratio);
+  canvas.height = Math.round(rect.height*ratio);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(ratio,ratio);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const board = displayedHouse(), result = solveHouse(board);
+  const tracedWire = activeTrace(board)?.step?.wire;
+  board.wires.forEach(([a,b],i) => {
+    const points = [a,b].map(pin => {
+      const box = document.getElementById('pin-'+pin).getBoundingClientRect();
+      return [box.x+box.width/2-rect.x,box.y+box.height/2-rect.y];
+    });
+    const [[ax,ay],[bx,by]] = points;
+    const height = Math.abs(ay-by);
+    const middle = Math.max(7,Math.min(rect.width-7,(ax+bx)/2+(i%5-2)*6));
+    ctx.beginPath();
+    ctx.moveTo(ax,ay);
+    if (height < 14) {
+      const lane = Math.min(rect.height-8,Math.max(8,ay+23+(i%4)*6));
+      const edgeA = ax+(a.endsWith(':0') ? -8 : 8);
+      const edgeB = bx+(b.endsWith(':0') ? -8 : 8);
+      ctx.lineTo(edgeA,ay);
+      ctx.lineTo(edgeA,lane);
+      ctx.lineTo(edgeB,lane);
+      ctx.lineTo(edgeB,by);
+    } else {
+      ctx.lineTo(middle,ay);
+      ctx.lineTo(middle,by);
+    }
+    ctx.lineTo(bx,by);
+    ctx.strokeStyle = '#fffdf1';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    const potential = result.pins.get(a);
+    ctx.strokeStyle = i === tracedWire ? '#543bd1' : result.fault ? '#ab4c38' : potential === undefined || !board.on ? '#87918a' :
+      potential > 0.001 ? '#9c601c' : '#336b74';
+    ctx.lineWidth = i === tracedWire ? 5 : 2.6;
+    ctx.stroke();
+  });
+}
+function observeHouse() {
+  houseObserver?.disconnect();
+  if (state.page !== 'house' || !document.getElementById('house-plan')) return;
+  drawHouseWires();
+  if (typeof ResizeObserver !== 'undefined') {
+    houseObserver ||= new ResizeObserver(drawHouseWires);
+    houseObserver.observe(document.getElementById('house-plan'));
+  }
+}
+function updateHouse(focus = '') {
+  screen.innerHTML = housePage();
+  observeHouse();
+  if (focus) {
+    const element = document.getElementById(focus) || screen.querySelector(focus);
+    element?.focus({preventScroll:true});
+  }
+}
+function houseAnnounce(en,hu) {
+  const region = document.getElementById('house-announcer');
+  if (region) region.textContent = say(en,hu);
+}
+function clearHouseSelection() {
+  Object.assign(houseUI,{add:null,move:null,first:null,probes:[]});
+}
+function editHouse(edit,focus = '',renderNow = true) {
+  const key = houseBoardKey();
+  const board = currentHouse();
+  const history = houseHistory[key] ||= [];
+  history.push(JSON.stringify(board));
+  if (history.length > 20) history.shift();
+  edit(board);
+  Object.assign(houseUI,{check:null,replay:false,prediction:null,trace:null,hintSteps:0});
+  save();
+  if (renderNow) updateHouse(focus);
+}
+function placeHousePart(action,value,slot) {
+  const board = currentHouse();
+  if (!housePoints[slot] || board.parts.some(part => part.slot === slot)) return;
+  const id = action === 'add' ? board.next : Number(value);
+  if (action === 'add' && (!Object.hasOwn(houseParts,value) || value === 'source')) return;
+  if (action === 'move' && (!id || !board.parts.some(part => part.id === id))) return;
+  clearHouseSelection();
+  houseUI.selected = id;
+  editHouse(current => {
+    if (action === 'add') {
+      current.parts.push({id,type:value,slot,closed:false});
+      current.next++;
+    } else current.parts.find(part => part.id === id).slot = slot;
+  },'part-'+id);
+  houseAnnounce(action === 'add' ? 'Part placed.' : 'Part moved.',action === 'add' ? 'Alkatrész elhelyezve.' : 'Alkatrész áthelyezve.');
+}
+function selectHousePin(pin) {
+  const board = currentHouse();
+  if (houseUI.tool === 'meter') {
+    if (houseUI.probes.length === 2) houseUI.probes = [pin];
+    else if (houseUI.probes[0] === pin) houseUI.probes = [];
+    else houseUI.probes.push(pin);
+    updateHouse('pin-'+pin);
+    if (houseUI.probes.length === 2) {
+      const measurement = readHouseMeter(solveHouse(board),houseUI.probes);
+      if (state.house.mode === 'detective' && measurement !== null) {
+        const notes = state.house.meterNotes[state.house.ticket] ||= [];
+        notes.push({pins:[...houseUI.probes],volts:measurement});
+        if (notes.length > 5) notes.shift();
+        save();
+        updateHouse('pin-'+pin);
+      }
+      if (measurement === null) houseAnnounce('No valid reading.','Nincs értelmezhető mérés.');
+      else houseAnnounce(number(measurement,2)+' V',number(measurement,2)+' V');
+    }
+    return;
+  }
+  if (houseUI.add || houseUI.move !== null) clearHouseSelection();
+  const first = houseUI.first;
+  houseUI.first = null;
+  if (first && first !== pin && !board.wires.some(([a,b]) => (a === first && b === pin) || (a === pin && b === first))) {
+    editHouse(current => current.wires.push([first,pin]),'pin-'+pin);
+    if (solveHouse(board).fault) houseAnnounce('Short circuit. The virtual supply cut its output.','Rövidzárlat. A virtuális tápegység lekapcsolta a kimenetét.');
+    else houseAnnounce('Wire connected.','Vezeték csatlakoztatva.');
+  } else {
+    if (!first) houseUI.first = pin;
+    updateHouse('pin-'+pin);
+    if (houseUI.first) houseAnnounce('Choose the other terminal.','Válaszd ki a másik csatlakozási pontot.');
+  }
+}
+function houseAction(action,value) {
+  const mode = state.house.mode;
+  const id = Number(value);
+  const focus = `[data-work="${action}"][data-value="${value}"]`;
+  if (action === 'mode') {
+    state.house.mode = value;
+    clearHouseSelection();
+    Object.assign(houseUI,{selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,tool:'wire'});
+    save();
+    updateHouse(focus);
+    return;
+  }
+  if (mode === 'jobs') return;
+  if (mode === 'compare') {
+    if (action === 'compare-flip') {
+      state.house.compare[id] = !state.house.compare[id];
+      save();
+      updateHouse(focus);
+    }
+    return;
+  }
+  const board = currentHouse();
+  if (action === 'ticket') {
+    state.house.ticket = id;
+    clearHouseSelection();
+    Object.assign(houseUI,{selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,tool:'wire'});
+    save();
+    updateHouse(focus);
+    return;
+  }
+  if (action === 'diagnose') {
+    state.house.diagnoses[state.house.ticket] = value;
+    save();
+    updateHouse(focus);
+    return;
+  }
+  if (action === 'trace-start') {
+    const lamp = displayedHouse().parts.find(part => part.id === houseUI.selected && part.type === 'lamp') || displayedHouse().parts.find(part => part.type === 'lamp');
+    if (!lamp) return;
+    houseUI.trace = {lamp:lamp.id,index:0};
+    updateHouse('trace-lamp');
+    return;
+  }
+  if (action === 'trace-step' && houseUI.trace) {
+    const max = activeTrace(displayedHouse()).steps.length-1;
+    houseUI.trace.index = Math.max(0,Math.min(max,houseUI.trace.index+id));
+    updateHouse(houseUI.trace.index && houseUI.trace.index < max ? focus : 'house-trace-panel');
+    return;
+  }
+  if (action === 'trace-close') {
+    houseUI.trace = null;
+    updateHouse('[data-work="trace-start"]');
+    return;
+  }
+  if (action === 'jump-board') {
+    const plan = document.getElementById('house-board');
+    plan?.focus({preventScroll:true});
+    plan?.scrollIntoView({block:'start'});
+    return;
+  }
+  if (houseUI.replay && !['mode','test','hint','replay'].includes(action)) return;
+  if (action === 'predict-start') {
+    const switches = board.parts.filter(part => part.type === 'switch');
+    const chosen = switches.find(part => part.id === houseUI.selected) || switches[0];
+    if (!chosen) return;
+    houseUI.prediction = {id:chosen.id,guesses:{},result:null};
+    updateHouse('house-predict-switch');
+    return;
+  }
+  if (action === 'predict-close') {
+    houseUI.prediction = null;
+    updateHouse('[data-work="predict-start"]');
+    return;
+  }
+  if (action === 'predict-run' || (action === 'flip' && houseUI.prediction?.id === id && !houseUI.prediction.result)) {
+    const session = houseUI.prediction;
+    if (!session || session.result || !board.on || board.parts.some(part => part.type === 'lamp' && !session.guesses[part.id])) {
+      updateHouse('house-prediction');
+      return;
+    }
+    const before = solveHouse(board), part = board.parts.find(item => item.id === session.id);
+    const from = part.closed;
+    editHouse(() => { part.closed = !from; },'',false);
+    session.result = {from,before,after:solveHouse(board)};
+    if (board.parts.some(lamp => lamp.type === 'lamp' && predictionLevel(session.result.after,lamp.id) !== session.guesses[lamp.id])) {
+      flagCircuitReview(session.result.after.fault ? 'overcurrent' : ['hall','study'].includes(mode) ? 'closed-loop' : 'topology');
+      save();
+    }
+    houseUI.prediction = session;
+    updateHouse('house-prediction-result');
+    return;
+  }
+  if (action === 'pin') return selectHousePin(value);
+  if (action === 'place') {
+    if (houseUI.add) placeHousePart('add',houseUI.add,id);
+    else if (houseUI.move !== null) placeHousePart('move',houseUI.move,id);
+    return;
+  }
+  if (action === 'power') {
+    const prediction = houseUI.prediction?.result ? null : houseUI.prediction;
+    editHouse(current => { current.on = !current.on; },'',false);
+    houseUI.prediction = prediction;
+    updateHouse(value === 'prediction' ? 'house-predict-switch' : focus);
+    return;
+  }
+  if (action === 'flip') {
+    const part = board.parts.find(item => item.id === id);
+    houseUI.selected = id;
+    editHouse(() => { part.closed = !part.closed; },'part-'+id);
+    return;
+  }
+  if (action === 'test') {
+    houseUI.trace = null;
+    houseUI.check = assessHouse(board,mode);
+    houseUI.hintSteps = 0;
+    if (['short','behavior'].includes(houseUI.check.kind)) {
+      flagCircuitReview(houseUI.check.kind === 'short' ? 'overcurrent' : ['hall','study','fault'].includes(mode) ? 'closed-loop' : 'topology');
+      save();
+    }
+    houseUI.replay = Boolean(houseUI.check.trial);
+    if (houseUI.check.kind === 'pass') {
+      state.house.solved[houseBoardKey()] = true;
+      if (houseEfficiency(board,mode)) state.house.efficient[mode] = true;
+      if (mode === 'detective' && detectiveCases.every((_,i) => state.house.solved['detective-'+i])) state.house.solved.detective = true;
+      save();
+    }
+    updateHouse('house-test-report');
+    document.getElementById('house-test-report')?.scrollIntoView({block:'nearest'});
+    return;
+  } else if (action === 'replay') {
+    if (houseUI.check?.trial) houseUI.replay = !houseUI.replay;
+    houseUI.trace = null;
+    updateHouse(houseUI.replay || value === 'board' ? 'house-board' : focus);
+    if (houseUI.replay || value === 'board') houseAction('jump-board','');
+    return;
+  } else if (action === 'hint') {
+    houseUI.hintSteps = Math.min(houseUI.hintSteps+1,houseHints(mode,houseUI.check).length);
+    updateHouse(houseUI.hintSteps < houseHints(mode,houseUI.check).length ? '#house-test-report [data-work="hint"]' : 'house-test-report');
+    return;
+  } else if (action === 'select') {
+    houseUI.selected = id;
+  } else if (action === 'undo') {
+    const previous = houseHistory[houseBoardKey()]?.pop();
+    if (!previous) return;
+    state.house.boards[houseBoardKey()] = JSON.parse(previous);
+    clearHouseSelection();
+    Object.assign(houseUI,{selected:0,check:null,replay:false,prediction:null,trace:null,hintSteps:0});
+    save();
+  } else if (action === 'remove') {
+    clearHouseSelection();
+    houseUI.selected = 0;
+    editHouse(current => {
+      current.parts = current.parts.filter(part => part.id !== id);
+      current.wires = current.wires.filter(wire => wire.every(pin => !pin.startsWith(id+':')));
+    },'[data-work="undo"]');
+    return;
+  } else if (action === 'unlink') {
+    houseUI.showWires = true;
+    editHouse(current => current.wires.splice(id,1),'#house-wire-list summary');
+    return;
+  } else if (action === 'example') {
+    const example = houseStarter('example');
+    clearHouseSelection();
+    editHouse(current => Object.assign(current,example),'[data-work="undo"]');
+    return;
+  } else {
+    const wasAdding = houseUI.add === value;
+    const wasMoving = houseUI.move === id;
+    clearHouseSelection();
+    if (action === 'add' && !wasAdding) houseUI.add = value;
+    if (action === 'move' && !wasMoving) houseUI.move = id;
+    if (action === 'wire' || action === 'meter') houseUI.tool = action;
+    if (action === 'add' || action === 'move') houseUI.tool = 'wire';
+    if (houseUI.add || houseUI.move !== null) {
+      houseAnnounce('Choose an empty spot on the floor plan.','Válassz egy üres helyet az alaprajzon.');
+      updateHouse('.house-slot');
+      return;
+    }
+  }
+  updateHouse(focus);
+}
+function houseDropSlot(clientX,clientY) {
+  const rect = document.getElementById('house-plan').getBoundingClientRect();
+  const x = (clientX-rect.left)/rect.width*100;
+  const y = (clientY-rect.top)/rect.height*100;
+  if (x < 0 || x > 100 || y < 0 || y > 100) return null;
+  const room = (y >= 50 ? 2 : 0) + (x >= 50 ? 1 : 0);
+  const occupied = new Set(currentHouse().parts.map(part => part.slot));
+  let best = Infinity, nearest = null;
+  housePoints.forEach((point,i) => {
+    if (houseRoom(i) !== room || occupied.has(i)) return;
+    const distance = Math.hypot((point.x-x)*rect.width,(point.y-y)*rect.height);
+    if (distance < best) { best = distance; nearest = i; }
+  });
+  return nearest;
+}
+let houseDrag = null;
+let houseSuppressClick = false;
+document.addEventListener('pointerdown',event => {
+  if (state.page !== 'house' || houseUI.replay || !event.isPrimary || event.button !== 0) return;
+  const control = event.target.closest('[data-work]');
+  if (!control || !['add','move','pin'].includes(control.dataset.work)) return;
+  houseDrag = {control,id:event.pointerId,x:event.clientX,y:event.clientY,active:false};
+});
+document.addEventListener('pointermove',event => {
+  const drag = houseDrag;
+  if (!drag || drag.id !== event.pointerId) return;
+  if (!drag.active && Math.hypot(event.clientX-drag.x,event.clientY-drag.y) < 7) return;
+  if (!drag.active) {
+    drag.active = true;
+    drag.control.setPointerCapture?.(event.pointerId);
+    const ghost = document.createElement('div');
+    ghost.className = 'house-ghost';
+    ghost.textContent = drag.control.dataset.work === 'pin' ? say('Terminal','Csatlakozási pont') :
+      drag.control.dataset.work === 'add' ? tr(houseParts[drag.control.dataset.value].name) : say('Move part','Alkatrész mozgatása');
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+    const plan = document.getElementById('house-plan');
+    if (drag.control.dataset.work !== 'pin') plan.classList.add('show-slots');
+    else {
+      const box = drag.control.getBoundingClientRect();
+      drag.origin = [box.left+box.width/2,box.top+box.height/2];
+      const wire = document.createElement('div');
+      wire.className = 'house-drag-wire';
+      wire.style.left = drag.origin[0]+'px';
+      wire.style.top = drag.origin[1]+'px';
+      document.body.appendChild(wire);
+      drag.wire = wire;
+    }
+  }
+  drag.ghost.style.transform = `translate(${event.clientX+12}px,${event.clientY+10}px)`;
+  if (drag.wire) {
+    const dx = event.clientX-drag.origin[0], dy = event.clientY-drag.origin[1];
+    drag.wire.style.width = Math.hypot(dx,dy)+'px';
+    drag.wire.style.transform = `rotate(${Math.atan2(dy,dx)}rad)`;
+  } else {
+    const slot = houseDropSlot(event.clientX,event.clientY);
+    drag.highlight?.classList.remove('drop-target');
+    drag.highlight = slot === null ? null : screen.querySelector(`[data-work="place"][data-value="${slot}"]`);
+    drag.highlight?.classList.add('drop-target');
+  }
+});
+function stopHouseDrag() {
+  const drag = houseDrag;
+  if (!drag) return;
+  houseDrag = null;
+  drag.ghost?.remove();
+  drag.wire?.remove();
+  drag.highlight?.classList.remove('drop-target');
+  const plan = document.getElementById('house-plan');
+  plan?.classList.toggle('show-slots',Boolean(houseUI.add || houseUI.move !== null));
+}
+document.addEventListener('pointercancel',stopHouseDrag);
+document.addEventListener('pointerup',event => {
+  const drag = houseDrag;
+  if (!drag || drag.id !== event.pointerId) return;
+  houseDrag = null;
+  if (!drag.active) return;
+  houseDrag = drag;
+  const target = document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-work]');
+  const {work,value} = drag.control.dataset;
+  stopHouseDrag();
+  houseSuppressClick = true;
+  setTimeout(() => {houseSuppressClick = false;},0);
+  if (work === 'pin') {
+    if (target?.dataset.work === 'pin' && target.dataset.value !== value) {
+      clearHouseSelection();
+      if (houseUI.tool === 'meter') houseUI.probes = [value];
+      else houseUI.first = value;
+      selectHousePin(target.dataset.value);
+    }
+  } else {
+    const slot = houseDropSlot(event.clientX,event.clientY);
+    if (slot !== null) placeHousePart(work,value,slot);
+  }
+});
+document.addEventListener('click',event => {
+  if (houseSuppressClick) { event.stopImmediatePropagation(); event.preventDefault(); return; }
+  if (state.page !== 'house') return;
+  const control = event.target.closest('[data-work]');
+  if (control) houseAction(control.dataset.work,control.dataset.value);
+},true);
+document.addEventListener('toggle',event => {
+  if (event.target.id === 'house-wire-list' && event.target.isConnected) houseUI.showWires = event.target.open;
+},true);
+document.addEventListener('change',event => {
+  const {houseInput,value} = event.target.dataset;
+  if (state.page !== 'house' || !houseInput) return;
+  if (houseInput === 'trace' && houseUI.trace) {
+    houseUI.trace = {lamp:Number(event.target.value),index:0};
+    updateHouse(event.target.id);
+    return;
+  }
+  if (!houseUI.prediction) return;
+  if (houseInput === 'switch') {
+    houseUI.prediction.id = Number(event.target.value);
+    houseUI.prediction.guesses = {};
+  } else houseUI.prediction.guesses[value] = event.target.value;
+  updateHouse(event.target.id);
+});
+document.addEventListener('keydown',event => {
+  if (state.page !== 'house' || event.key !== 'Escape') return;
+  if (houseUI.replay) return houseAction('replay','');
+  stopHouseDrag();
+  clearHouseSelection();
+  updateHouse('[data-work="wire"]');
+});
+
+function nav(page, title, icon) {
+  const active = state.page === page || (page === 'labs' && Object.hasOwn(labInfo,state.page)) ||
+    (page === 'cases' && casebook.some(entry => entry.id === state.page));
+  const pending = page === 'review' ? pendingCount() : 0;
+  return `<button type="button" class="nav-btn" data-page="${page}" ${active ? 'aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${icon}</span><span>${title}</span>${passed(page) ? `<span class="nav-done" aria-label="${label('passed')}">✓</span>` : ''}${pending ? `<span class="nav-count" aria-label="${say('Questions ready to revisit','Ismétlésre váró kérdések')} ${pending}">${pending}</span>` : ''}</button>`;
+}
+function renderRail() {
+  rail.classList.toggle('expanded',menuOpen);
+  rail.innerHTML = `<button type="button" class="mobile-nav" data-menu aria-expanded="${menuOpen}" aria-controls="rail-links"><span>${label('mobile')}</span><span>${percent()}% · ${menuOpen ? '−' : '+'}</span></button>
+    <nav class="rail-group" id="rail-links" aria-label="${label('course')}"><div class="nav-heading">${label('course')}</div>
+    ${nav('home',label('overview'),'⌂')}
+    ${lessons.map((lesson,i) => nav('lesson-'+i,tr(lesson.title),String(i+1).padStart(2,'0'))).join('')}</nav>
+    <nav class="rail-group" aria-label="${label('practice')}"><div class="nav-heading">${label('practice')}</div>${nav('review',reviewTitle(),'↻')}${nav('concepts',conceptTitle(),'◫')}${nav('house',houseTitle(),'⌂')}${nav('cases',caseTitle(),'◈')}${nav('labs',label('labs'),'Ω')}${nav('final',label('assessment'),'✓')}${nav('reference',label('refs'),'≡')}</nav>
+    <div class="progress-box"><div class="progress-line"><span>${label('progress')}</span><span>${percent()}%</span></div><div class="track" role="progressbar" aria-label="${label('progress')}" aria-valuenow="${percent()}"><div class="fill" style="width:${percent()}%"></div></div>
+    <p>${say(`${lessonsPassed()} of ${lessons.length} lessons passed`,`${lessonsPassed()} / ${lessons.length} lecke teljesítve`)}</p><p class="${storageAvailable ? '' : 'save-warning'}">${label(storageAvailable ? 'storage' : 'storageError')}</p></div>`;
+}
+function button(page, title, secondary = false) {
+  return `<button type="button" class="btn${secondary ? ' secondary' : ''}" data-page="${page}">${title}</button>`;
+}
+function head(kicker, title, description) {
+  return `<header class="page-head"><div class="eyebrow muted">${kicker}</div><h1>${title}</h1><p class="muted">${description}</p></header>`;
+}
+function notice() {
+  return `<div class="notice"><span aria-hidden="true" class="notice-mark">!</span><p><b>${say("Electrical safety","Villamos biztonság")}</b><br>${label('scope')}</p></div>`;
+}
+function card(page, icon, title, description, badge = '') {
+  return `<button type="button" class="card" data-page="${page}"><span class="card-top"><span class="tile" aria-hidden="true">${icon}</span>${badge ? `<span class="badge done">${badge}</span>` : ''}</span><h3>${title}</h3><p>${description}</p></button>`;
+}
+function home() {
+  const nextLesson = lessons.findIndex((_, i) => !passed('lesson-' + i));
+  const target = nextLesson < 0 ? 'final' : 'lesson-' + nextLesson;
+  const action = finished() ? label('completed') : nextLesson === 0 && !state.drafts['lesson-0'] ? label('start') : label('resume');
+  return `<section class="hero"><div class="hero-copy"><div class="eyebrow">${say("Home electricity course","Háztartási villamosság")}</div>
+    <h1>${say("Electricity<br>from scratch","Villamosság az alapoktól")}</h1>
+    <p>${say("Learn how electricity works at home, practice in virtual circuits, and test what you know.","Ismerd meg az otthoni villamosságot, gyakorolj virtuális áramkörökön, és tedd próbára a tudásod.")}</p>
+    ${button(target,action)}<div class="house-home">${button('house',houseTitle(),true)}</div></div>
+    <div class="hero-art" aria-hidden="true"><div class="art-frame"><div class="art-bulb">ϟ</div><i class="terminal"></i><i class="terminal"></i><i class="terminal"></i><i class="terminal"></i><span class="art-label volts">ΔV</span><span class="art-label ohms">Ω</span></div></div>
+  </section>
+  <section class="section"><div class="cards">
+    ${card('review','↻',reviewTitle(),say("Revisit missed and due questions.","Ismételd át az elhibázott és esedékes kérdéseket."),pendingCount() ? String(pendingCount()) : '')}
+    ${card('concepts','◫',conceptTitle(),say("See which ideas you remember and which need practice.","Nézd meg, mely fogalmakra emlékszel, és melyeket kell gyakorolnod."))}
+    ${card('cases','◈',caseTitle(),say("Practice decisions in realistic household situations.","Gyakorold a döntéseket életszerű otthoni helyzetekben."))}
+  </div></section>${notice()}
+  <section class="section"><div class="section-heading"><h2>${label('lessons')}</h2><p class="muted">${say("8 lessons · 4 simulations · 45 questions","8 lecke · 4 szimuláció · 45 kérdés")}</p></div>
+  <div class="cards">${lessons.map((lesson,i) => card('lesson-'+i,String(i+1).padStart(2,'0'),tr(lesson.title),tr(lesson.summary),passed('lesson-'+i) ? label('passed') : '')).join('')}</div></section>`;
+}
+function lessonPage(index) {
+  const lesson = lessons[index];
+  return `${head(`${label('lesson')} ${index+1} / ${lessons.length}`,tr(lesson.title),tr(lesson.summary))}
+  <div class="lesson-grid">${lesson.concepts.map((item,i) => {
+    const id = conceptIds[index][i];
+    const {status} = studyStats(id);
+    return `<section class="panel concept-panel"><span class="badge ${status}">${tr(studyLabels[status])}</span><h2>${tr(item.title)}</h2><p>${tr(item.body)}</p><button class="btn secondary" type="button" data-start-review="${id}">${say('Practice this concept','Fogalom gyakorlása')}</button></section>`;
+  }).join('')}</div>
+  <section class="panel section example"><h2>${label('example')}</h2><p>${tr(lesson.example)}</p>${lesson.lab ? `<div class="toolbar">${button(lesson.lab,label('openLab'),true)}${index === 1 ? button('energy',tr(labInfo.energy[0]),true) : ''}${index === 2 ? button('house',houseTitle(),true) : ''}</div>` : ''}</section>
+  ${quiz('lesson-'+index,lesson.questions,label('quiz'))}
+  ${passed('lesson-'+index) ? `<div class="toolbar">${button(index+1<lessons.length?'lesson-'+(index+1):'final',index+1<lessons.length?label('next'):label('assessment'))}</div>` : ''}`;
+}
+function quiz(key, items, title) {
+  const draft = state.drafts[key] || [];
+  const result = state.results[key];
+  const hasResult = Array.isArray(result) && result.length === items.length;
+  const score = hasResult ? items.filter((q,i) => result[i] === q.answer).length : 0;
+  return `<section class="panel quiz"><h2>${title}</h2><p class="muted">${say("Answer all questions correctly to pass. You can retry any time.","A sikeres teljesítéshez minden kérdésre válaszolj helyesen. Bármikor újrapróbálhatod.")}</p>
+  <form data-quiz="${key}">${items.map((q,i) =>
+    `<fieldset><legend>${i+1}. ${tr(q.prompt)}</legend>${choiceMarkup(q,'q'+i,draft[i],hasResult)}
+    ${hasResult ? answerFeedback(q,result[i]) : ''}</fieldset>`
+  ).join('')}
+  ${hasResult ? `<p class="result" tabindex="-1" id="quiz-result"><strong>${score} / ${items.length}</strong> · ${score === items.length ? label('passed') : say('Keep practicing','Gyakorolj tovább')}</p>` : ''}
+  <div class="toolbar">${hasResult ? `<button type="button" class="btn secondary" data-retry="${key}">${label('retry')}</button>` : `<button type="submit" class="btn">${label('submit')}</button>`}
+  ${hasResult && score < items.length ? button('review',reviewTitle(),true) : ''}
+  ${passed(key) ? `<span class="status">✓ ${say("Pass saved","Sikeres eredmény mentve")}</span>` : ''}</div></form></section>`;
+}
+function finalPage() {
+  const remaining = lessons.length - lessonsPassed();
+  return `${head(label('course'),label('assessment'),say("Apply what you learned to eight household scenarios.","Alkalmazd a tanultakat nyolc háztartási helyzetben."))}
+  ${finished() ? `<section class="panel"><h2>✓ ${label('completed')}</h2><p>${say("You passed all eight lesson checks and the final assessment.","Mind a nyolc lecketesztet és a zárótesztet teljesítetted.")}</p></section>` : ''}
+  ${remaining ? `<p class="notice">${say(`Course completion also requires passing the remaining ${remaining} lesson checks.`,`A tanfolyam teljesítéséhez még ${remaining} lecketesztet kell sikeresen megoldanod.`)}</p>` : ''}
+  ${quiz('final',exam,label('quiz'))}${notice()}`;
+}
+function labsPage() {
+  const icons = ['Ω','⎍','kWh','W'];
+  return `${head(label('practice'),label('labs'),say("Explore four virtual models and check a challenge in each one.","Fedezz fel négy virtuális modellt, és mindegyikben oldj meg egy feladatot."))}
+  <div class="cards">${card('house','⌂',houseTitle(),say('Place parts, connect wires, and test circuits on a house plan.','Helyezz el alkatrészeket, köss össze vezetékeket, és próbáld ki az áramköröket egy ház alaprajzán.'))}${Object.entries(labInfo).map(([key,[name,description]],i) => card(key,icons[i],tr(name),tr(description),state.labGoals[key] ? say('Challenge solved','Feladat megoldva') : '')).join('')}</div>`;
+}
+function slider(id,name,value,min,max,unit,step = 1) {
+  return `<div><label for="${id}">${name}<output id="${id}-value" for="${id}">${value} ${unit}</output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-lab="${id}"></div>`;
+}
+function labPage(id) {
+  const [title, description] = labInfo[id];
+  let exercise, back, tip;
+  if (id === 'ohm') {
+    back = 1;
+    tip = say("Set 6 V, then find the resistance that gives 0.25 A.", "Állíts be 6 V-ot, majd keresd meg azt az ellenállást, amelynél 0,25 A folyik.");
+    exercise = `<div class="lab-layout"><section class="panel controls">${slider('voltage',say('Voltage','Feszültség'),labState.voltage,1,12,'V')}${slider('resistance',say('Resistance','Ellenállás'),labState.resistance,2,30,'Ω')}</section>
+    <section class="panel"><h2>${say('Measurements','Mért értékek')}</h2><div class="readout" aria-live="polite" id="ohm-output"></div></section></div>`;
+  } else if (id === 'circuit') {
+    back = 2;
+    tip = say("Set up the circuit so lamp B stays lit with switch A open.", "Állítsd be az áramkört úgy, hogy a B lámpa világítson nyitott A kapcsoló mellett.");
+    exercise = `<section class="panel"><div class="controls"><fieldset class="devices"><legend>${say('Connection type','Kapcsolás típusa')}</legend>
+      <label><input type="radio" name="edge" data-lab="parallel" value="false" ${labState.parallel ? '' : 'checked'}>${say('Series','Soros')}</label>
+      <label><input type="radio" name="edge" data-lab="parallel" value="true" ${labState.parallel ? 'checked' : ''}>${say('Parallel','Párhuzamos')}</label></fieldset>
+      <div class="devices"><label><input type="checkbox" data-lab="a" ${labState.a ? 'checked' : ''}>${say('Switch A closed','A kapcsoló zárva')}</label><label><input type="checkbox" data-lab="b" ${labState.b ? 'checked' : ''}>${say('Switch B closed','B kapcsoló zárva')}</label></div>
+      <canvas class="diagram" width="640" height="240" id="circuit-diagram" aria-hidden="true"></canvas>
+      <div class="diagram-output" id="circuit-output" aria-live="polite"></div></div></section>`;
+  } else if (id === 'energy') {
+    back = 1;
+    tip = say("Set a 500 W load and find how long it takes to use 1.5 kWh.", "Állíts be 500 W teljesítményt, és keresd meg, mennyi idő alatt használ el 1,5 kWh energiát.");
+    exercise = `<div class="lab-layout"><section class="panel controls">${slider('watts',say('Power','Teljesítmény'),labState.watts,50,3000,'W',50)}${slider('hours',say('Runtime','Üzemidő'),labState.hours,0.5,8,'h',0.5)}</section>
+    <section class="panel"><h2>${say('Energy used','Felhasznált energia')}</h2><div class="readout" aria-live="polite" id="energy-output"></div></section></div>`;
+  } else {
+    back = 4;
+    tip = say("Find two appliances that add up to 2,700 W in the model.", "Keress két olyan készüléket, amely összesen 2700 W teljesítményt vesz fel a modellben.");
+    exercise = `<div class="lab-layout"><section class="panel"><h2>${say('Appliances','Készülékek')}</h2><div class="controls devices">
+      ${devices.map(([name,watts],i) => `<label><input type="checkbox" data-device="${i}" ${labState.devices[i]?'checked':''}>${tr(name)} · ${number(watts)} W</label>`).join('')}</div></section>
+      <section class="panel"><h2>${say('Estimated load','Becsült terhelés')}</h2><div class="readout" id="load-output" aria-live="polite"></div></section></div>`;
+  }
+  return `${head(label('lab'),tr(title),tr(description))}${exercise}<section class="panel challenge"><h2>${say('Lab challenge','Szimulációs feladat')}</h2><p>${tip}</p>
+    <div class="toolbar"><button type="button" class="btn" data-check-lab>${say('Check setup','Beállítás ellenőrzése')}</button>${state.labGoals[id] ? `<span class="status">${say('Solved before','Már megoldottad')}</span>` : ''}</div>
+    <p class="feedback" id="lab-feedback" role="status"></p></section><div class="toolbar">${button('lesson-'+back,say('Back to lesson','Vissza a leckéhez'),true)}${button('labs',label('labs'),true)}</div>`;
+}
+function loadWatts() {
+  return devices.reduce((sum,device,i) => sum + (labState.devices[i] ? device[1] : 0),0);
+}
+function checkLab() {
+  const {voltage,resistance,parallel,a,b,watts,hours} = labState;
+  const id = state.page;
+  const correct = {
+    ohm:voltage === 6 && resistance === 24,
+    circuit:parallel && !a && b,
+    energy:watts === 500 && hours === 3,
+    load:loadWatts() === 2700 && labState.devices.filter(Boolean).length === 2
+  }[id];
+  const hints = {
+    ohm:pair("Keep voltage at 6 V. Increasing resistance lowers current.","Tartsd a feszültséget 6 V-on. Nagyobb ellenállásnál kisebb az áramerősség."),
+    circuit:pair("When one switch interrupts the only path, both lamps go out. Try separate branches.","Ha egy kapcsoló megszakítja az egyetlen áramutat, mindkét lámpa kialszik. Próbáld ki a külön ágakat."),
+    energy:pair("500 W is 0.5 kW. Multiply by hours to get kWh.","500 W = 0,5 kW. Szorozd meg az órák számával, hogy kWh-t kapj."),
+    load:pair("Start with the kettle, then add up the power ratings on the labels.","Kezdd a vízforralóval, majd add össze a címkéken megadott teljesítményeket.")
+  };
+  if (correct) { state.labGoals[id] = true; save(); }
+  const feedback = document.getElementById('lab-feedback');
+  feedback.textContent = correct ? say('Challenge solved. Your result was recorded.','Megoldottad a feladatot. Az eredményt rögzítettük.') : tr(hints[id]);
+  feedback.className = 'feedback ' + (correct ? 'good' : 'bad');
+}
+function drawCircuit(lamps, parallel, a, b) {
+  const canvas = document.getElementById('circuit-diagram');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0,0,640,240);
+  ctx.font = 'bold 20px system-ui';
+  ctx.textAlign = 'center';
+  function line(points, color = '#a8c4af') {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.stroke();
+  }
+  function component(x,y,closed,on,letter) {
+    const wire = on ? '#f4de64' : '#a8c4af';
+    line([[x-70,y],[x-42,y]],wire);
+    line([[x-42,y],[x-15,closed ? y : y-16]],wire);
+    line([[x-12,y],[x+9,y]],wire);
+    line([[x+45,y],[x+70,y]],wire);
+    ctx.strokeStyle = wire;
+    ctx.fillStyle = '#20392d';
+    ctx.beginPath();
+    ctx.arc(x+27,y,18,0,2*Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    line([[x+18,y-9],[x+36,y+9]],wire);
+    line([[x+18,y+9],[x+36,y-9]],wire);
+    ctx.fillStyle = '#fffefa';
+    ctx.fillText(letter,x+27,y-26);
+  }
+  const y = 62;
+  const lowerRail = 202;
+  line([[305,lowerRail],[64,lowerRail],[64,y],[parallel ? 250 : 140,y]]);
+  line([[parallel ? 390 : 500,y],[576,y],[576,lowerRail],[332,lowerRail]]);
+  line([[305,lowerRail-17],[305,lowerRail+17]],'#f4de64');
+  line([[332,lowerRail-10],[332,lowerRail+10]],'#f4de64');
+  ctx.fillStyle = '#f4de64';
+  ctx.fillText('6 V',318,232);
+  if (parallel) {
+    line([[64,133],[250,133]],lamps[1] ? '#f4de64' : undefined);
+    line([[390,133],[576,133]],lamps[1] ? '#f4de64' : undefined);
+    component(320,y,a,lamps[0],'A');
+    component(320,133,b,lamps[1],'B');
+  } else {
+    line([[280,y],[360,y]],lamps[0] ? '#f4de64' : undefined);
+    component(210,y,a,lamps[0],'A');
+    component(430,y,b,lamps[1],'B');
+  }
+}
+function updateLab() {
+  const {voltage,resistance,parallel,a,b,watts,hours} = labState;
+  document.getElementById('lab-feedback').textContent = '';
+  if (state.page === 'ohm') {
+    document.getElementById('voltage-value').textContent = voltage + ' V';
+    document.getElementById('resistance-value').textContent = resistance + ' Ω';
+    const current = voltage / resistance;
+    document.getElementById('ohm-output').innerHTML = `<span>${say('Current','Áramerősség')} · I = ${say('V','U')} ÷ R</span><strong>${number(current,3)} A</strong><span>${say('Power','Teljesítmény')} · P = ${say('V','U')} × I</span><strong>${number(voltage * current,3)} W</strong>`;
+  } else if (state.page === 'circuit') {
+    const lamps = parallel ? [a,b] : [a && b,a && b];
+    drawCircuit(lamps,parallel,a,b);
+    document.getElementById('circuit-output').innerHTML = lamps.map((on,i) => `<span>${say('Lamp','Lámpa')} ${i === 0 ? 'A' : 'B'} · ${on ? say('on','világít') : say('off','nem világít')}</span>`).join('');
+  } else if (state.page === 'energy') {
+    document.getElementById('watts-value').textContent = number(watts) + ' W';
+    document.getElementById('hours-value').textContent = number(hours,1) + ' h';
+    document.getElementById('energy-output').innerHTML = `<span>${number(watts / 1000,3)} kW × ${number(hours,1)} h</span><strong>${number(watts / 1000 * hours,3)} kWh</strong>`;
+  } else if (state.page === 'load') {
+    const watts = loadWatts();
+    document.getElementById('load-output').innerHTML = `<span>${say('Combined power','Összteljesítmény')}</span><strong>${number(watts)} W</strong><span>${say('Ideal current at 230 V','Ideális áramerősség 230 V-on')}</span><strong>${number(watts / 230,2)} A</strong>`;
+  }
+}
+const glossary = [
+  [pair("Voltage (V)","Feszültség (V)"),pair("Electric potential difference between two points.","Két pont villamos potenciáljának különbsége.")],
+  [pair("Current (A)","Áramerősség (A)"),pair("Charge passing a point per unit time.","Egy ponton időegység alatt áthaladó töltés.")],
+  [pair("Resistance (Ω)","Ellenállás (Ω)"),pair("Opposition to electric current in a resistive element.","Az áramfolyás akadályozása egy ellenállás jellegű elemben.")],
+  [pair("Energy (kWh)","Energia (kWh)"),pair("One kilowatt of power sustained for one hour transfers one kilowatt-hour of energy.","Egy kilowatt egy órán át egy kilowattóra energiaátadást jelent.")],
+  [pair("Protective earth (PE)","Védővezető (PE)"),pair("A conductor used for protective earthing where required.","A védőföldeléshez használt vezető azokon a helyeken, ahol előírás.")],
+  [pair("Breaker","Kismegszakító"),pair("A resettable protective device that opens a circuit when specified overcurrent conditions occur.","Visszakapcsolható védelmi eszköz, amely meghatározott túláram esetén megszakítja az áramkört.")],
+  [pair("RCD","Áram-védőkapcsoló (ÁVK)"),pair("A protective device that opens the circuit when it detects sufficient residual current.","Védelmi eszköz, amely elegendő nagyságú különbözeti áram érzékelésekor megszakítja az áramkört.")],
+  [pair("Isolation","Leválasztás"),pair("Separating equipment from applicable energy sources so electrical work can be made safe according to professional procedures.","A berendezés elválasztása az érintett energiaforrásoktól, hogy szakmai eljárással biztonságossá tehessék a villamos munkát.")]
+];
+function referencePage() {
+  return `${head(label('course'),label('refs'),say("Look up terms from the course. Source links require an internet connection.","Keresd meg a tanfolyam szakkifejezéseit. A források megnyitásához internetkapcsolat kell."))}
+    ${glossary.map(([term,definition]) => `<details class="panel reference"><summary>${tr(term)}</summary><p>${tr(definition)}</p></details>`).join('')}
+    <section class="panel"><h2>${say('Sources','Források')}</h2><ul class="source-links">
+    <li><a href="https://phet.colorado.edu/en/activities/3121" target="_blank" rel="noopener noreferrer">${say('PhET · Circuit construction and inquiry activities','PhET · Áramkörépítési és felfedező feladatok (angol)')}</a></li>
+    <li><a href="https://www.tinkercad.com/circuits" target="_blank" rel="noopener noreferrer">${say('Autodesk Tinkercad · Circuit placement and wiring','Autodesk Tinkercad · Alkatrészek elhelyezése és vezetékezés (angol)')}</a></li>
+    <li><a href="https://falstad.com/circuit/" target="_blank" rel="noopener noreferrer">${say('Falstad · Interactive circuit simulation','Falstad · Interaktív áramkör-szimuláció (angol)')}</a></li>
+    <li><a href="https://openstax.org/books/physics/pages/19-section-summary" target="_blank" rel="noopener noreferrer">${say('OpenStax Physics · Ohm’s law, circuits and power','OpenStax Physics · Ohm törvénye, áramkörök és teljesítmény (angol)')}</a></li>
+    <li><a href="https://www.hse.gov.uk/electricity/faq.htm" target="_blank" rel="noopener noreferrer">${say('HSE · Electrical safety and RCDs','HSE · Villamos biztonság és áram-védőkapcsolók (angol)')}</a></li>
+    <li><a href="https://www.hse.gov.uk/electricity/electricequip.htm" target="_blank" rel="noopener noreferrer">${say('HSE · Using electrical equipment','HSE · Elektromos berendezések használata (angol)')}</a></li>
+    <li><a href="https://njt.jog.gov.hu/jogszabaly/2017-40-20-2X" target="_blank" rel="noopener noreferrer">${say('Hungary · 40/2017 (XII. 4.) NGM decree (Hungarian)','Nemzeti Jogszabálytár · 40/2017. (XII. 4.) NGM rendelet')}</a></li></ul></section>`;
+}
+function render() {
+  document.documentElement.lang = state.language;
+  document.title = 'Current School · ' + say('Home electricity','Háztartási villamosság');
+  document.getElementById('skip').textContent = label('skip');
+  language.textContent = say('Magyar','English');
+  language.lang = say('hu','en');
+  language.setAttribute('aria-label',say('Váltás magyar nyelvre','Switch to English'));
+  renderRail();
+  const page = state.page;
+  if (page === 'home') screen.innerHTML = home();
+  else if (page.startsWith('lesson-')) screen.innerHTML = lessonPage(Number(page.slice(7)));
+  else if (page === 'house') screen.innerHTML = housePage();
+  else if (page === 'labs') screen.innerHTML = labsPage();
+  else if (page === 'review') screen.innerHTML = reviewPage();
+  else if (page === 'concepts') screen.innerHTML = conceptPage();
+  else if (page === 'cases') screen.innerHTML = casesPage();
+  else if (casebook.some(entry => entry.id === page)) screen.innerHTML = casePage(casebook.find(entry => entry.id === page));
+  else if (page === 'final') screen.innerHTML = finalPage();
+  else if (page === 'reference') screen.innerHTML = referencePage();
+  else { screen.innerHTML = labPage(page); updateLab(); }
+  observeHouse();
+}
+function go(page) {
+  state.page = page;
+  menuOpen = false;
+  save();
+  render();
+  window.scrollTo(0,0);
+  main.focus({preventScroll:true});
+}
+document.addEventListener('click',event => {
+  const target = event.target.closest('button');
+  if (!target) return;
+  if (target.dataset.page) go(target.dataset.page);
+  else if ('checkLab' in target.dataset) checkLab();
+  else if ('startReview' in target.dataset) startReview(target.dataset.startReview);
+  else if ('hint' in target.dataset) {
+    activeExercise().progress.hint = true;
+    renderExercise('practice-hint');
+  } else if ('unsure' in target.dataset) respond(-1);
+  else if ('advance' in target.dataset) {
+    const {progress,item} = activeExercise();
+    if (!item || progress.answer === null) return;
+    progress.index++;
+    progress.selection = null;
+    progress.answer = null;
+    progress.hint = false;
+    renderExercise('practice-question');
+  } else if ('restartCase' in target.dataset) {
+    delete state.caseProgress[state.page];
+    render();
+    save();
+    document.getElementById('practice-question').focus();
+  }
+  else if (target === language) {
+    state.language = state.language === 'en' ? 'hu' : 'en';
+    save();
+    render();
+  } else if ('menu' in target.dataset) {
+    menuOpen = !menuOpen;
+    renderRail();
+    rail.querySelector('[data-menu]').focus();
+  } else if (target.dataset.retry) {
+    delete state.results[target.dataset.retry];
+    delete state.drafts[target.dataset.retry];
+    save();
+    render();
+    screen.querySelector('form input').focus();
+  }
+});
+document.addEventListener('input',event => {
+  const input = event.target;
+  const quizKey = input.form?.dataset.quiz;
+  if (quizKey) {
+    state.drafts[quizKey] ||= [];
+    state.drafts[quizKey][Number(input.name.slice(1))] = Number(input.value);
+    const previouslyAvailable = storageAvailable;
+    save();
+    if (previouslyAvailable !== storageAvailable) renderRail();
+  } else if (input.form && 'exercise' in input.form.dataset) {
+    activeExercise().progress.selection = Number(input.value);
+    save();
+  } else if (input.dataset.lab) {
+    const key = input.dataset.lab;
+    labState[key] = input.type === 'range' ? Number(input.value) : key === 'parallel' ? input.value === 'true' : input.checked;
+    updateLab();
+  } else if ('device' in input.dataset) {
+    labState.devices[Number(input.dataset.device)] = input.checked;
+    updateLab();
+  }
+});
+document.addEventListener('submit',event => {
+  if ('exercise' in event.target.dataset) {
+    event.preventDefault();
+    const answer = new FormData(event.target).get('answer');
+    if (answer !== null) respond(Number(answer));
+    return;
+  }
+  const key = event.target.dataset.quiz;
+  if (!key) return;
+  event.preventDefault();
+  const items = key === 'final' ? exam : lessons[Number(key.slice(7))].questions;
+  const submitted = new FormData(event.target);
+  const answers = items.map((_,i) => submitted.get('q'+i));
+  if (answers.some(answer => answer === null)) return;
+  answers.forEach((answer,i) => { answers[i] = Number(answer); recordAnswer(items[i],answers[i] === items[i].answer); });
+  const score = items.filter((q,i) => q.answer === answers[i]).length;
+  state.drafts[key] = answers;
+  state.results[key] = answers;
+  items.forEach((item,i) => { if (item.answer !== answers[i]) flagCircuitReview(item.concept); });
+  state.scores[key] = Math.max(state.scores[key] || 0,score);
+  save();
+  render();
+  document.getElementById('quiz-result').focus();
+});
+render();
+</script>
+</body>
+</html>

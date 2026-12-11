@@ -24,12 +24,12 @@ main{padding:clamp(1.1rem,4vw,3.15rem);min-width:0}.main-inner{max-width:1050px;
 .house-home{margin:.65rem 0 0;display:flex;gap:.5rem;flex-wrap:wrap}.house-home .btn{border-color:#625c30;background:#fff9cb;color:var(--ink)}.house-home .btn:hover{background:#fff4ac}
 .house-modes{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}.house-tool{background:#fffefa;border:1px solid #aab7a9;border-radius:7px;color:#20392d;padding:.5rem .65rem;font-weight:700;min-height:40px;font-size:.88rem;line-height:1.2}.house-tool:hover:not(:disabled){background:#eff3e6}.house-tool[aria-current],.house-tool[aria-pressed=true]{background:#e3ecd9;border-color:#6a8f72;color:#153d26}.house-tool[data-primary]{background:#234233;border-color:#234233;color:#fffefa}.house-tool[data-primary]:hover:not(:disabled){background:#365b45}
 .house-mission{display:flex;justify-content:space-between;gap:.9rem;align-items:flex-start;border-left:4px solid #759377}.house-mission h2{font-size:1.4rem}.house-mission p{max-width:64ch}.house-actions{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}.house-hint{margin-top:.55rem;padding:.65rem .7rem;background:#eef2e5;border-radius:6px}
-.house-workspace{display:grid;grid-template-columns:minmax(155px,190px) minmax(0,1fr);gap:.8rem;align-items:start}.house-kit{margin:0;padding:.85rem}.house-kit h2{font-size:1.11rem}.house-tray{display:grid;grid-template-columns:1fr;gap:.4rem;margin:.75rem 0}.house-tray .house-tool{touch-action:none;cursor:grab;display:flex;align-items:center;gap:.48rem;text-align:left;padding:.45rem .52rem;min-height:43px}.house-tray .house-tool span:first-child{min-width:1.75rem;height:1.65rem;border-radius:5px;display:grid;place-items:center;color:#244632;background:#e4ece0;font:800 1.1rem system-ui}.house-tools{display:grid;gap:.38rem;border-top:1px solid var(--line);padding-top:.7rem}.house-inspector{border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem;display:flex;gap:.3rem;flex-wrap:wrap}.house-inspector p{flex-basis:100%;font-size:.88rem}
+.house-workspace{display:grid;grid-template-columns:minmax(155px,190px) minmax(0,1fr);gap:.8rem;align-items:start}.house-kit{margin:0;padding:.85rem}.house-kit h2{font-size:1.11rem}.house-tray{display:grid;grid-template-columns:1fr;gap:.4rem;margin:.75rem 0}.house-tray .house-tool{touch-action:pan-y;cursor:grab;display:flex;align-items:center;gap:.48rem;text-align:left;padding:.45rem .52rem;min-height:43px}.house-tray .house-tool span:first-child{min-width:1.75rem;height:1.65rem;border-radius:5px;display:grid;place-items:center;color:#244632;background:#e4ece0;font:800 1.1rem system-ui}.house-tools{display:grid;gap:.38rem;border-top:1px solid var(--line);padding-top:.7rem}.house-inspector{border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem;display:flex;gap:.3rem;flex-wrap:wrap}.house-inspector p{flex-basis:100%;font-size:.88rem}
 .house-board-wrap{border:1px solid #9bac9d;border-radius:12px;overflow:hidden;background:#fffefa;min-width:0}.house-board-bar{background:#20392d;color:#fffefa;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.55rem .7rem}.house-board-bar strong{flex:1;min-width:9rem;font-size:.83rem}.house-board-bar .house-tool{min-height:35px;padding:.4rem .5rem;font-size:.78rem}.house-current{font:700 .8rem ui-monospace,monospace;color:#f4de64;white-space:nowrap}.house-board-foot{padding:.6rem .75rem;color:#314b3c;font-size:.85rem}.meter-readout{margin-top:.35rem;color:#5d3215}
 .house-plan{position:relative;isolation:isolate;height:clamp(350px,43vw,465px);background:#f6f5e6}.house-rooms,.house-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.house-rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;background:#809486;border:5px solid #809486}.house-room{background-color:#f1f0df;background-image:linear-gradient(#718a711c 1px,transparent 1px),linear-gradient(90deg,#718a711c 1px,transparent 1px);background-size:18px 18px;position:relative;overflow:hidden}.house-room span{position:relative;display:inline-block;margin:.5rem .48rem;padding:.2rem .35rem;background:#fffdf3;border:1px solid #c6d0bf;border-radius:4px;color:#274238;font-size:clamp(.67rem,1.3vw,.82rem);font-weight:800;line-height:1.1}.house-room i{position:absolute;display:block;opacity:.62;border:2px solid #b6c4ac;z-index:-1}.room-0 i{width:34%;height:24%;top:61%;left:32%;border-radius:50% / 12%}.room-1 i{width:50%;height:22%;top:53%;left:28%;border-radius:15px;box-shadow:inset 0 5px #d8deca,inset 0 -5px #d8deca}.room-2 i{border-radius:2px;width:40%;height:29%;left:30%;top:37%;background:repeating-linear-gradient(90deg,#dbe2cc 0 12px,#eff0df 12px 14px)}.room-3 i{width:43%;height:28%;top:42%;left:42%;border-radius:4px;box-shadow:-11px 0 #dbe2cc}.house-rooms{z-index:-2}.house-room{isolation:isolate}.house-wires{z-index:-1}
 .house-part,.house-slot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%)}.house-part{width:clamp(47px,14%,96px);height:43px;border:1px solid #6d8b78;border-radius:8px;background:#fffef5;box-shadow:0 2px 6px #14281c2b;z-index:1}.house-part:focus-within,.house-part:hover{z-index:3}.house-part.part-selected{border-color:#20392d;box-shadow:0 0 0 2px #d0dfb8,0 2px 6px #14281c2b}.part-body{width:100%;height:100%;border:0;border-radius:inherit;background:transparent;color:#213c2d;display:grid;justify-items:center;align-content:center;gap:1px;padding:0 3px;font-size:.69rem;font-weight:750}.part-body b{font-size:1.06rem;line-height:1}.type-source{background:#253f33;border-color:#253f33}.type-source .part-body{color:#fff4ab}.type-lamp.part-active .part-body{background:var(--lamp-color);box-shadow:0 0 calc(6px + 17px * var(--strength)) #e5b93c9c}.type-fan.part-active .part-body{background:#d2eddb}.type-fan.part-active b{animation:house-fan 2s linear infinite}@keyframes house-fan{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.type-fan.part-active b{animation:none}}
 .part-label{position:absolute;top:100%;padding-top:.14rem;white-space:nowrap;left:50%;transform:translateX(-50%);font-size:clamp(.63rem,1.2vw,.74rem);font-weight:700;pointer-events:none;color:#263d30;text-shadow:0 0 4px #fffefa,0 0 3px #fffefa}.part-grip{position:absolute;right:-1px;top:-15px;min-width:27px;height:19px;border:1px solid #8fa598;border-radius:5px;background:#f5f7ea;color:#344d3d;line-height:.85;font-weight:800;padding:0;touch-action:none;cursor:grab;z-index:2}
-.house-pin{position:absolute;top:50%;transform:translate(-50%,-50%);width:24px;height:29px;border:0;border-radius:20px;background:transparent;color:#fffefa;padding:0;font-weight:800;font-size:.75rem;display:grid;place-items:center;touch-action:none;z-index:3}.house-pin::before{content:"";position:absolute;z-index:-1;display:block;width:13px;height:13px;border-radius:50%;background:#234c3f;border:2px solid #fffef5;box-shadow:0 0 0 1px #37564b}.house-pin.pin-0{left:0}.house-pin.pin-1{left:100%}.type-junction .house-pin.pin-0{left:50%;top:0}.type-source .house-pin::before{width:17px;height:17px}.house-pin:hover::before,.house-pin.marked::before{box-shadow:0 0 0 3px #ae670d}.house-pin.probe-0::before{background:#a33428}.house-pin.probe-1::before{background:#25231f}.house-toggle{width:24px;height:13px;border-radius:15px;background:#bfc8ba;position:relative;display:block}.house-toggle::before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:white;top:2px;left:2px}.house-toggle.is-on{background:#35724e}.house-toggle.is-on::before{left:13px}
+.house-pin{position:absolute;top:50%;transform:translate(-50%,-50%);width:24px;height:38px;border:0;border-radius:20px;background:transparent;color:#fffefa;padding:0;font-weight:800;font-size:.75rem;display:grid;place-items:center;touch-action:none;z-index:3}.house-pin::before{content:"";position:absolute;z-index:-1;display:block;width:13px;height:13px;border-radius:50%;background:#234c3f;border:2px solid #fffef5;box-shadow:0 0 0 1px #37564b}.house-pin.pin-0{left:0}.house-pin.pin-1{left:100%}.type-junction .house-pin.pin-0{left:50%;top:0}.type-source .house-pin::before{width:17px;height:17px}.house-pin:hover::before,.house-pin.marked::before{box-shadow:0 0 0 3px #ae670d}.house-pin.probe-0::before{background:#a33428}.house-pin.probe-1::before{background:#25231f}.house-toggle{width:24px;height:13px;border-radius:15px;background:#bfc8ba;position:relative;display:block}.house-toggle::before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:white;top:2px;left:2px}.house-toggle.is-on{background:#35724e}.house-toggle.is-on::before{left:13px}
 .house-slot{z-index:0;visibility:hidden;opacity:0;pointer-events:none;width:38px;height:38px;border:1px dashed #6b8e72;border-radius:8px;font-size:1.24rem;background:#fafff2;color:#335e45;padding:0}.house-plan.show-slots .house-slot{visibility:visible;opacity:.9;pointer-events:auto}.house-plan.show-slots .house-slot:hover,.house-slot.drop-target,.house-slot:focus-visible{background:#f4de64}
 .house-list{margin:.75rem 0;padding:.75rem 1rem}.house-list ul{padding:0;margin:.4rem 0 0;list-style:none}.house-list li{display:flex;justify-content:space-between;align-items:center;gap:.45rem;font-size:.87rem;border-top:1px solid var(--line);padding:.35rem 0}.house-list li button{flex-shrink:0}.house-model{margin-top:.75rem}.house-drag-wire{position:fixed;z-index:19;height:3px;background:#ac671b;pointer-events:none;transform-origin:left center;box-shadow:0 0 0 1px #fff9e3}.house-ghost{position:fixed;z-index:20;top:0;left:0;pointer-events:none;background:#20392d;color:#fffefa;border:1px solid #afcbad;border-radius:7px;padding:.45rem .6rem;font-size:.85rem;font-weight:750;box-shadow:0 3px 12px #14281c45}
 @media(max-width:970px){.house-workspace{grid-template-columns:minmax(0,1fr)}.house-tray,.house-tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -42,6 +42,8 @@ main{padding:clamp(1.1rem,4vw,3.15rem);min-width:0}.main-inner{max-width:1050px;
 .prediction-supply{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.house-board-wrap{scroll-margin-top:.65rem}.house-replay-workspace{grid-template-columns:minmax(0,1fr)}.house-replay-bar{background:#f8eaca;color:#563519}.house-replay-bar .house-tool{border-color:#b99655}
 @media(max-width:970px){.house-kit{display:contents}.house-palette,.house-edit-controls{border:1px solid var(--line);border-radius:8px;padding:.65rem .75rem;background:var(--white)}.house-palette{grid-row:1;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px #20392d19}.house-palette h2{margin-bottom:.2rem;font-size:1rem}.house-palette .house-tray{margin:.45rem 0 0}.house-edit-controls{grid-row:3}.house-edit-controls .house-tools{border-top:0;padding:0}.house-board-wrap{grid-row:2;scroll-margin-top:9rem}.house-replay-workspace .house-board-wrap{grid-row:1;scroll-margin-top:.65rem}}
 @media(max-width:560px){.house-palette .house-tray{grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}.house-palette .house-tool{display:grid;justify-items:center;align-content:center;gap:.12rem;text-align:center;padding:.3rem .1rem;font-size:.73rem;min-height:48px;overflow-wrap:anywhere}.house-palette .house-tool span:first-child{width:auto;height:1.35rem}.house-modes{gap:.3rem}.house-modes .house-tool{min-height:36px;font-size:.8rem;padding:.38rem .48rem}}
+.house-part-handle{touch-action:none;user-select:none;-webkit-user-select:none}.house-pin.drop-target::before{box-shadow:0 0 0 4px #d59837}.house-ghost{white-space:nowrap}.house-plan.has-drag{user-select:none;-webkit-user-select:none}
+@media(max-width:560px){.house-palette .house-tool .house-part-handle:first-child{width:100%;height:34px}.house-palette .house-tool{min-height:54px}.house-palette .small{font-size:.77rem;line-height:1.35}}
 </style>
 </head>
 <body>
@@ -1025,9 +1027,9 @@ function housePage() {
   ${houseTracePanel(board)}
   <div class="house-workspace ${houseUI.replay ? 'house-replay-workspace' : ''}">
     ${houseUI.replay ? '' : `<section class="panel house-kit"><div class="house-palette"><h2>${say('Parts &amp; tools','Alkatrészek és eszközök')}</h2>
-      <p class="small muted">${say('Drag a part onto the plan, or select it and choose an empty spot.','Húzz egy alkatrészt az alaprajzra, vagy válaszd ki, majd jelölj meg egy üres helyet.')}</p>
+      <p class="small muted">${say('Drag a part by its icon, or tap its name and then an empty spot. Tap two terminals or drag between them to wire them.','Húzd az alkatrészt az ikonjánál fogva, vagy koppints a nevére, majd egy üres helyre. A vezetékhez koppints két csatlakozási pontra, vagy húzd az egyiket a másikhoz.')}</p>
       <div class="house-tray">${Object.entries(houseParts).filter(([type]) => type !== 'source').map(([type,part]) =>
-        houseTool('add',type,`<span aria-hidden="true">${part.sign}</span><span>${tr(part.name)}</span>`,`aria-pressed="${houseUI.add === type}"`)
+        houseTool('add',type,`<span class="house-part-handle" aria-hidden="true">${part.sign}</span><span>${tr(part.name)}</span>`,`aria-pressed="${houseUI.add === type}"`)
       ).join('')}</div>
       </div><div class="house-edit-controls"><div class="house-tools">${houseTool('wire','',say('Wire','Vezeték'),`aria-pressed="${houseUI.tool === 'wire' && !hasPlacement}"`)}
         ${houseTool('meter','',say('Voltmeter','Voltmérő'),`aria-pressed="${houseUI.tool === 'meter' && !hasPlacement}"`)}
@@ -1393,88 +1395,147 @@ function houseDropSlot(clientX,clientY) {
   });
   return nearest;
 }
+function houseDropPin(x,y,from,allowNear) {
+  const target = document.elementFromPoint(x,y);
+  const pin = target?.closest('.house-pin');
+  if (pin) return pin === from ? null : pin;
+  if (!allowNear || !target?.closest('#house-plan')) return null;
+  let nearest = null, distance = 22;
+  for (const candidate of document.querySelectorAll('#house-plan .house-pin')) {
+    if (candidate === from) continue;
+    const box = candidate.getBoundingClientRect();
+    const cx = box.left+box.width/2, cy = box.top+box.height/2;
+    const gap = Math.hypot(x-cx,y-cy);
+    if (gap < distance && document.elementFromPoint(cx,cy)?.closest('.house-pin') === candidate) {
+      nearest = candidate;
+      distance = gap;
+    }
+  }
+  return nearest;
+}
+function houseDragSlot(x,y) {
+  return document.elementFromPoint(x,y)?.closest('#house-plan') ? houseDropSlot(x,y) : null;
+}
+function paintHouseDrag(drag) {
+  const {x,y} = drag;
+  const {width:ghostWidth} = drag.ghost.getBoundingClientRect();
+  const labelX = Math.max(4,Math.min(x+12,window.innerWidth-ghostWidth-4));
+  drag.ghost.style.transform = `translate(${labelX}px,${Math.max(4,y-42)}px)`;
+  let highlight;
+  if (drag.wire) {
+    const box = drag.control.getBoundingClientRect();
+    const left = box.left+box.width/2, top = box.top+box.height/2;
+    const dx = x-left, dy = y-top;
+    drag.wire.style.left = left+'px';
+    drag.wire.style.top = top+'px';
+    drag.wire.style.width = Math.hypot(dx,dy)+'px';
+    drag.wire.style.transform = `rotate(${Math.atan2(dy,dx)}rad)`;
+    highlight = houseDropPin(x,y,drag.control,drag.touch);
+  } else {
+    const slot = houseDragSlot(x,y);
+    highlight = slot === null ? null : screen.querySelector(`[data-work="place"][data-value="${slot}"]`);
+  }
+  if (highlight !== drag.highlight) {
+    drag.highlight?.classList.remove('drop-target');
+    drag.highlight = highlight;
+    highlight?.classList.add('drop-target');
+  }
+}
+function scrollDuringHouseDrag(drag) {
+  if (houseDrag !== drag) return;
+  const edge = 56;
+  const bottom = (window.visualViewport?.height || window.innerHeight)-edge;
+  const distance = drag.y > bottom ? drag.y-bottom : drag.y < edge ? drag.y-edge : 0;
+  if (distance) {
+    const before = window.scrollY;
+    window.scrollBy(0,Math.sign(distance)*Math.min(14,Math.ceil(Math.abs(distance)/4)));
+    if (before !== window.scrollY) paintHouseDrag(drag);
+  }
+  drag.frame = requestAnimationFrame(() => scrollDuringHouseDrag(drag));
+}
 let houseDrag = null;
 let houseSuppressClick = false;
 document.addEventListener('pointerdown',event => {
-  if (state.page !== 'house' || houseUI.replay || !event.isPrimary || event.button !== 0) return;
+  if (!event.isPrimary || event.button !== 0) return;
+  houseSuppressClick = false;
+  if (state.page !== 'house' || houseUI.replay) return;
   const control = event.target.closest('[data-work]');
   if (!control || !['add','move','pin'].includes(control.dataset.work)) return;
-  houseDrag = {control,id:event.pointerId,x:event.clientX,y:event.clientY,active:false};
+  const touch = event.pointerType === 'touch';
+  if (touch && control.dataset.work === 'add' && !event.target.closest('.house-part-handle')) return;
+  houseDrag = {control,id:event.pointerId,x:event.clientX,y:event.clientY,touch,active:false};
 });
 document.addEventListener('pointermove',event => {
   const drag = houseDrag;
   if (!drag || drag.id !== event.pointerId) return;
   if (!drag.active && Math.hypot(event.clientX-drag.x,event.clientY-drag.y) < 7) return;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
   if (!drag.active) {
     drag.active = true;
-    drag.control.setPointerCapture?.(event.pointerId);
-    const ghost = document.createElement('div');
-    ghost.className = 'house-ghost';
-    ghost.textContent = drag.control.dataset.work === 'pin' ? say('Terminal','Csatlakozási pont') :
-      drag.control.dataset.work === 'add' ? tr(houseParts[drag.control.dataset.value].name) : say('Move part','Alkatrész mozgatása');
-    document.body.appendChild(ghost);
-    drag.ghost = ghost;
+    if (event.isTrusted) drag.control.setPointerCapture?.(event.pointerId);
+    drag.ghost = document.createElement('div');
+    drag.ghost.className = 'house-ghost';
+    const {work,value} = drag.control.dataset;
+    drag.ghost.textContent = work === 'pin' ? say('Terminal','Csatlakozási pont') :
+      work === 'add' ? tr(houseParts[value].name) : say('Move part','Alkatrész mozgatása');
+    document.body.appendChild(drag.ghost);
     const plan = document.getElementById('house-plan');
-    if (drag.control.dataset.work !== 'pin') plan.classList.add('show-slots');
-    else {
-      const box = drag.control.getBoundingClientRect();
-      drag.origin = [box.left+box.width/2,box.top+box.height/2];
-      const wire = document.createElement('div');
-      wire.className = 'house-drag-wire';
-      wire.style.left = drag.origin[0]+'px';
-      wire.style.top = drag.origin[1]+'px';
-      document.body.appendChild(wire);
-      drag.wire = wire;
-    }
+    plan.classList.add('has-drag');
+    if (work === 'pin') {
+      drag.wire = document.createElement('div');
+      drag.wire.className = 'house-drag-wire';
+      document.body.appendChild(drag.wire);
+    } else plan.classList.add('show-slots');
+    if (drag.touch) drag.frame = requestAnimationFrame(() => scrollDuringHouseDrag(drag));
   }
-  drag.ghost.style.transform = `translate(${event.clientX+12}px,${event.clientY+10}px)`;
-  if (drag.wire) {
-    const dx = event.clientX-drag.origin[0], dy = event.clientY-drag.origin[1];
-    drag.wire.style.width = Math.hypot(dx,dy)+'px';
-    drag.wire.style.transform = `rotate(${Math.atan2(dy,dx)}rad)`;
-  } else {
-    const slot = houseDropSlot(event.clientX,event.clientY);
-    drag.highlight?.classList.remove('drop-target');
-    drag.highlight = slot === null ? null : screen.querySelector(`[data-work="place"][data-value="${slot}"]`);
-    drag.highlight?.classList.add('drop-target');
-  }
+  paintHouseDrag(drag);
 });
 function stopHouseDrag() {
   const drag = houseDrag;
   if (!drag) return;
   houseDrag = null;
+  if (drag.frame !== undefined) cancelAnimationFrame(drag.frame);
   drag.ghost?.remove();
   drag.wire?.remove();
   drag.highlight?.classList.remove('drop-target');
   const plan = document.getElementById('house-plan');
+  plan?.classList.remove('has-drag');
   plan?.classList.toggle('show-slots',Boolean(houseUI.add || houseUI.move !== null));
 }
-document.addEventListener('pointercancel',stopHouseDrag);
+document.addEventListener('pointercancel',event => {
+  if (houseDrag?.id === event.pointerId) stopHouseDrag();
+});
+document.addEventListener('lostpointercapture',event => {
+  if (houseDrag?.id === event.pointerId && event.target === houseDrag.control) stopHouseDrag();
+});
 document.addEventListener('pointerup',event => {
   const drag = houseDrag;
   if (!drag || drag.id !== event.pointerId) return;
-  houseDrag = null;
-  if (!drag.active) return;
-  houseDrag = drag;
-  const target = document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-work]');
   const {work,value} = drag.control.dataset;
   stopHouseDrag();
+  if (!drag.active) return;
   houseSuppressClick = true;
-  setTimeout(() => {houseSuppressClick = false;},0);
   if (work === 'pin') {
-    if (target?.dataset.work === 'pin' && target.dataset.value !== value) {
+    const pin = houseDropPin(event.clientX,event.clientY,drag.control,drag.touch);
+    if (pin) {
       clearHouseSelection();
       if (houseUI.tool === 'meter') houseUI.probes = [value];
       else houseUI.first = value;
-      selectHousePin(target.dataset.value);
+      selectHousePin(pin.dataset.value);
     }
   } else {
-    const slot = houseDropSlot(event.clientX,event.clientY);
+    const slot = houseDragSlot(event.clientX,event.clientY);
     if (slot !== null) placeHousePart(work,value,slot);
   }
 });
 document.addEventListener('click',event => {
-  if (houseSuppressClick) { event.stopImmediatePropagation(); event.preventDefault(); return; }
+  if (houseSuppressClick && event.detail > 0) {
+    houseSuppressClick = false;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    return;
+  }
   if (state.page !== 'house') return;
   const control = event.target.closest('[data-work]');
   if (control) houseAction(control.dataset.work,control.dataset.value);

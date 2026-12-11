@@ -1,0 +1,69 @@
+# Ideas
+
+A running list of ways to improve Current School. Each idea has a rough cost and an expected impact so the next piece of work can be picked quickly.
+
+## How to read and update this list
+
+- **Tokens** is a rough estimate of the agent work needed to build, test, and commit the idea: reading the code, editing, rebuilding, and checking a phone and a desktop viewport.
+  - **XS**: under 5k tokens. A one-line fix.
+  - **S**: 5k–20k. One file or one function, plus a test.
+  - **M**: 20k–60k. Several files, new UI in both languages, browser checks.
+  - **L**: 60k–150k. A new feature or a structural change across modules.
+  - **XL**: over 150k. A rewrite or a multi-step project. Split it before starting.
+- **Impact** says who benefits and how much.
+  - **High**: learners notice it, it protects their progress, or it unblocks other work.
+  - **Medium**: a clear improvement to one area.
+  - **Low**: polish or upkeep.
+- Within each section, ideas are sorted by impact for the cost, best first.
+- Add an idea when you notice a good opportunity during other work, even if you don't act on it. Give it a cost, an impact, and one or two lines on why. Point to the file and line when it helps.
+- When an idea ships, move it to **Done** with the commit hash. Delete ideas that turn out to be wrong or no longer useful, and say why in the commit message.
+
+## Learner experience
+
+| Idea | Tokens | Impact | Why |
+| --- | --- | --- | --- |
+| Show the floor plan sooner on phones | M | High | At 375 px the title, nine mode buttons, and the goal panel all come before the board, so learners scroll before they can build. Put the modes in a compact picker or a collapsible list, and keep the goal short with a "more" toggle. |
+| Suggest the next challenge | S | Medium | After a design test passes, offer a button to the next unsolved mode, the way the home page offers the next lesson. |
+| Tap a drawn wire to select or remove it | M | Medium | Wires can only be removed from the Connections list. Tapping the wire on the plan is more direct, especially on a phone. Needs a hit test on the canvas, plus the existing list as the keyboard route. |
+| Redo alongside undo | S | Low | Undo keeps 20 steps in `houseHistory`, but a step undone by mistake can't be restored. |
+
+## New content
+
+| Idea | Tokens | Impact | Why |
+| --- | --- | --- | --- |
+| Two-way (staircase) switching challenge | L | High | Two switches controlling one lamp is a classic household circuit that the course doesn't cover yet. It needs a changeover switch part with three terminals (the solver assumes two-terminal switches), a design test over four switch positions, and a review question. |
+| Circuit breaker part and an overload challenge | L | High | The lessons cover breakers and RCDs, but the workshop has no protection device. A breaker that trips above a set current would tie the Protection lesson to hands-on practice, using the current the solver already computes. |
+| Draw review diagrams as SVG | M | Medium | The circuit questions in Smart review show text diagrams in `<pre>`, which are hard to read on phones and for screen readers. Drawing them with the same parts as the workshop makes the two look like one course. |
+| More detective cases | M | Medium | There are three cases. Ideas: a lamp that stays on with its switch off, a fan wired in series with a lamp, and a loose junction. Each needs a story and a fault label in both languages, plus a board. |
+
+## Reliability and saved progress
+
+| Idea | Tokens | Impact | Why |
+| --- | --- | --- | --- |
+| Check saved boards when loading | S | High | [state.js:18](src/state.js:18) copies the saved house without checking each board. A wire to a part that no longer exists makes the wire drawing in [controller.js:219](src/workshop/controller.js:219) throw, and the workshop doesn't open. Drop invalid boards or wires and keep the rest. |
+| Keep unreadable progress instead of overwriting it | XS | Medium | If saved progress fails to parse, the next save replaces it. Copy the raw text to a backup key first so it can still be recovered. |
+| Export and import progress as a file | M | Medium | Progress lives only in one browser, so clearing site data or changing devices loses it. A download and upload in the reference page would fix that and still work offline. |
+| Tests for loading saved progress | S | Medium | Nothing tests the load-time checks: unknown pages, invalid review queues, older saves without `evidence`, or the workshop modes list. |
+
+## Code structure
+
+| Idea | Tokens | Impact | Why |
+| --- | --- | --- | --- |
+| Move the workshop to React state | XL | High | The workshop keeps its state in shared mutable objects, listens for events on the whole document, and redraws the entire app on every tap with `flushSync`. Moving it to components with their own state would make new modes cheaper and keep taps fast as the board grows. Split it: views first, then the controller, then drag handling. |
+| Move course pages from HTML strings to components | L | Medium | Lessons, cases, labs, and the reference page are template strings inserted as raw HTML through [Markup.jsx](src/Markup.jsx). Components would remove that and let React handle form state. Best done after the workshop, page by page. |
+| Browser tests for workshop interactions | M | Medium | The unit tests cover logic only. Scripted browser tests for placing and moving parts, dragging and tapping wires, scrolling during a drag, prediction, replay, and reloading saved progress would catch the regressions AGENTS.md asks us to check by hand. Needs a test-only dev dependency such as Playwright. |
+| Test that inline translations are complete | S | Low | Strings in `data.js` all have English and Hungarian, but about 230 inline `say()` calls aren't checked. A test that scans the source for `say()` calls with an empty or identical second string would catch missed translations. |
+
+## Accessibility and polish
+
+| Idea | Tokens | Impact | Why |
+| --- | --- | --- | --- |
+| Fix the hero heading for screen readers | XS | Low | `Electricity<br>from scratch` in [pages.js:15](src/pages.js:15) is read as "Electricityfrom scratch". Add a space before the `<br>`. |
+| Skip the redraw when Escape has nothing to clear | XS | Low | Escape on the workshop page always redraws the app and moves focus, even with nothing selected. |
+| Give the progress bar its full range | XS | Low | Add `aria-valuemin` and `aria-valuemax` to the progress bar in [App.jsx](src/App.jsx). |
+
+## Done
+
+| Idea | Commit |
+| --- | --- |
+| Tests for every workshop mode, circuit tracing, and review scheduling | 3e71a71 |

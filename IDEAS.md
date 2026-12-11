@@ -69,4 +69,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Idea | Commit |
 | --- | --- |
 | Tests for every workshop mode, circuit tracing, and review scheduling | 3e71a71 |
-| Skill check with a learning map | see git log |
+| Skill check with a learning map | 7bac36a |

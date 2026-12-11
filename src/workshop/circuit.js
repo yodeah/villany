@@ -1,0 +1,217 @@
+import { pair } from '../data.js';
+
+const houseParts = {
+  source:{name:pair('Supply','Tápegység'),sign:'6 V',pins:2},
+  switch:{name:pair('Switch','Kapcsoló'),sign:'⏻',pins:2},
+  lamp:{name:pair('Lamp','Lámpa'),sign:'✦',pins:2,ohms:12},
+  fan:{name:pair('Fan','Ventilátor'),sign:'✣',pins:2,ohms:24},
+  junction:{name:pair('Junction','Elágazás'),sign:'●',pins:1}
+};
+const houseRooms = [
+  pair('Hall','Előszoba'),pair('Living room','Nappali'),pair('Kitchen','Konyha'),pair('Study','Dolgozószoba')
+];
+
+const houseRoom = slot => (slot >= 8 ? 2 : 0) + (slot % 4 >= 2 ? 1 : 0);
+const houseTerm = (id,pin) => id + ':' + pin;
+function houseStarter(mode) {
+  const board = {on:true, next:1, parts:[{id:0,type:'source',slot:0}], wires:[]};
+  if (mode === 'hall' || mode === 'study') {
+    board.parts.push({id:1,type:'switch',slot:mode === 'hall' ? 1 : 10,closed:false});
+    if (mode === 'hall') board.wires.push(['0:0','1:0']);
+    board.next = 2;
+  } else if (mode === 'two-lamp') {
+    board.parts.push({id:1,type:'switch',slot:2,closed:false},{id:2,type:'lamp',slot:4},{id:3,type:'lamp',slot:7});
+    board.wires.push(['0:0','1:0']);
+    board.next = 4;
+  } else if (mode === 'fault' || mode === 'example') {
+    board.parts.push({id:1,type:'switch',slot:2,closed:true},{id:2,type:'lamp',slot:7},
+      {id:3,type:'switch',slot:8,closed:true},{id:4,type:'lamp',slot:13});
+    board.wires.push(['0:0','1:0'],['1:1','2:0'],['0:0','3:0'],['3:1','4:0'],['4:1','0:1']);
+    if (mode === 'example') board.wires.push(['2:1','0:1']);
+    board.next = 5;
+  }
+  return board;
+}
+function solveHouse(board) {
+  // Ideal wires and closed switches share a node. Each load is a fixed resistor.
+  const parents = new Map(board.parts.flatMap(part => Array.from({length:houseParts[part.type].pins},(_,i) => {
+    const pin = houseTerm(part.id,i);
+    return [pin,pin];
+  })));
+  function root(pin) {
+    if (parents.get(pin) !== pin) parents.set(pin,root(parents.get(pin)));
+    return parents.get(pin);
+  }
+  function join(a,b) { parents.set(root(a),root(b)); }
+  board.wires.forEach(([a,b]) => join(a,b));
+  board.parts.filter(part => part.type === 'switch' && part.closed)
+    .forEach(part => join(houseTerm(part.id,0),houseTerm(part.id,1)));
+  const positive = root('0:0'), negative = root('0:1');
+  const fault = board.on && positive === negative;
+  const loads = board.parts.filter(part => houseParts[part.type].ohms && part.id !== board.disconnectedLamp).map(part => ({
+    id:part.id, a:root(houseTerm(part.id,0)), b:root(houseTerm(part.id,1)), ohms:houseParts[part.type].ohms
+  }));
+  const voltage = new Map([[positive,board.on && !fault ? 6 : 0],[negative,0]]);
+  // Isolated groups have no defined reference and are omitted from the solve.
+  const anchored = new Set([positive,negative]);
+  const neighbors = new Map();
+  for (const {a,b} of loads) {
+    if (!neighbors.has(a)) neighbors.set(a,[]);
+    if (!neighbors.has(b)) neighbors.set(b,[]);
+    neighbors.get(a).push(b);
+    neighbors.get(b).push(a);
+  }
+  for (const node of anchored) for (const next of neighbors.get(node) || []) anchored.add(next);
+  const unknown = [...anchored].filter(node => !voltage.has(node));
+  const indices = new Map(unknown.map((node,i) => [node,i]));
+  const size = unknown.length;
+  const matrix = unknown.map(() => Array(size+1).fill(0));
+  for (const {a,b,ohms} of loads) {
+    if (a === b || !anchored.has(a)) continue;
+    for (const [node,other] of [[a,b],[b,a]]) {
+      if (!indices.has(node)) continue;
+      const row = matrix[indices.get(node)];
+      row[indices.get(node)] += 1/ohms;
+      if (indices.has(other)) row[indices.get(other)] -= 1/ohms;
+      else row[size] += voltage.get(other)/ohms;
+    }
+  }
+  // Connected resistive networks with a fixed reference yield a positive diagonal.
+  for (let i=0;i<size;i++) {
+    for (let j=i+1;j<size;j++) {
+      const factor = matrix[j][i]/matrix[i][i];
+      for (let k=i;k<=size;k++) matrix[j][k] -= factor*matrix[i][k];
+    }
+  }
+  for (let i=size-1;i>=0;i--) {
+    let value = matrix[i][size];
+    for (let j=i+1;j<size;j++) value -= matrix[i][j]*voltage.get(unknown[j]);
+    voltage.set(unknown[i],value/matrix[i][i]);
+  }
+  const power = new Map();
+  let amps = 0;
+  for (const {id,a,b,ohms} of loads) {
+    const difference = voltage.has(a) && voltage.has(b) ? voltage.get(a)-voltage.get(b) : 0;
+    power.set(id,difference*difference/ohms);
+    if (a === positive) amps += difference/ohms;
+    if (b === positive) amps -= difference/ohms;
+  }
+  const pins = new Map([...parents.keys()].map(pin => [pin,voltage.get(root(pin))]));
+  return {fault,pins,power,amps:Math.max(0,amps)};
+}
+function lampLevel(watts) {
+  return watts >= 2.99 ? 'bright' : watts >= 0.0001 ? 'dim' : 'off';
+}
+const lampLabels = {
+  off:pair('Off','Ki'),dim:pair('Dim','Halvány'),bright:pair('Full brightness','Teljes fényerő')
+};
+function withHouseSwitches(board,positions,on = board.on) {
+  return {...board,on,parts:board.parts.map(part => positions.has(part.id) ? {...part,closed:positions.get(part.id)} : part)};
+}
+function assessHouse(board,mode) {
+  if (mode === 'two-lamp') return assessTwoLampHouse(board);
+  const rooms = houseTargetRooms(mode);
+  const placement = rooms.map(room => {
+    const parts = board.parts.filter(part => houseRoom(part.slot) === room);
+    return {room,lamps:parts.filter(part => part.type === 'lamp'),switches:parts.filter(part => part.type === 'switch')};
+  });
+  const missing = placement.filter(row => row.lamps.length !== 1 || row.switches.length !== 1);
+  if (missing.length) return {kind:'placement',missing};
+  for (let mask=0;mask<(1<<placement.length);mask++) {
+    const positions = new Map(placement.map(({switches},i) => [switches[0].id,Boolean(mask & (1<<i))]));
+    const trial = withHouseSwitches(board,positions,true);
+    const result = solveHouse(trial);
+    const lamps = placement.map(({lamps,switches,room}) => {
+      const expected = positions.get(switches[0].id) ? 'bright' : 'off';
+      const watts = result.power.get(lamps[0].id);
+      return {id:lamps[0].id,room,expected,actual:lampLevel(watts),watts};
+    });
+    if (result.fault || lamps.some(lamp => lamp.expected !== lamp.actual)) {
+      return {kind:result.fault ? 'short' : 'behavior',positions,lamps,trial};
+    }
+  }
+  return {kind:'pass',tests:1<<placement.length};
+}
+function assessTwoLampHouse(board) {
+  const lamps = board.parts.filter(part => part.type === 'lamp');
+  const switches = board.parts.filter(part => part.type === 'switch');
+  if (lamps.length !== 2 || switches.length !== 1) return {kind:'placement',counts:{lamps:lamps.length,switches:switches.length}};
+  const cases = [[false,null],[true,lamps[0].id],[true,lamps[1].id],[true,null]];
+  for (const [closed,disconnectedLamp] of cases) {
+    const positions = new Map([[switches[0].id,closed]]);
+    const trial = {...withHouseSwitches(board,positions,true),disconnectedLamp};
+    const result = solveHouse(trial);
+    const readings = lamps.map(part => ({
+      id:part.id,room:houseRoom(part.slot),expected:closed && part.id !== disconnectedLamp ? 'bright' : 'off',
+      actual:predictionLevel(result,part.id),watts:result.power.get(part.id) || 0
+    }));
+    if (result.fault || readings.some(lamp => lamp.expected !== lamp.actual)) {
+      return {kind:result.fault ? 'short' : 'behavior',positions,lamps:readings,trial};
+    }
+  }
+  return {kind:'pass',tests:cases.length};
+}
+const predictionLevel = (result,id) => lampLevel(result.power.get(id) || 0);
+
+function readHouseMeter(result,[red,black]) {
+  const a = result.pins.get(red), b = result.pins.get(black);
+  return a === undefined || b === undefined || result.fault ? null : a-b;
+}
+
+function houseTargetRooms(mode) {
+  if (mode === 'hall') return [0];
+  if (mode === 'study') return [3];
+  return [1,2];
+}
+function houseEfficiency(board,mode) {
+  const count = houseTargetRooms(mode).length;
+  return ['hall','rooms','study'].includes(mode) && board.parts.length === 2*count+1 && board.wires.length <= 3*count;
+}
+
+function traceCircuit(board,lampId) {
+  if (board.disconnectedLamp === lampId) return {kind:'disconnected',steps:[]};
+  const result = solveHouse(board);
+  const a = houseTerm(lampId,0), b = houseTerm(lampId,1);
+  const rails = board.wires.flatMap(([from,to],wire) => [{from,to,wire},{from:to,to:from,wire}]);
+  for (const part of board.parts.filter(part => part.type === 'switch' && part.closed)) {
+    const from = houseTerm(part.id,0), to = houseTerm(part.id,1);
+    rails.push({from,to},{from:to,to:from});
+  }
+  const route = (edges,start,end) => {
+    const visited = new Map([[start,null]]);
+    for (const node of visited.keys()) {
+      if (node === end) break;
+      for (const edge of edges) if (edge.from === node && !visited.has(edge.to)) visited.set(edge.to,edge);
+    }
+    if (!visited.has(end)) return null;
+    const steps = [];
+    for (let edge=visited.get(end);edge;edge=visited.get(edge.from)) steps.unshift(edge);
+    return steps;
+  };
+  if (!board.on) return {kind:'power',steps:[]};
+  if (result.fault) return {kind:'short',steps:route(rails,'0:0','0:1') || []};
+  if (predictionLevel(result,lampId) !== 'off') {
+    const flows = rails.slice();
+    for (const part of board.parts.filter(part => houseParts[part.type].ohms && part.id !== lampId && part.id !== board.disconnectedLamp)) {
+      const start = houseTerm(part.id,0), end = houseTerm(part.id,1);
+      const difference = result.pins.get(start)-result.pins.get(end);
+      if (Math.abs(difference) > 0.000001) flows.push(difference > 0 ? {from:start,to:end} : {from:end,to:start});
+    }
+    const [high,low] = result.pins.get(a) > result.pins.get(b) ? [a,b] : [b,a];
+    const feed = route(flows,'0:0',high), back = route(flows,low,'0:1');
+    return {kind:'complete',steps:feed && back ? [...feed,{from:high,to:low},...back] : []};
+  }
+  for (const part of board.parts.filter(part => part.type === 'switch' && !part.closed)) {
+    const first = houseTerm(part.id,0), second = houseTerm(part.id,1);
+    for (const [from,to] of [[first,second],[second,first]]) {
+      for (const terminal of ['0:0','0:1']) {
+        const feed = route(rails,terminal,from);
+        if (feed && (route(rails,to,a) || route(rails,to,b))) return {kind:'open',steps:[...feed,{from,to,gap:true}]};
+      }
+    }
+  }
+  const routes = ['0:0','0:1'].flatMap(source => [a,b].map(pin => route(rails,source,pin))).filter(Boolean);
+  return {kind:'dark',steps:routes.sort((left,right) => right.length-left.length)[0] || []};
+}
+
+export { assessHouse, houseEfficiency, houseParts, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };

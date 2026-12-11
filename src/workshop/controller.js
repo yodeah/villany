@@ -1,0 +1,616 @@
+import { twoLampReview } from '../data.js';
+import { flagCircuitReview } from '../review.jsx';
+import { number, save, say, state, tr } from '../state.js';
+import { assessHouse, houseEfficiency, houseParts, houseRoom, houseStarter, lampLabels, predictionLevel, readHouseMeter, solveHouse } from './circuit.js';
+import { activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseHints, houseHistory, housePoints, houseUI } from './model.js';
+
+let houseObserver;
+let refreshCourse;
+
+function connectWorkshopView(refresh) {
+  refreshCourse = refresh;
+}
+
+function drawHouseWires() {
+  const plan = document.getElementById('house-plan');
+  if (!plan) return;
+  const canvas = document.getElementById('house-wires');
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const ratio = Math.min(window.devicePixelRatio || 1,2);
+  canvas.width = Math.round(rect.width*ratio);
+  canvas.height = Math.round(rect.height*ratio);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(ratio,ratio);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const board = displayedHouse(), result = solveHouse(board);
+  const tracedWire = activeTrace(board)?.step?.wire;
+  board.wires.forEach(([a,b],i) => {
+    const points = [a,b].map(pin => {
+      const box = document.getElementById('pin-'+pin).getBoundingClientRect();
+      return [box.x+box.width/2-rect.x,box.y+box.height/2-rect.y];
+    });
+    const [[ax,ay],[bx,by]] = points;
+    const height = Math.abs(ay-by);
+    const middle = Math.max(7,Math.min(rect.width-7,(ax+bx)/2+(i%5-2)*6));
+    ctx.beginPath();
+    ctx.moveTo(ax,ay);
+    if (height < 14) {
+      const lane = Math.min(rect.height-8,Math.max(8,ay+23+(i%4)*6));
+      const edgeA = ax+(a.endsWith(':0') ? -8 : 8);
+      const edgeB = bx+(b.endsWith(':0') ? -8 : 8);
+      ctx.lineTo(edgeA,ay);
+      ctx.lineTo(edgeA,lane);
+      ctx.lineTo(edgeB,lane);
+      ctx.lineTo(edgeB,by);
+    } else {
+      ctx.lineTo(middle,ay);
+      ctx.lineTo(middle,by);
+    }
+    ctx.lineTo(bx,by);
+    ctx.strokeStyle = '#fffdf1';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    const potential = result.pins.get(a);
+    ctx.strokeStyle = i === tracedWire ? '#543bd1' : result.fault ? '#ab4c38' : potential === undefined || !board.on ? '#87918a' :
+      potential > 0.001 ? '#9c601c' : '#336b74';
+    ctx.lineWidth = i === tracedWire ? 5 : 2.6;
+    ctx.stroke();
+  });
+}
+function observeHouse() {
+  houseObserver?.disconnect();
+  if (state.page !== 'house' || !document.getElementById('house-plan')) return;
+  drawHouseWires();
+  if (typeof ResizeObserver !== 'undefined') {
+    houseObserver ||= new ResizeObserver(drawHouseWires);
+    houseObserver.observe(document.getElementById('house-plan'));
+  }
+}
+function updateHouse(focus = '') {
+  refreshCourse();
+  if (focus) {
+    const element = document.getElementById(focus) || document.querySelector(focus);
+    element?.focus({preventScroll:true});
+  }
+}
+function houseAnnounce(en,hu) {
+  const region = document.getElementById('house-announcer');
+  if (region) region.textContent = say(en,hu);
+}
+function clearHouseSelection() {
+  Object.assign(houseUI,{add:null,move:null,first:null,probes:[]});
+}
+function showHallGuide(focus,hint) {
+  const guide = activeHallGuide();
+  const step = hallGuideStep(guide,currentHouse());
+  updateHouse(focus);
+  document.querySelector('.house-guide').scrollIntoView({block:step === 5 ? 'start' : 'nearest'});
+  const message = hint || hallGuideSteps[step];
+  houseAnnounce(message.en,message.hu);
+}
+function hallGuideMistake(focus) {
+  const guide = activeHallGuide(), board = currentHouse();
+  const hints = hallGuideHints(hallGuideStep(guide,board),board);
+  if (!hints.length) return;
+  guide.hints = Math.min(guide.hints+1,hints.length);
+  save();
+  showHallGuide(focus,hints[guide.hints-1]);
+}
+function hallGuideAction(action,value,board,guide) {
+  if (action === 'guide-start') {
+    const saved = state.house.hallGuide;
+    if (saved?.status === 'paused') {
+      if (saved.checkpoint && saved.checkpoint !== JSON.stringify(board)) saved.board = JSON.parse(saved.checkpoint);
+      delete saved.checkpoint;
+      saved.status = 'active';
+    } else state.house.hallGuide = {status:'active',hints:0,board:houseStarter('hall')};
+  } else if (action === 'guide-skip' || action === 'guide-finish') {
+    if (action === 'guide-skip') {
+      if (!guide.board) guide.checkpoint = JSON.stringify(board);
+      guide.status = 'paused';
+    } else state.house.hallGuide = {status:'complete'};
+  } else if (action === 'guide-guess') {
+    clearHouseSelection();
+    guide.guess = value;
+    guide.hints = 0;
+    save();
+    showHallGuide('part-1');
+    return;
+  }
+  clearHouseSelection();
+  Object.assign(houseUI,{tool:'wire',selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null});
+  save();
+  updateHouse(action === 'guide-start' ? 'house-board' : '[data-work="guide-start"]');
+  if (action === 'guide-start') houseAction('jump-board','');
+  else document.querySelector('[data-work="guide-start"]')?.scrollIntoView({block:'nearest'});
+}
+function editHouse(edit,focus = '',renderNow = true) {
+  const key = houseBoardKey();
+  const board = currentHouse();
+  if (!activeHallGuide()?.board) {
+    const history = houseHistory[key] ||= [];
+    history.push(JSON.stringify(board));
+    if (history.length > 20) history.shift();
+  }
+  edit(board);
+  Object.assign(houseUI,{check:null,replay:false,prediction:null,trace:null,hintSteps:0});
+  save();
+  if (renderNow) updateHouse(focus);
+}
+function placeHousePart(action,value,slot) {
+  const board = currentHouse();
+  const guide = activeHallGuide();
+  if (!housePoints[slot] || board.parts.some(part => part.slot === slot)) return;
+  const id = action === 'add' ? board.next : Number(value);
+  if (action === 'add' && (!Object.hasOwn(houseParts,value) || value === 'source')) return;
+  if (action === 'move' && (!id || !board.parts.some(part => part.id === id))) return;
+  clearHouseSelection();
+  if (guide && (hallGuideStep(guide,board) !== 0 || action !== 'add' || value !== 'lamp' || houseRoom(slot) !== 0)) {
+    hallGuideMistake('[data-work="add"][data-value="lamp"]');
+    return;
+  }
+  if (guide) guide.hints = 0;
+  houseUI.selected = id;
+  editHouse(current => {
+    if (action === 'add') {
+      current.parts.push({id,type:value,slot,closed:false});
+      current.next++;
+    } else current.parts.find(part => part.id === id).slot = slot;
+  },'part-'+id,!guide);
+  if (guide) showHallGuide('part-'+id);
+  else houseAnnounce(action === 'add' ? 'Part placed.' : 'Part moved.',action === 'add' ? 'Alkatrész elhelyezve.' : 'Alkatrész áthelyezve.');
+}
+function selectHousePin(pin) {
+  const board = currentHouse();
+  if (houseUI.tool === 'meter') {
+    if (houseUI.probes.length === 2) houseUI.probes = [pin];
+    else if (houseUI.probes[0] === pin) houseUI.probes = [];
+    else houseUI.probes.push(pin);
+    updateHouse('pin-'+pin);
+    if (houseUI.probes.length === 2) {
+      const measurement = readHouseMeter(solveHouse(displayedHouse()),houseUI.probes);
+      if (state.house.mode === 'detective' && measurement !== null) {
+        const notes = state.house.meterNotes[state.house.ticket] ||= [];
+        notes.push({pins:[...houseUI.probes],volts:measurement});
+        if (notes.length > 5) notes.shift();
+        save();
+        updateHouse('pin-'+pin);
+      }
+      if (measurement === null) houseAnnounce('No valid reading.','Nincs értelmezhető mérés.');
+      else houseAnnounce(number(measurement,2)+' V',number(measurement,2)+' V');
+    }
+    return;
+  }
+  if (houseUI.add || houseUI.move !== null) clearHouseSelection();
+  const first = houseUI.first;
+  houseUI.first = null;
+  const guide = activeHallGuide();
+  if (guide && first && first !== pin) {
+    const lamp = board.parts.find(part => part.type === 'lamp');
+    const ends = [first,pin];
+    const lampPin = lamp && ends.find(end => end.startsWith(lamp.id+':'));
+    const otherPin = ends.find(end => end !== lampPin);
+    if (!lampPin || !['1:1','0:1'].includes(otherPin) || board.wires.some(wire => ends.some(end => wire.includes(end)))) {
+      hallGuideMistake('pin-'+pin);
+      return;
+    }
+    guide.hints = 0;
+    editHouse(current => current.wires.push(ends),'',false);
+    showHallGuide(board.wires.length === 3 ? '[data-work="guide-guess"]' : 'pin-'+pin);
+    return;
+  }
+  if (first && first !== pin && !board.wires.some(([a,b]) => (a === first && b === pin) || (a === pin && b === first))) {
+    editHouse(current => current.wires.push([first,pin]),'pin-'+pin);
+    if (solveHouse(displayedHouse()).fault) houseAnnounce('Short circuit. The virtual supply cut its output.','Rövidzárlat. A virtuális tápegység lekapcsolta a kimenetét.');
+    else houseAnnounce('Wire connected.','Vezeték csatlakoztatva.');
+  } else {
+    if (!first) houseUI.first = pin;
+    updateHouse('pin-'+pin);
+    if (houseUI.first) houseAnnounce('Choose the other terminal.','Válaszd ki a másik csatlakozási pontot.');
+  }
+}
+function houseAction(action,value) {
+  const mode = state.house.mode;
+  const id = Number(value);
+  const focus = `[data-work="${action}"][data-value="${value}"]`;
+  if (action === 'mode') {
+    state.house.mode = value;
+    clearHouseSelection();
+    Object.assign(houseUI,{selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,tool:'wire',disconnectedLamp:null});
+    save();
+    updateHouse(focus);
+    return;
+  }
+  if (mode === 'jobs') return;
+  if (mode === 'compare') {
+    if (action === 'compare-flip') {
+      state.house.compare[id] = !state.house.compare[id];
+      save();
+      updateHouse(focus);
+    }
+    return;
+  }
+  const board = currentHouse();
+  if (action === 'ticket') {
+    state.house.ticket = id;
+    clearHouseSelection();
+    Object.assign(houseUI,{selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,tool:'wire'});
+    save();
+    updateHouse(focus);
+    return;
+  }
+  if (action === 'diagnose') {
+    state.house.diagnoses[state.house.ticket] = value;
+    save();
+    updateHouse(focus);
+    return;
+  }
+  if (action === 'trace-start') {
+    const lamp = displayedHouse().parts.find(part => part.id === houseUI.selected && part.type === 'lamp') || displayedHouse().parts.find(part => part.type === 'lamp');
+    if (!lamp) return;
+    houseUI.trace = {lamp:lamp.id,index:0};
+    updateHouse('trace-lamp');
+    return;
+  }
+  if (action === 'trace-step' && houseUI.trace) {
+    const max = activeTrace(displayedHouse()).steps.length-1;
+    houseUI.trace.index = Math.max(0,Math.min(max,houseUI.trace.index+id));
+    updateHouse(houseUI.trace.index && houseUI.trace.index < max ? focus : 'house-trace-panel');
+    return;
+  }
+  if (action === 'trace-close') {
+    houseUI.trace = null;
+    updateHouse('[data-work="trace-start"]');
+    return;
+  }
+  if (action === 'jump-board') {
+    const plan = document.getElementById('house-board');
+    const guide = activeHallGuide();
+    const target = guide && hallGuideStep(guide,board) === 0 ? document.querySelector('[data-work="add"][data-value="lamp"]') : plan;
+    target?.focus({preventScroll:true});
+    plan?.scrollIntoView({block:'start'});
+    return;
+  }
+  const guide = activeHallGuide();
+  if (mode === 'hall' && !guide && action === 'guide-start') return hallGuideAction(action,value,board);
+  if (guide) {
+    const step = hallGuideStep(guide,board);
+    if (action === 'guide-skip' || (step === 5 && action === 'guide-finish') ||
+        (step === 3 && action === 'guide-guess' && Object.hasOwn(lampLabels,value))) {
+      return hallGuideAction(action,value,board,guide);
+    }
+    if (action === 'flip' && step < 5) {
+      if (step < 4) return hallGuideMistake('part-'+id);
+      const lamp = board.parts.find(part => part.type === 'lamp');
+      guide.hints = 0;
+      editHouse(current => {
+        current.parts.find(part => part.id === id).closed = true;
+        if (!guide.board && guide.guess !== predictionLevel(solveHouse(current),lamp.id)) flagCircuitReview('closed-loop');
+      },'',false);
+      showHallGuide('[data-work="guide-finish"]');
+      return;
+    }
+    if (!['pin','select'].includes(action) && !(step === 0 && ['add','place'].includes(action))) return;
+  }
+  if (houseUI.replay && !['mode','test','hint','replay'].includes(action)) return;
+  if (action === 'predict-start') {
+    const switches = board.parts.filter(part => part.type === 'switch');
+    const chosen = switches.find(part => part.id === houseUI.selected) || switches[0];
+    if (!chosen) return;
+    houseUI.prediction = {id:chosen.id,guesses:{},result:null};
+    updateHouse('house-predict-switch');
+    return;
+  }
+  if (action === 'predict-close') {
+    houseUI.prediction = null;
+    updateHouse('[data-work="predict-start"]');
+    return;
+  }
+  if (action === 'predict-run' || (action === 'flip' && houseUI.prediction?.id === id && !houseUI.prediction.result)) {
+    const session = houseUI.prediction;
+    if (!session || session.result || !board.on || board.parts.some(part => part.type === 'lamp' && !session.guesses[part.id])) {
+      updateHouse('house-prediction');
+      return;
+    }
+    const before = solveHouse(displayedHouse()), part = board.parts.find(item => item.id === session.id);
+    const from = part.closed;
+    editHouse(() => { part.closed = !from; },'',false);
+    session.result = {from,before,after:solveHouse(displayedHouse())};
+    if (board.parts.some(lamp => lamp.type === 'lamp' && predictionLevel(session.result.after,lamp.id) !== session.guesses[lamp.id])) {
+      flagCircuitReview(session.result.after.fault ? 'overcurrent' : ['hall','study'].includes(mode) ? 'closed-loop' : 'topology');
+      save();
+    }
+    houseUI.prediction = session;
+    updateHouse('house-prediction-result');
+    return;
+  }
+  if (action === 'pin') return selectHousePin(value);
+  if (action === 'place') {
+    if (houseUI.add) placeHousePart('add',houseUI.add,id);
+    else if (houseUI.move !== null) placeHousePart('move',houseUI.move,id);
+    return;
+  }
+  if (action === 'power') {
+    const prediction = houseUI.prediction?.result ? null : houseUI.prediction;
+    editHouse(current => { current.on = !current.on; },'',false);
+    houseUI.prediction = prediction;
+    updateHouse(value === 'prediction' ? 'house-predict-switch' : focus);
+    return;
+  }
+  if (action === 'flip') {
+    const part = board.parts.find(item => item.id === id);
+    houseUI.selected = id;
+    editHouse(() => { part.closed = !part.closed; },'part-'+id);
+    return;
+  }
+  if (action === 'test') {
+    houseUI.trace = null;
+    houseUI.check = assessHouse(board,mode);
+    houseUI.hintSteps = 0;
+    if (mode === 'two-lamp' && (houseUI.check.kind === 'behavior' ||
+        (houseUI.check.kind === 'pass' && !state.evidence[twoLampReview.id]))) {
+      state.house.practice[twoLampReview.id] = true;
+    }
+    if (['short','behavior'].includes(houseUI.check.kind)) {
+      flagCircuitReview(houseUI.check.kind === 'short' ? 'overcurrent' : ['hall','study','fault'].includes(mode) ? 'closed-loop' : 'topology');
+      save();
+    }
+    houseUI.replay = Boolean(houseUI.check.trial);
+    if (houseUI.check.kind === 'pass') {
+      state.house.solved[houseBoardKey()] = true;
+      if (houseEfficiency(board,mode)) state.house.efficient[mode] = true;
+      if (mode === 'detective' && detectiveCases.every((_,i) => state.house.solved['detective-'+i])) state.house.solved.detective = true;
+      save();
+    }
+    updateHouse('house-test-report');
+    document.getElementById('house-test-report')?.scrollIntoView({block:'nearest'});
+    return;
+  } else if (action === 'replay') {
+    if (houseUI.check?.trial) houseUI.replay = !houseUI.replay;
+    houseUI.trace = null;
+    updateHouse(houseUI.replay || value === 'board' ? 'house-board' : focus);
+    if (houseUI.replay || value === 'board') houseAction('jump-board','');
+    return;
+  } else if (action === 'hint') {
+    houseUI.hintSteps = Math.min(houseUI.hintSteps+1,houseHints(mode,houseUI.check).length);
+    updateHouse(houseUI.hintSteps < houseHints(mode,houseUI.check).length ? '#house-test-report [data-work="hint"]' : 'house-test-report');
+    return;
+  } else if (action === 'select') {
+    houseUI.selected = id;
+  } else if (action === 'undo') {
+    const previous = houseHistory[houseBoardKey()]?.pop();
+    if (!previous) return;
+    state.house.boards[houseBoardKey()] = JSON.parse(previous);
+    clearHouseSelection();
+    Object.assign(houseUI,{selected:0,check:null,replay:false,prediction:null,trace:null,hintSteps:0});
+    save();
+  } else if (action === 'remove') {
+    clearHouseSelection();
+    houseUI.selected = 0;
+    if (houseUI.disconnectedLamp === id) houseUI.disconnectedLamp = null;
+    editHouse(current => {
+      current.parts = current.parts.filter(part => part.id !== id);
+      current.wires = current.wires.filter(wire => wire.every(pin => !pin.startsWith(id+':')));
+    },'[data-work="undo"]');
+    return;
+  } else if (action === 'unlink') {
+    houseUI.showWires = true;
+    editHouse(current => current.wires.splice(id,1),'#house-wire-list summary');
+    return;
+  } else if (action === 'example') {
+    const example = houseStarter('example');
+    clearHouseSelection();
+    editHouse(current => Object.assign(current,example),'[data-work="undo"]');
+    return;
+  } else {
+    const wasAdding = houseUI.add === value;
+    const wasMoving = houseUI.move === id;
+    clearHouseSelection();
+    if (action === 'add' && !wasAdding) houseUI.add = value;
+    if (action === 'move' && !wasMoving) houseUI.move = id;
+    if (action === 'wire' || action === 'meter') houseUI.tool = action;
+    if (action === 'add' || action === 'move') houseUI.tool = 'wire';
+    if (houseUI.add || houseUI.move !== null) {
+      houseAnnounce('Choose an empty spot on the floor plan.','Válassz egy üres helyet az alaprajzon.');
+      updateHouse('.house-slot');
+      return;
+    }
+  }
+  updateHouse(focus);
+}
+function houseDropSlot(clientX,clientY) {
+  const rect = document.getElementById('house-plan').getBoundingClientRect();
+  const x = (clientX-rect.left)/rect.width*100;
+  const y = (clientY-rect.top)/rect.height*100;
+  if (x < 0 || x > 100 || y < 0 || y > 100) return null;
+  const room = (y >= 50 ? 2 : 0) + (x >= 50 ? 1 : 0);
+  const occupied = new Set(currentHouse().parts.map(part => part.slot));
+  let best = Infinity, nearest = null;
+  housePoints.forEach((point,i) => {
+    if (houseRoom(i) !== room || occupied.has(i)) return;
+    const distance = Math.hypot((point.x-x)*rect.width,(point.y-y)*rect.height);
+    if (distance < best) { best = distance; nearest = i; }
+  });
+  return nearest;
+}
+function houseDropPin(x,y,from,allowNear) {
+  const target = document.elementFromPoint(x,y);
+  const pin = target?.closest('.house-pin');
+  if (pin) return pin === from ? null : pin;
+  if (!allowNear || !target?.closest('#house-plan')) return null;
+  let nearest = null, distance = 22;
+  for (const candidate of document.querySelectorAll('#house-plan .house-pin')) {
+    if (candidate === from) continue;
+    const box = candidate.getBoundingClientRect();
+    const cx = box.left+box.width/2, cy = box.top+box.height/2;
+    const gap = Math.hypot(x-cx,y-cy);
+    if (gap < distance && document.elementFromPoint(cx,cy)?.closest('.house-pin') === candidate) {
+      nearest = candidate;
+      distance = gap;
+    }
+  }
+  return nearest;
+}
+function houseDragSlot(x,y) {
+  return document.elementFromPoint(x,y)?.closest('#house-plan') ? houseDropSlot(x,y) : null;
+}
+function paintHouseDrag(drag) {
+  const {x,y} = drag;
+  const {width:ghostWidth} = drag.ghost.getBoundingClientRect();
+  const labelX = Math.max(4,Math.min(x+12,window.innerWidth-ghostWidth-4));
+  drag.ghost.style.transform = `translate(${labelX}px,${Math.max(4,y-42)}px)`;
+  let highlight;
+  if (drag.wire) {
+    const box = drag.control.getBoundingClientRect();
+    const left = box.left+box.width/2, top = box.top+box.height/2;
+    const dx = x-left, dy = y-top;
+    drag.wire.style.left = left+'px';
+    drag.wire.style.top = top+'px';
+    drag.wire.style.width = Math.hypot(dx,dy)+'px';
+    drag.wire.style.transform = `rotate(${Math.atan2(dy,dx)}rad)`;
+    highlight = houseDropPin(x,y,drag.control,drag.touch);
+  } else {
+    const slot = houseDragSlot(x,y);
+    highlight = slot === null ? null : document.querySelector(`[data-work="place"][data-value="${slot}"]`);
+  }
+  if (highlight !== drag.highlight) {
+    drag.highlight?.classList.remove('drop-target');
+    drag.highlight = highlight;
+    highlight?.classList.add('drop-target');
+  }
+}
+function scrollDuringHouseDrag(drag) {
+  if (houseDrag !== drag) return;
+  const edge = 56;
+  const bottom = (window.visualViewport?.height || window.innerHeight)-edge;
+  const distance = drag.y > bottom ? drag.y-bottom : drag.y < edge ? drag.y-edge : 0;
+  if (distance) {
+    const before = window.scrollY;
+    window.scrollBy(0,Math.sign(distance)*Math.min(14,Math.ceil(Math.abs(distance)/4)));
+    if (before !== window.scrollY) paintHouseDrag(drag);
+  }
+  drag.frame = requestAnimationFrame(() => scrollDuringHouseDrag(drag));
+}
+let houseDrag = null;
+let houseSuppressClick = false;
+document.addEventListener('pointerdown',event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  houseSuppressClick = false;
+  if (state.page !== 'house' || houseUI.replay) return;
+  const control = event.target.closest('[data-work]');
+  if (!control || !['add','move','pin'].includes(control.dataset.work)) return;
+  const touch = event.pointerType === 'touch';
+  if (touch && control.dataset.work === 'add' && !event.target.closest('.house-part-handle')) return;
+  houseDrag = {control,id:event.pointerId,x:event.clientX,y:event.clientY,touch,active:false};
+});
+document.addEventListener('pointermove',event => {
+  const drag = houseDrag;
+  if (!drag || drag.id !== event.pointerId) return;
+  if (!drag.active && Math.hypot(event.clientX-drag.x,event.clientY-drag.y) < 7) return;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  if (!drag.active) {
+    drag.active = true;
+    if (event.isTrusted) drag.control.setPointerCapture?.(event.pointerId);
+    drag.ghost = document.createElement('div');
+    drag.ghost.className = 'house-ghost';
+    const {work,value} = drag.control.dataset;
+    drag.ghost.textContent = work === 'pin' ? say('Terminal','Csatlakozási pont') :
+      work === 'add' ? tr(houseParts[value].name) : say('Move part','Alkatrész mozgatása');
+    document.body.appendChild(drag.ghost);
+    const plan = document.getElementById('house-plan');
+    plan.classList.add('has-drag');
+    if (work === 'pin') {
+      drag.wire = document.createElement('div');
+      drag.wire.className = 'house-drag-wire';
+      document.body.appendChild(drag.wire);
+    } else plan.classList.add('show-slots');
+    if (drag.touch) drag.frame = requestAnimationFrame(() => scrollDuringHouseDrag(drag));
+  }
+  paintHouseDrag(drag);
+});
+function stopHouseDrag() {
+  const drag = houseDrag;
+  if (!drag) return;
+  houseDrag = null;
+  if (drag.frame !== undefined) cancelAnimationFrame(drag.frame);
+  drag.ghost?.remove();
+  drag.wire?.remove();
+  drag.highlight?.classList.remove('drop-target');
+  const plan = document.getElementById('house-plan');
+  plan?.classList.remove('has-drag');
+  plan?.classList.toggle('show-slots',Boolean(houseUI.add || houseUI.move !== null));
+}
+document.addEventListener('pointercancel',event => {
+  if (houseDrag?.id === event.pointerId) stopHouseDrag();
+});
+document.addEventListener('lostpointercapture',event => {
+  if (houseDrag?.id === event.pointerId && event.target === houseDrag.control) stopHouseDrag();
+});
+document.addEventListener('pointerup',event => {
+  const drag = houseDrag;
+  if (!drag || drag.id !== event.pointerId) return;
+  const {work,value} = drag.control.dataset;
+  stopHouseDrag();
+  if (!drag.active) return;
+  houseSuppressClick = true;
+  if (work === 'pin') {
+    const pin = houseDropPin(event.clientX,event.clientY,drag.control,drag.touch);
+    if (pin) {
+      clearHouseSelection();
+      if (houseUI.tool === 'meter') houseUI.probes = [value];
+      else houseUI.first = value;
+      selectHousePin(pin.dataset.value);
+    }
+  } else {
+    const slot = houseDragSlot(event.clientX,event.clientY);
+    if (slot !== null) placeHousePart(work,value,slot);
+  }
+});
+document.addEventListener('click',event => {
+  if (houseSuppressClick && event.detail > 0) {
+    houseSuppressClick = false;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    return;
+  }
+  if (state.page !== 'house') return;
+  const control = event.target.closest('[data-work]');
+  if (control) houseAction(control.dataset.work,control.dataset.value);
+},true);
+document.addEventListener('toggle',event => {
+  if (event.target.id === 'house-wire-list' && event.target.isConnected) houseUI.showWires = event.target.open;
+},true);
+document.addEventListener('change',event => {
+  const {houseInput,value} = event.target.dataset;
+  if (state.page !== 'house' || !houseInput) return;
+  if (houseInput === 'disconnect' && !houseUI.replay) {
+    houseUI.disconnectedLamp = event.target.value ? Number(event.target.value) : null;
+    Object.assign(houseUI,{prediction:null,trace:null});
+    updateHouse(event.target.id);
+    return;
+  }
+  if (houseInput === 'trace' && houseUI.trace) {
+    houseUI.trace = {lamp:Number(event.target.value),index:0};
+    updateHouse(event.target.id);
+    return;
+  }
+  if (!houseUI.prediction) return;
+  if (houseInput === 'switch') {
+    houseUI.prediction.id = Number(event.target.value);
+    houseUI.prediction.guesses = {};
+  } else houseUI.prediction.guesses[value] = event.target.value;
+  updateHouse(event.target.id);
+});
+document.addEventListener('keydown',event => {
+  if (state.page !== 'house' || event.key !== 'Escape') return;
+  if (houseUI.replay) return houseAction('replay','');
+  stopHouseDrag();
+  clearHouseSelection();
+  updateHouse('[data-work="wire"]');
+});
+
+export { connectWorkshopView, observeHouse };

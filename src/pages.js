@@ -3,6 +3,7 @@ import { answerFeedback, caseTitle, choiceMarkup, conceptTitle, pendingCount, re
 import { finished, label, lessonsPassed, number, passed, save, say, state, tr } from './state.js';
 import { button, card, head } from './ui.js';
 import { houseTitle } from './workshop/model.js';
+import { skillTitle } from './skills.jsx';
 
 function notice() {
   return `<div class="notice"><span aria-hidden="true" class="notice-mark">!</span><p><b>${say("Electrical safety","Villamos biztonság")}</b><br>${label('scope')}</p></div>`;
@@ -18,6 +19,7 @@ function home() {
     <div class="hero-art" aria-hidden="true"><div class="art-frame"><div class="art-bulb">ϟ</div><i class="terminal"></i><i class="terminal"></i><i class="terminal"></i><i class="terminal"></i><span class="art-label volts">ΔV</span><span class="art-label ohms">Ω</span></div></div>
   </section>
   <section class="section"><div class="cards">
+    ${card('skills','◎',skillTitle(),say("New here or know some of it already? Map what you need to learn in a few minutes.","Új vagy itt, vagy már tudsz valamennyit? Néhány perc alatt feltérképezheted, mit kell megtanulnod."),Object.keys(state.skillCheck.answers).length && state.skillCheck.done ? say('Mapped','Felmérve') : '')}
     ${card('review','↻',reviewTitle(),say("Revisit missed and due questions.","Ismételd át az elhibázott és esedékes kérdéseket."),pendingCount() ? String(pendingCount()) : '')}
     ${card('concepts','◫',conceptTitle(),say("See which ideas you remember and which need practice.","Nézd meg, mely fogalmakra emlékszel, és melyeket kell gyakorolnod."))}
     ${card('cases','◈',caseTitle(),say("Practice decisions in realistic household situations.","Gyakorold a döntéseket életszerű otthoni helyzetekben."))}

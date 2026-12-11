@@ -43,7 +43,7 @@ function buildQueue(concept, now = Date.now()) {
   return items.sort((a,b) => priority(a)-priority(b) ||
     (state.evidence[a.id]?.due || 0)-(state.evidence[b.id]?.due || 0)).slice(0,5).map(item => item.id);
 }
-function orderedChoices(item, turn = 0) {
+export function orderedChoices(item, turn = 0) {
   const seed = [...item.id].reduce((hash,char) => (hash * 31 + char.charCodeAt(0)) >>> 0,0);
   const orders = [[0,1,2],[1,2,0],[2,0,1],[0,2,1],[2,1,0],[1,0,2]];
   return orders[(seed + turn) % orders.length];

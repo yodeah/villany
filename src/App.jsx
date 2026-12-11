@@ -7,6 +7,7 @@ import { casebook, exam, labInfo, lessons } from './data.js';
 import { Markup } from './Markup.jsx';
 import { checkLab, finalPage, home, labPage, labState, labsPage, lessonPage, referencePage, updateLab } from './pages.js';
 import { ReviewPage, activeExercise, casePage, caseTitle, casesPage, conceptPage, conceptTitle, flagCircuitReview, pendingCount, respond, reviewTitle, startReview } from './review.jsx';
+import { SkillCheckPage, skillTitle } from './skills.jsx';
 import { label, lessonsPassed, passed, percent, recordAnswer, save, say, state, storageAvailable, tr } from './state.js';
 import { connectWorkshopView, observeHouse } from './workshop/controller.js';
 import { houseTitle, prepareHouse } from './workshop/model.js';
@@ -29,7 +30,7 @@ function NavButton({page,title,icon}) {
 
 function CourseNav() {
   const practice = [
-    ['review',reviewTitle(),'↻'],['concepts',conceptTitle(),'◫'],['house',houseTitle(),'⌂'],['cases',caseTitle(),'◈'],
+    ['skills',skillTitle(),'◎'],['review',reviewTitle(),'↻'],['concepts',conceptTitle(),'◫'],['house',houseTitle(),'⌂'],['cases',caseTitle(),'◈'],
     ['labs',label('labs'),'Ω'],['final',label('assessment'),'✓'],['reference',label('refs'),'≡']
   ];
   const progress = percent();
@@ -60,6 +61,7 @@ function CourseNav() {
 function CoursePage({page}) {
   if (page === 'house') return <Workshop />;
   if (page === 'review') return <ReviewPage />;
+  if (page === 'skills') return <SkillCheckPage refresh={refreshSkills} />;
   const caseEntry = casebook.find(entry => entry.id === page);
   const pages = {home,labs:labsPage,concepts:conceptPage,cases:casesPage,final:finalPage,reference:referencePage};
   const html = page.startsWith('lesson-') ? lessonPage(Number(page.slice(7))) : caseEntry ? casePage(caseEntry) :
@@ -194,6 +196,14 @@ document.addEventListener('submit',event => {
   render();
   document.getElementById('quiz-result').focus();
 });
+
+function refreshSkills(focusId) {
+  save();
+  render();
+  const target = document.getElementById(focusId) || main;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'nearest'});
+}
 
 function renderExercise(focusId) {
   save();

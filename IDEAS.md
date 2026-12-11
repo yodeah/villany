@@ -23,6 +23,8 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
 | Show the floor plan sooner on phones | M | High | At 375 px the title, nine mode buttons, and the goal panel all come before the board, so learners scroll before they can build. Put the modes in a compact picker or a collapsible list, and keep the goal short with a "more" toggle. |
+| Let the skill check count toward progress | S | Medium | A learner who shows every concept in a lesson still has to pass its knowledge check before it counts. Offer a short "test out" quiz from the learning map, using the lesson questions the skill check didn't ask. |
+| Re-run the skill check on what changed | S | Low | After a learner passes lessons from the learning map, offer a short re-check of only those lessons to refresh the map instead of a full retake. |
 | Suggest the next challenge | S | Medium | After a design test passes, offer a button to the next unsolved mode, the way the home page offers the next lesson. |
 | Tap a drawn wire to select or remove it | M | Medium | Wires can only be removed from the Connections list. Tapping the wire on the plan is more direct, especially on a phone. Needs a hit test on the canvas, plus the existing list as the keyboard route. |
 | Redo alongside undo | S | Low | Undo keeps 20 steps in `houseHistory`, but a step undone by mistake can't be restored. |
@@ -67,3 +69,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Idea | Commit |
 | --- | --- |
 | Tests for every workshop mode, circuit tracing, and review scheduling | 3e71a71 |
+| Skill check with a learning map | see git log |

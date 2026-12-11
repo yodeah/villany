@@ -44,6 +44,7 @@ main{padding:clamp(1.1rem,4vw,3.15rem);min-width:0}.main-inner{max-width:1050px;
 @media(max-width:560px){.house-palette .house-tray{grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}.house-palette .house-tool{display:grid;justify-items:center;align-content:center;gap:.12rem;text-align:center;padding:.3rem .1rem;font-size:.73rem;min-height:48px;overflow-wrap:anywhere}.house-palette .house-tool span:first-child{width:auto;height:1.35rem}.house-modes{gap:.3rem}.house-modes .house-tool{min-height:36px;font-size:.8rem;padding:.38rem .48rem}}
 .house-part-handle{touch-action:none;user-select:none;-webkit-user-select:none}.house-pin.drop-target::before{box-shadow:0 0 0 4px #d59837}.house-ghost{white-space:nowrap}.house-plan.has-drag{user-select:none;-webkit-user-select:none}
 @media(max-width:560px){.house-palette .house-tool .house-part-handle:first-child{width:100%;height:34px}.house-palette .house-tool{min-height:54px}.house-palette .small{font-size:.77rem;line-height:1.35}}
+.house-guide{padding:.55rem .7rem;background:#eef2e5;border-bottom:1px solid #bdcbb7;color:#233c30}.house-guide-head{display:flex;align-items:center;justify-content:space-between;gap:.45rem;margin-bottom:.25rem}.house-guide h3{font-size:1rem}.house-guide p{font-size:.88rem;line-height:1.4}.house-guide .house-tool{min-height:44px}.house-guide .toolbar{margin-top:.45rem;gap:.3rem}.house-guide .house-guide-hint{margin-top:.35rem;padding:.35rem .5rem;background:#fff3dd;border-radius:5px}.house-guide-workspace:not(.house-guide-placement){grid-template-columns:minmax(0,1fr)}.house-guide-workspace:not(.house-guide-placement) .house-board-wrap{grid-row:1;scroll-margin-top:.65rem}.house-guide-workspace .house-pin::before{width:17px;height:17px}
 </style>
 </head>
 <body>
@@ -783,6 +784,54 @@ function readHouseMeter(result,[red,black]) {
 }
 const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false};
 const houseHistory = {};
+const hallGuideSteps = [
+  pair('Place a lamp in the hall.','Helyezz lámpát az előszobába.'),
+  pair('Add a wire to one lamp terminal. The supply + is already wired to the switch.','Köss vezetéket a lámpa egyik pontjára. A táp + pontja már össze van kötve a kapcsolóval.'),
+  pair('Add the second wire to complete the path through the lamp.','Kösd be a második vezetéket, hogy teljes legyen a lámpán át vezető út.'),
+  pair('What will the lamp do when you close the switch?','Mit csinál a lámpa, ha zárod a kapcsolót?'),
+  pair('Flip the switch on the floor plan to check your prediction.','Váltsd át a kapcsolót az alaprajzon, és ellenőrizd a jóslatodat.'),
+  pair('The closed switch completes the loop from + through the lamp to −. When the switch opens, the loop breaks and the lamp goes out.','A zárt kapcsoló teljessé teszi a hurkot a + ponttól a lámpán át a − pontig. Ha a kapcsoló nyit, a hurok megszakad, és a lámpa kialszik.')
+];
+function activeHallGuide() {
+  const guide = state.house.hallGuide;
+  return state.house.mode === 'hall' && guide?.status === 'active' ? guide : null;
+}
+function hallGuideStep(guide,board) {
+  if (board.parts.length === 2) return 0;
+  if (board.wires.length < 3) return board.wires.length;
+  if (!guide.guess) return 3;
+  return board.parts.find(part => part.id === 1).closed ? 5 : 4;
+}
+function hallGuideHints(step,board) {
+  return [
+    [pair('Use the lamp from the parts tray.','A tálcáról a lámpát válaszd.'),
+      pair('Drop it on an empty spot in the upper-left room, marked Hall.','Tedd egy üres helyre a bal felső, Előszoba feliratú helyiségben.')],
+    [pair('Start at a lamp terminal. Look for an unused terminal on the switch or supply.','Indulj a lámpa egyik pontjától. Keress szabad pontot a kapcsolón vagy a tápon.'),
+      pair('Connect either lamp terminal to switch B or supply −.','Kösd a lámpa bármelyik pontját a kapcsoló B pontjára vagy a táp − pontjára.')],
+    [pair('Use the other lamp terminal. Where does the path still have a gap?','A lámpa másik pontját használd. Hol hiányzik még egy összeköttetés?'),
+      board.wires.some(wire => wire.includes('1:1')) ?
+        pair('Connect the free lamp terminal to supply −.','Kösd a lámpa szabad pontját a táp − pontjára.') :
+        pair('Connect the free lamp terminal to switch B.','Kösd a lámpa szabad pontját a kapcsoló B pontjára.')],
+    [pair('Imagine a path from + to − with the switch closed. Does it go through the lamp?','Képzeld el a + és − közötti utat zárt kapcsolóval. Áthalad a lámpán?')],
+    [pair('Press the middle of the switch, where it says Off.','Nyomd meg a kapcsoló közepét, ahol a Ki felirat látható.')],
+    []
+  ][step];
+}
+function hallGuidePanel(guide,board,result,step) {
+  const hint = hallGuideHints(step,board)[guide.hints-1];
+  const actual = step === 5 ? predictionLevel(result,board.parts.find(part => part.type === 'lamp').id) : null;
+  return `<section class="house-guide" aria-labelledby="hall-guide-title">
+    <div class="house-guide-head"><h3 id="hall-guide-title">${say(`Walkthrough · ${step+1} of 6`,`Útmutató · ${step+1}/6`)}${guide.board ? say(' · Practice',' · Gyakorlás') : ''}</h3>
+      ${step < 5 ? houseTool('guide-skip','',say('Skip','Kihagyás'),'aria-label="'+say('Skip walkthrough','Útmutató kihagyása')+'"') : ''}</div>
+    ${step === 4 ? `<p>${say('Your prediction','A jóslatod')} · <strong>${tr(lampLabels[guide.guess])}</strong></p>` : ''}
+    ${actual ? `<p><strong>${guide.guess === actual ? say('Your prediction matched.','A jóslatod helyes volt.') : say('The result differed from your prediction.','Az eredmény eltért a jóslatodtól.')}</strong>
+      ${say('Predicted','Jóslat')} <b>${tr(lampLabels[guide.guess])}</b> · ${say('Observed','Megfigyelt')} <b>${tr(lampLabels[actual])}</b></p>` : ''}
+    <p>${tr(hallGuideSteps[step])}</p>
+    ${hint ? `<p class="house-guide-hint">${tr(hint)}</p>` : ''}
+    ${step === 3 ? `<div class="toolbar">${Object.entries(lampLabels).map(([key,title]) => houseTool('guide-guess',key,tr(title))).join('')}</div>` : ''}
+    ${step === 5 ? `<div class="toolbar">${houseTool('guide-finish','',say('Finish walkthrough','Útmutató befejezése'),'data-primary')}</div>` : ''}
+  </section>`;
+}
 const housePoints = Array.from({length:16},(_,slot) => ({x:[13,37,63,87][slot%4],y:[22,39,70,87][Math.floor(slot/4)]}));
 let houseObserver;
 const detectiveCases = [
@@ -822,7 +871,8 @@ function detectivePanel(board) {
   </section>`;
 }
 function currentHouse() {
-  return state.house.boards[houseBoardKey()] ||= state.house.mode === 'detective' ? detectiveBoard(state.house.ticket) : houseStarter(state.house.mode);
+  return activeHallGuide()?.board || (state.house.boards[houseBoardKey()] ||= state.house.mode === 'detective'
+    ? detectiveBoard(state.house.ticket) : houseStarter(state.house.mode));
 }
 function housePartName(part) {
   return tr(houseParts[part.type].name) + (part.id ? ' ' + part.id : '');
@@ -855,14 +905,14 @@ function houseComponent(part,result,traceStep) {
     const tracing = traceStep?.from === pin || traceStep?.to === pin;
     const marked = houseUI.first === pin || probe >= 0 || tracing;
     return `<button type="button" class="house-pin pin-${i} ${marked ? 'marked' : ''} ${probe >= 0 ? 'probe-'+probe : ''} ${tracing ? 'trace-pin' : ''}"
-       id="pin-${pin}" data-work="pin" data-value="${pin}" aria-pressed="${marked}" title="${housePinName(currentHouse(),pin)}" aria-label="${housePinName(currentHouse(),pin)}">${type === 'source' ? ['+','−'][i] : ''}</button>`;
+       id="pin-${pin}" data-work="pin" data-value="${pin}" aria-pressed="${marked}" title="${housePinName(currentHouse(),pin)}" aria-label="${housePinName(currentHouse(),pin)}">${type === 'source' ? ['+','−'][i] : activeHallGuide() ? ['A','B'][i] : ''}</button>`;
   }).join('');
   return `<div class="house-part type-${type} ${active ? 'part-active' : ''} ${houseUI.selected === id ? 'part-selected' : ''} ${houseUI.check?.lamps?.some(lamp => lamp.id === id && lamp.expected !== lamp.actual) ? 'house-failed-part' : ''}"
     style="--x:${x}%;--y:${y}%;--strength:${Math.min(1,strength)};--lamp-color:hsl(47 93% ${96-Math.min(1,strength)*22}%)">
     <span class="part-label" aria-hidden="true">${name}</span>
     <button type="button" class="part-body" data-work="${isSwitch ? 'flip' : 'select'}" data-value="${id}" id="part-${id}"
       aria-label="${description}" aria-pressed="${isSwitch ? active : houseUI.selected === id}">${contents}</button>
-    ${id && !houseUI.replay ? `<button type="button" class="part-grip" data-work="move" data-value="${id}" title="${say('Move','Mozgatás')} ${name}" aria-label="${say('Move','Mozgatás')} ${name}">⠿</button>` : ''}
+    ${id && !houseUI.replay && !activeHallGuide() ? `<button type="button" class="part-grip" data-work="move" data-value="${id}" title="${say('Move','Mozgatás')} ${name}" aria-label="${say('Move','Mozgatás')} ${name}">⠿</button>` : ''}
     ${pins}</div>`;
 }
 function houseMessage(board,result) {
@@ -1006,8 +1056,15 @@ function housePage() {
   const mode = state.house.mode;
   if (mode === 'compare') return compareHousePage();
   if (mode === 'jobs') return houseJobPage();
+  if (mode === 'hall' && !state.house.hallGuide && !state.house.boards.hall && !state.house.solved.hall) {
+    state.house.hallGuide = {status:'active',hints:0};
+    currentHouse();
+    save();
+  }
   const {name,goal,hint} = houseModes[mode];
   const board = displayedHouse();
+  const guide = activeHallGuide();
+  const guideStep = guide ? hallGuideStep(guide,board) : null;
   const efficient = ['hall','rooms','study'].includes(mode);
   const targetCount = houseTargetRooms(mode).length;
   const result = solveHouse(board);
@@ -1019,32 +1076,38 @@ function housePage() {
   ${houseModeNav(mode)}
   <section class="panel house-mission"><div><h2>${tr(name)}</h2><p>${tr(goal)}</p>
     ${efficient ? `<p class="small muted">${state.house.efficient[mode] ? say('Parts challenge complete.','Az alkatrész-kihívás teljesítve.') : say(`Optional: pass with ${targetCount*2} parts plus the supply and at most ${targetCount*3} wires.`,`Opcionális: oldd meg ${targetCount*2} alkatrésszel a tápon felül, legfeljebb ${targetCount*3} vezetékkel.`)}</p>` : ''}
-    </div><div class="house-actions">${hint ? `${!houseUI.check && !houseUI.hintSteps ? houseTool('hint','',say('Reveal first hint','Első tipp megjelenítése')) : ''}${houseTool('test','',say('Test design','Terv ellenőrzése'),'data-primary')}` : ''}
+    </div><div class="house-actions">${guide ? houseTool('jump-board','',say('Go to walkthrough','Ugrás az útmutatóhoz')) : ''}
+    ${mode === 'hall' && !guide ? houseTool('guide-start','',state.house.hallGuide?.status === 'paused' ?
+      say('Resume walkthrough','Útmutató folytatása') : state.house.hallGuide?.status === 'complete' ?
+        say('Replay walkthrough','Útmutató újrajátszása') : say('Start walkthrough','Útmutató indítása')) : ''}
+    ${hint && !guide ? `${!houseUI.check && !houseUI.hintSteps ? houseTool('hint','',say('Reveal first hint','Első tipp megjelenítése')) : ''}${houseTool('test','',say('Test design','Terv ellenőrzése'),'data-primary')}` : ''}
     ${mode === 'sandbox' && board.parts.length === 1 && !board.wires.length ? houseTool('example','',say('Try a working example','Működő példa megnyitása')) : ''}</div></section>
   ${mode === 'detective' ? detectivePanel(board) : ''}
   ${houseTestReport(board,mode)}
-  ${houseUI.replay ? '' : housePrediction(board)}
-  ${houseTracePanel(board)}
-  <div class="house-workspace ${houseUI.replay ? 'house-replay-workspace' : ''}">
-    ${houseUI.replay ? '' : `<section class="panel house-kit"><div class="house-palette"><h2>${say('Parts &amp; tools','Alkatrészek és eszközök')}</h2>
-      <p class="small muted">${say('Drag a part by its icon, or tap its name and then an empty spot. Tap two terminals or drag between them to wire them.','Húzd az alkatrészt az ikonjánál fogva, vagy koppints a nevére, majd egy üres helyre. A vezetékhez koppints két csatlakozási pontra, vagy húzd az egyiket a másikhoz.')}</p>
+  ${houseUI.replay || guide ? '' : housePrediction(board)}
+  ${guide ? '' : houseTracePanel(board)}
+  <div class="house-workspace ${houseUI.replay ? 'house-replay-workspace' : ''} ${guide ? 'house-guide-workspace' : ''} ${guideStep === 0 ? 'house-guide-placement' : ''}">
+    ${houseUI.replay || guideStep > 0 ? '' : `<section class="panel house-kit"><div class="house-palette"><h2>${say('Parts &amp; tools','Alkatrészek és eszközök')}</h2>
+      <p class="small muted">${guide ? say('Drag the lamp by its icon, or tap its name and then an empty spot.','Húzd a lámpát az ikonjánál fogva, vagy koppints a nevére, majd egy üres helyre.') :
+        say('Drag a part by its icon, or tap its name and then an empty spot. Tap two terminals or drag between them to wire them.','Húzd az alkatrészt az ikonjánál fogva, vagy koppints a nevére, majd egy üres helyre. A vezetékhez koppints két csatlakozási pontra, vagy húzd az egyiket a másikhoz.')}</p>
       <div class="house-tray">${Object.entries(houseParts).filter(([type]) => type !== 'source').map(([type,part]) =>
         houseTool('add',type,`<span class="house-part-handle" aria-hidden="true">${part.sign}</span><span>${tr(part.name)}</span>`,`aria-pressed="${houseUI.add === type}"`)
       ).join('')}</div>
-      </div><div class="house-edit-controls"><div class="house-tools">${houseTool('wire','',say('Wire','Vezeték'),`aria-pressed="${houseUI.tool === 'wire' && !hasPlacement}"`)}
+      </div>${guide ? '' : `<div class="house-edit-controls"><div class="house-tools">${houseTool('wire','',say('Wire','Vezeték'),`aria-pressed="${houseUI.tool === 'wire' && !hasPlacement}"`)}
         ${houseTool('meter','',say('Voltmeter','Voltmérő'),`aria-pressed="${houseUI.tool === 'meter' && !hasPlacement}"`)}
         ${houseTool('undo','',say('Undo','Visszavonás'),houseHistory[houseBoardKey()]?.length ? '' : 'disabled')}
         ${houseTool('cancel','',say('Cancel selection','Kijelölés törlése'),hasPlacement || houseUI.first || houseUI.probes.length ? '' : 'disabled')}
       </div>
       ${selected && selected.id ? `<div class="house-inspector"><p><strong>${housePartName(selected)}</strong></p>
         ${houseTool('move',selected.id,say('Move','Mozgatás'))}${houseTool('remove',selected.id,say('Remove','Eltávolítás'))}</div>` : ''}
-      </div></section>`}
+      </div>`}</section>`}
     <section class="house-board-wrap" id="house-board" tabindex="-1" aria-label="${say('Circuit floor plan','Áramköri alaprajz')}">
+      ${guide ? hallGuidePanel(guide,board,result,guideStep) : ''}
       ${houseUI.replay ? `<div class="house-board-bar house-replay-bar"><strong>${say('Failed test replay · Read only','Hibás teszt visszajátszása · Csak megtekintés')}</strong>
         ${houseTool('replay','board',say('Exit and edit','Vissza a szerkesztéshez'))}</div>` : ''}
       <div class="house-board-bar"><strong>${say('6 V DC practice supply','6 V-os DC gyakorlótáp')}</strong>
         <span class="house-current">${result.fault ? say('Short circuit','Rövidzárlat') : number(result.amps,3) + ' A'}</span>
-        ${houseUI.replay ? '' : houseTool('power','',board.on ? say('Supply on','Táp bekapcsolva') : say('Supply off','Táp kikapcsolva'),`aria-pressed="${board.on}"`)}</div>
+        ${houseUI.replay || guide ? '' : houseTool('power','',board.on ? say('Supply on','Táp bekapcsolva') : say('Supply off','Táp kikapcsolva'),`aria-pressed="${board.on}"`)}</div>
       <div class="house-plan ${hasPlacement ? 'show-slots' : ''}" id="house-plan" ${houseUI.replay ? 'inert' : ''}>
         <div class="house-rooms" aria-hidden="true">${houseRooms.map((room,i) => `<div class="house-room room-${i} ${houseUI.check?.missing?.some(row => row.room === i) ? 'house-failed-room' : ''}"><span>${tr(room)}</span><i></i></div>`).join('')}</div>
         <canvas class="house-wires" id="house-wires" aria-hidden="true"></canvas>
@@ -1053,15 +1116,16 @@ function housePage() {
           ${hasPlacement ? '' : 'tabindex="-1"'} aria-label="${tr(houseRooms[houseRoom(slot)])} · ${say('Empty spot','Üres hely')} ${slot+1}">+</button>`).join('')}
         ${board.parts.map(part => houseComponent(part,result,traceStep)).join('')}
       </div>
-      <div class="house-board-foot">
-        <p>${houseUI.replay ? say('Orange outlines mark lamps whose actual result differed from the test goal.','Narancssárga keret jelöli azokat a lámpákat, amelyek működése eltért a tesztben elvárttól.') : houseMessage(board,result)}</p>
+      ${guideStep >= 3 ? '' : `<div class="house-board-foot">
+        <p>${houseUI.replay ? say('Orange outlines mark lamps whose actual result differed from the test goal.','Narancssárga keret jelöli azokat a lámpákat, amelyek működése eltért a tesztben elvárttól.') :
+          guideStep > 0 && !houseUI.first ? say('Tap two terminals or drag between them to connect a wire.','A vezetékhez koppints két csatlakozási pontra, vagy húzd az egyiket a másikhoz.') : houseMessage(board,result)}</p>
         ${houseUI.tool === 'meter' ? `<p class="meter-readout"><strong>${say('Voltmeter','Voltmérő')}</strong> · ${houseUI.probes.length !== 2 ? say('Select both probes','Válassz két mérési pontot') : meter === null ? say('No valid reading','Nincs értelmezhető mérés') : number(meter,2)+' V'}</p>` : ''}
-      </div>
+      </div>`}
     </section>
   </div>
   <details class="panel reference house-list" id="house-wire-list" ${houseUI.showWires ? 'open' : ''}>
     <summary>${say('Connections','Vezetékek')} (${board.wires.length})</summary>
-    ${board.wires.length ? `<ul>${board.wires.map(([a,b],i) => `<li><span>${housePinName(board,a)} – ${housePinName(board,b)}</span>${houseUI.replay ? '' : houseTool('unlink',i,say('Remove wire','Vezeték bontása'),`aria-label="${say('Remove wire','Vezeték bontása')} ${i+1}"`)}</li>`).join('')}</ul>` : `<p>${say('There are no wires yet.','Még nincsenek vezetékek.')}</p>`}
+    ${board.wires.length ? `<ul>${board.wires.map(([a,b],i) => `<li><span>${housePinName(board,a)} – ${housePinName(board,b)}</span>${houseUI.replay || guide ? '' : houseTool('unlink',i,say('Remove wire','Vezeték bontása'),`aria-label="${say('Remove wire','Vezeték bontása')} ${i+1}"`)}</li>`).join('')}</ul>` : `<p>${say('There are no wires yet.','Még nincsenek vezetékek.')}</p>`}
   </details>
   <p class="house-model small muted">${say('This model uses a virtual 6 V DC supply and ideal parts. Crossed wires only connect at shared terminals. Use it to explore circuit behavior. Household wiring requires a qualified electrician.','A modell virtuális 6 V-os egyenfeszültségű tápegységet és ideális alkatrészeket használ. A kereszteződő vezetékek csak közös csatlakozási pontokon kapcsolódnak. A modell az áramkör működésének felfedezésére szolgál. A lakás vezetékezését bízd villanyszerelőre.')}</p>`;
 }
@@ -1138,12 +1202,58 @@ function houseAnnounce(en,hu) {
 function clearHouseSelection() {
   Object.assign(houseUI,{add:null,move:null,first:null,probes:[]});
 }
+function showHallGuide(focus,hint) {
+  const guide = activeHallGuide();
+  const step = hallGuideStep(guide,currentHouse());
+  updateHouse(focus);
+  screen.querySelector('.house-guide').scrollIntoView({block:step === 5 ? 'start' : 'nearest'});
+  const message = hint || hallGuideSteps[step];
+  houseAnnounce(message.en,message.hu);
+}
+function hallGuideMistake(focus) {
+  const guide = activeHallGuide(), board = currentHouse();
+  const hints = hallGuideHints(hallGuideStep(guide,board),board);
+  if (!hints.length) return;
+  guide.hints = Math.min(guide.hints+1,hints.length);
+  save();
+  showHallGuide(focus,hints[guide.hints-1]);
+}
+function hallGuideAction(action,value,board,guide) {
+  if (action === 'guide-start') {
+    const saved = state.house.hallGuide;
+    if (saved?.status === 'paused') {
+      if (saved.checkpoint && saved.checkpoint !== JSON.stringify(board)) saved.board = JSON.parse(saved.checkpoint);
+      delete saved.checkpoint;
+      saved.status = 'active';
+    } else state.house.hallGuide = {status:'active',hints:0,board:houseStarter('hall')};
+  } else if (action === 'guide-skip' || action === 'guide-finish') {
+    if (action === 'guide-skip') {
+      if (!guide.board) guide.checkpoint = JSON.stringify(board);
+      guide.status = 'paused';
+    } else state.house.hallGuide = {status:'complete'};
+  } else if (action === 'guide-guess') {
+    clearHouseSelection();
+    guide.guess = value;
+    guide.hints = 0;
+    save();
+    showHallGuide('part-1');
+    return;
+  }
+  clearHouseSelection();
+  Object.assign(houseUI,{tool:'wire',selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null});
+  save();
+  updateHouse(action === 'guide-start' ? 'house-board' : '[data-work="guide-start"]');
+  if (action === 'guide-start') houseAction('jump-board','');
+  else screen.querySelector('[data-work="guide-start"]')?.scrollIntoView({block:'nearest'});
+}
 function editHouse(edit,focus = '',renderNow = true) {
   const key = houseBoardKey();
   const board = currentHouse();
-  const history = houseHistory[key] ||= [];
-  history.push(JSON.stringify(board));
-  if (history.length > 20) history.shift();
+  if (!activeHallGuide()?.board) {
+    const history = houseHistory[key] ||= [];
+    history.push(JSON.stringify(board));
+    if (history.length > 20) history.shift();
+  }
   edit(board);
   Object.assign(houseUI,{check:null,replay:false,prediction:null,trace:null,hintSteps:0});
   save();
@@ -1151,19 +1261,26 @@ function editHouse(edit,focus = '',renderNow = true) {
 }
 function placeHousePart(action,value,slot) {
   const board = currentHouse();
+  const guide = activeHallGuide();
   if (!housePoints[slot] || board.parts.some(part => part.slot === slot)) return;
   const id = action === 'add' ? board.next : Number(value);
   if (action === 'add' && (!Object.hasOwn(houseParts,value) || value === 'source')) return;
   if (action === 'move' && (!id || !board.parts.some(part => part.id === id))) return;
   clearHouseSelection();
+  if (guide && (hallGuideStep(guide,board) !== 0 || action !== 'add' || value !== 'lamp' || houseRoom(slot) !== 0)) {
+    hallGuideMistake('[data-work="add"][data-value="lamp"]');
+    return;
+  }
+  if (guide) guide.hints = 0;
   houseUI.selected = id;
   editHouse(current => {
     if (action === 'add') {
       current.parts.push({id,type:value,slot,closed:false});
       current.next++;
     } else current.parts.find(part => part.id === id).slot = slot;
-  },'part-'+id);
-  houseAnnounce(action === 'add' ? 'Part placed.' : 'Part moved.',action === 'add' ? 'Alkatrész elhelyezve.' : 'Alkatrész áthelyezve.');
+  },'part-'+id,!guide);
+  if (guide) showHallGuide('part-'+id);
+  else houseAnnounce(action === 'add' ? 'Part placed.' : 'Part moved.',action === 'add' ? 'Alkatrész elhelyezve.' : 'Alkatrész áthelyezve.');
 }
 function selectHousePin(pin) {
   const board = currentHouse();
@@ -1189,6 +1306,21 @@ function selectHousePin(pin) {
   if (houseUI.add || houseUI.move !== null) clearHouseSelection();
   const first = houseUI.first;
   houseUI.first = null;
+  const guide = activeHallGuide();
+  if (guide && first && first !== pin) {
+    const lamp = board.parts.find(part => part.type === 'lamp');
+    const ends = [first,pin];
+    const lampPin = lamp && ends.find(end => end.startsWith(lamp.id+':'));
+    const otherPin = ends.find(end => end !== lampPin);
+    if (!lampPin || !['1:1','0:1'].includes(otherPin) || board.wires.some(wire => ends.some(end => wire.includes(end)))) {
+      hallGuideMistake('pin-'+pin);
+      return;
+    }
+    guide.hints = 0;
+    editHouse(current => current.wires.push(ends),'',false);
+    showHallGuide(board.wires.length === 3 ? '[data-work="guide-guess"]' : 'pin-'+pin);
+    return;
+  }
   if (first && first !== pin && !board.wires.some(([a,b]) => (a === first && b === pin) || (a === pin && b === first))) {
     editHouse(current => current.wires.push([first,pin]),'pin-'+pin);
     if (solveHouse(board).fault) houseAnnounce('Short circuit. The virtual supply cut its output.','Rövidzárlat. A virtuális tápegység lekapcsolta a kimenetét.');
@@ -1255,9 +1387,32 @@ function houseAction(action,value) {
   }
   if (action === 'jump-board') {
     const plan = document.getElementById('house-board');
-    plan?.focus({preventScroll:true});
+    const guide = activeHallGuide();
+    const target = guide && hallGuideStep(guide,board) === 0 ? screen.querySelector('[data-work="add"][data-value="lamp"]') : plan;
+    target?.focus({preventScroll:true});
     plan?.scrollIntoView({block:'start'});
     return;
+  }
+  const guide = activeHallGuide();
+  if (mode === 'hall' && !guide && action === 'guide-start') return hallGuideAction(action,value,board);
+  if (guide) {
+    const step = hallGuideStep(guide,board);
+    if (action === 'guide-skip' || (step === 5 && action === 'guide-finish') ||
+        (step === 3 && action === 'guide-guess' && Object.hasOwn(lampLabels,value))) {
+      return hallGuideAction(action,value,board,guide);
+    }
+    if (action === 'flip' && step < 5) {
+      if (step < 4) return hallGuideMistake('part-'+id);
+      const lamp = board.parts.find(part => part.type === 'lamp');
+      guide.hints = 0;
+      editHouse(current => {
+        current.parts.find(part => part.id === id).closed = true;
+        if (!guide.board && guide.guess !== predictionLevel(solveHouse(current),lamp.id)) flagCircuitReview('closed-loop');
+      },'',false);
+      showHallGuide('[data-work="guide-finish"]');
+      return;
+    }
+    if (!['pin','select'].includes(action) && !(step === 0 && ['add','place'].includes(action))) return;
   }
   if (houseUI.replay && !['mode','test','hint','replay'].includes(action)) return;
   if (action === 'predict-start') {

@@ -280,4 +280,4 @@ const words = {
   scope:pair("For learning and safe everyday checks. Use a qualified electrician for fixed wiring, distribution board work and live testing. Course completion records knowledge; it does not qualify you to carry out electrical installation work.","A tananyag az elméletet és a biztonságos hétköznapi ellenőrzéseket tanítja. A rögzített hálózatot, az elosztótábla szerelését és a feszültség alatti mérést bízd villanyszerelőre. A teljesítés az elméleti tudást jelzi, villanyszerelési jogosultságot nem ad.")
 };
 
-export { casebook, circuitReviewItems, conceptIds, concepts, exam, labInfo, lessons, pair, questionBank, twoLampReview, words };
+export { registerQuestions, casebook, circuitReviewItems, conceptIds, concepts, exam, labInfo, lessons, pair, questionBank, twoLampReview, words };

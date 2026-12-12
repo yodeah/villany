@@ -1,13 +1,14 @@
 import { casebook, exam, labInfo, lessons, questionBank, words } from './data.js';
 import { validSkillCheck } from './skills.js';
+import { tradeRoutes } from './trade/modules.js';
 import { cleanBoard } from './workshop/circuit.js';
 import { levelModeIds } from './workshop/levels.js';
 
 const reviewIntervals = [1,3,7,14,30];
 const storeKey = 'current-school.progress.v1';
-const routes = ['home','skills','house','review','concepts','cases',...casebook.map(entry => entry.id), ...lessons.map((_, i) => 'lesson-' + i), 'labs', ...Object.keys(labInfo), 'final', 'reference'];
+const routes = ['home','skills','house','review','concepts','cases',...casebook.map(entry => entry.id), ...lessons.map((_, i) => 'lesson-' + i), 'labs', ...Object.keys(labInfo), 'final', 'reference', ...tradeRoutes];
 let storageAvailable = true;
-let state = {language:'en', page:'home', scores:{}, drafts:{}, results:{}, evidence:{}, caseProgress:{}, labGoals:{}, skillCheck:{answers:{},done:false,started:false}, reviewSession:null, house:{mode:'hall',boards:{},solved:{},practice:{},compare:[true,true],ticket:0,diagnoses:{},meterNotes:{},efficient:{},meterTasks:{},hunts:{},calls:{}}};
+let state = {language:'en', page:'home', scores:{}, drafts:{}, results:{}, evidence:{}, caseProgress:{}, labGoals:{}, skillCheck:{answers:{},done:false,started:false}, reviewSession:null, trade:{xp:0,opened:{},labs:{},quiz:{},best:{},days:[]}, house:{mode:'hall',boards:{},solved:{},practice:{},compare:[true,true],ticket:0,diagnoses:{},meterNotes:{},efficient:{},meterTasks:{},hunts:{},calls:{}}};
 // Copies what can be trusted from saved progress into state and drops the rest.
 function restoreProgress(stored) {
   if (!stored || typeof stored !== 'object') return;
@@ -19,6 +20,14 @@ function restoreProgress(stored) {
   state.skillCheck = validSkillCheck(stored.skillCheck) || state.skillCheck;
   if (stored.reviewSession && Array.isArray(stored.reviewSession.queue) && stored.reviewSession.queue.every(id => questionBank.has(id))) {
     state.reviewSession = stored.reviewSession;
+  }
+  const trade = stored.trade;
+  if (trade && typeof trade === 'object') {
+    for (const key of ['opened','labs','quiz','best']) {
+      if (trade[key] && typeof trade[key] === 'object' && !Array.isArray(trade[key])) state.trade[key] = trade[key];
+    }
+    if (Number.isFinite(trade.xp) && trade.xp >= 0) state.trade.xp = Math.round(trade.xp);
+    if (Array.isArray(trade.days)) state.trade.days = trade.days.filter(day => typeof day === 'string').slice(-60);
   }
   const house = stored.house;
   if (house && typeof house === 'object' && levelModeIds.includes(house.mode) && house.boards && typeof house.boards === 'object' &&

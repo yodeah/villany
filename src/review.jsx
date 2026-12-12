@@ -23,7 +23,8 @@ function flagCircuitReview(concept) {
   if (circuitReviewItems.some(item => item[0] === concept)) state.house.practice[concept] = true;
 }
 function buildQueue(concept, now = Date.now()) {
-  const items = [...questionBank.values()].filter(item => !concept || item.concept === concept);
+  // Trade questions join a mixed review only once their module has been opened.
+  const items = [...questionBank.values()].filter(item => concept ? item.concept === concept : !item.module || state.trade?.opened?.[item.module]);
   const seenConcepts = new Set(items.filter(item => state.evidence[item.id]).map(item => item.concept));
   const variants = new Map();
   for (const item of items.filter(item => item.diagram && state.house.practice[item.concept])) {
@@ -77,7 +78,7 @@ function exerciseMarkup(item, practice, turn = 0) {
     ${locked ? `<div id="practice-feedback" tabindex="-1">${answerFeedback(item,practice.answer)}
       ${practice.hint && practice.answer === item.answer ? `<p class="small muted">${say('You used a hint. This question stays in your review queue.','Tippet használtál. A kérdés az ismétlési sorban marad.')}</p>` : ''}</div>
       <div class="toolbar"><button type="button" class="btn" data-advance>${say('Continue','Tovább')}</button>
-      ${button('lesson-'+concept.lesson,say('Read the lesson','Lecke megnyitása'),true)}</div>` :
+      ${button(concept.page || 'lesson-'+concept.lesson,say('Read the lesson','Lecke megnyitása'),true)}</div>` :
       `<div class="toolbar"><button class="btn" type="submit">${say('Check answer','Válasz ellenőrzése')}</button>
       ${practice.hint ? '' : `<button class="btn secondary" type="button" data-hint>${say('Show hint','Tipp megjelenítése')}</button>`}
       <button class="btn secondary" type="button" data-unsure>${say('Not sure','Nem tudom')}</button></div>`}
@@ -131,12 +132,23 @@ function conceptPage() {
     }).join('');
     return `<section class="section"><div class="section-heading"><h2>${tr(lesson.title)}</h2>${button('lesson-'+index,say('Open lesson','Lecke megnyitása'),true)}</div><div class="lesson-grid">${tiles}</div></section>`;
   }).join('');
+  const trade = [...new Set([...concepts.values()].map(concept => concept.page).filter(Boolean))].map(page => {
+    const ids = [...concepts.entries()].filter(([,concept]) => concept.page === page).map(([id]) => id);
+    const tiles = ids.map(id => {
+      const concept = concepts.get(id);
+      const {status,recalled,total,misses,due} = studyStats(id,now);
+      return `<article class="panel concept-panel"><div class="section-heading"><h3>${tr(concept.title)}</h3><span class="badge ${status}">${tr(studyLabels[status])}</span></div>
+        <p class="muted small">${say(`${recalled} / ${total} questions recalled · ${misses + due} ready to revisit`,`${recalled} / ${total} felidézett kérdés · ${misses + due} ismétlésre vár`)}</p>
+        <button type="button" class="btn secondary" data-start-review="${id}">${say('Practice this concept','Fogalom gyakorlása')}</button></article>`;
+    }).join('');
+    return `<section class="section"><div class="section-heading"><h2>${say('Trade track','Szakmai képzés')} · ${tr(concepts.get(ids[0]).moduleTitle)}</h2>${button(page,say('Open module','Modul megnyitása'),true)}</div><div class="lesson-grid">${tiles}</div></section>`;
+  }).join('');
   const statuses = [...concepts.keys()].map(id => studyStats(id,now).status);
   const familiar = statuses.filter(status => status === 'familiar').length;
   const attention = statuses.filter(status => status === 'needs' || status === 'due').length;
   return `${head(label('practice'),conceptTitle(),say('See what you can recall and what to practice next. A concept becomes familiar after you recall two different questions without hints and clear its missed and due questions.','Nézd meg, mit tudsz felidézni, és mit érdemes gyakorolnod. Egy fogalom akkor lesz ismerős, ha két különböző kérdésre tipp nélkül válaszolsz helyesen, és az elrontott vagy esedékes kérdéseit is megoldod.'))}
     <div class="panel study-panel"><h2>${say(`${familiar} of ${concepts.size} concepts familiar`,`${familiar} / ${concepts.size} ismerős fogalom`)}</h2><p>${say(`Concepts with missed or due questions: ${attention}.`,`Elhibázott vagy esedékes kérdést tartalmazó fogalmak: ${attention}.`)}</p>
-    <div class="toolbar">${button('review',reviewTitle(),true)}</div></div>${groups}`;
+    <div class="toolbar">${button('review',reviewTitle(),true)}</div></div>${groups}${trade}`;
 }
 function caseState(entry) {
   return state.caseProgress[entry.id] ||= {index:0,selection:null,answer:null,hint:false,right:0};

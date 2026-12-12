@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
 // Text that reads the same in both languages.
-const sameInBoth = new Set(['6 V', 'DC', 'OL', 'V', 'W', 'A', 'Ω', 'C', 'L1', 'L2', '']);
+const sameInBoth = new Set(['6 V', 'DC', 'OL', 'V', 'W', 'A', 'Ω', 'C', 'L1', 'L2', 'Motor', '']);
 
 async function sourceFiles(dir) {
   const entries = await readdir(new URL(dir, import.meta.url), {withFileTypes:true});

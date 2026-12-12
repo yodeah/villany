@@ -22,6 +22,7 @@ function home() {
     ${card('skills','◎',skillTitle(),say("New here or know some of it already? Map what you need to learn in a few minutes.","Új vagy itt, vagy már tudsz valamennyit? Néhány perc alatt feltérképezheted, mit kell megtanulnod."),Object.keys(state.skillCheck.answers).length && state.skillCheck.done ? say('Mapped','Felmérve') : '')}
     ${card('review','↻',reviewTitle(),say("Revisit missed and due questions.","Ismételd át az elhibázott és esedékes kérdéseket."),pendingCount() ? String(pendingCount()) : '')}
     ${card('concepts','◫',conceptTitle(),say("See which ideas you remember and which need practice.","Nézd meg, mely fogalmakra emlékszel, és melyeket kell gyakorolnod."))}
+    ${card('trade','⚡',say('Trade track','Szakmai képzés'),say("Go further: mains, three-phase, cable sizing, protection, earthing, testing and motor control, with labs and games.","Lépj tovább: hálózat, háromfázis, keresztmetszet, védelmek, földelés, mérés és motorvezérlés, laborokkal és játékokkal."),state.trade.xp ? state.trade.xp+' XP' : '')}
     ${card('cases','◈',caseTitle(),say("Practice decisions in realistic household situations.","Gyakorold a döntéseket életszerű otthoni helyzetekben."))}
   </div></section>${notice()}
   <section class="section"><div class="section-heading"><h2>${label('lessons')}</h2><p class="muted">${say("8 lessons · 4 simulations · 45 questions","8 lecke · 4 szimuláció · 45 kérdés")}</p></div>

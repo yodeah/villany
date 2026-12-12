@@ -12,18 +12,21 @@ import { label, lessonsPassed, passed, percent, recordAnswer, save, say, state, 
 import { connectWorkshopView, observeHouse } from './workshop/controller.js';
 import { houseTitle, prepareHouse } from './workshop/model.js';
 import { Workshop } from './workshop/views.jsx';
+import { tradeModules, tradeOrder } from './trade/modules.js';
+import { TradePage, tradeTitle } from './trade/pages.jsx';
+import { connectTrade, levelInfo, moduleStatus } from './trade/progress.js';
 
 const root = createRoot(document.getElementById('app'));
 let menuOpen = false;
 let screen, main, rail;
 
 function NavButton({page,title,icon}) {
-  const active = state.page === page || (page === 'labs' && Object.hasOwn(labInfo,state.page)) ||
+  const active = state.page === page || (page === 'trade' && state.page === 'drill') || (page === 'labs' && Object.hasOwn(labInfo,state.page)) ||
     (page === 'cases' && casebook.some(entry => entry.id === state.page));
   const pending = page === 'review' ? pendingCount() : 0;
   return <button type="button" className="nav-btn" data-page={page} aria-current={active ? 'page' : undefined}>
     <span className="nav-icon" aria-hidden="true">{icon}</span><span>{title}</span>
-    {passed(page) && <span className="nav-done" aria-label={label('passed')}>✓</span>}
+    {(passed(page) || (page.startsWith('trade-') && moduleStatus(page.slice(6)).done)) && <span className="nav-done" aria-label={label('passed')}>✓</span>}
     {pending > 0 && <span className="nav-count" aria-label={say('Questions ready to revisit','Ismétlésre váró kérdések')+' '+pending}>{pending}</span>}
   </button>;
 }
@@ -47,12 +50,18 @@ function CourseNav() {
       <div className="nav-heading">{label('practice')}</div>
       {practice.map(([page,title,icon]) => <NavButton key={page} page={page} title={title} icon={icon} />)}
     </nav>
+    <nav className="rail-group" aria-label={tradeTitle()}>
+      <div className="nav-heading">{tradeTitle()}</div>
+      <NavButton page="trade" title={say('Hub · XP and games','Központ · XP és játékok')} icon="⚡" />
+      {tradeOrder.map(id => <NavButton key={id} page={'trade-'+id} title={tr(tradeModules[id].title)} icon={tradeModules[id].icon} />)}
+    </nav>
     <div className="progress-box">
       <div className="progress-line"><span>{label('progress')}</span><span>{progress}%</span></div>
       <div className="track" role="progressbar" aria-label={label('progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
         <div className="fill" style={{width:progress+'%'}} />
       </div>
       <p>{say(`${lessonsPassed()} of ${lessons.length} lessons passed`,`${lessonsPassed()} / ${lessons.length} lecke teljesítve`)}</p>
+      <p>{say(`Trade track: ${state.trade.xp} XP · ${tr(levelInfo().name)}`,`Szakmai képzés: ${state.trade.xp} XP · ${tr(levelInfo().name)}`)}</p>
       <p className={storageAvailable ? undefined : 'save-warning'}>{label(storageAvailable ? 'storage' : 'storageError')}</p>
     </div>
   </aside>;
@@ -62,6 +71,7 @@ function CoursePage({page}) {
   if (page === 'house') return <Workshop />;
   if (page === 'review') return <ReviewPage />;
   if (page === 'skills') return <SkillCheckPage refresh={refreshSkills} />;
+  if (page === 'trade' || page === 'drill' || page.startsWith('trade-')) return <TradePage page={page} />;
   const caseEntry = casebook.find(entry => entry.id === page);
   const pages = {home,labs:labsPage,concepts:conceptPage,cases:casesPage,final:finalPage,reference:referencePage};
   const html = page.startsWith('lesson-') ? lessonPage(Number(page.slice(7))) : caseEntry ? casePage(caseEntry) :
@@ -216,4 +226,5 @@ function answerExercise(answer) {
 }
 
 connectWorkshopView(render);
+connectTrade(() => render());
 render();

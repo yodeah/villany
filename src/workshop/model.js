@@ -42,6 +42,7 @@ Object.assign(houseModes,levelModes);
 
 const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false,disconnectedLamp:null,wireFocus:null,meterMode:'volt',huntHints:0,callNote:null,trips:[]};
 const houseHistory = {};
+const houseFuture = {};
 const hallGuideSteps = [
   pair('Place a lamp in the hall.','Helyezz lámpát az előszobába.'),
   pair('Add a wire to one lamp terminal. The supply + is already wired to the switch.','Köss vezetéket a lámpa egyik pontjára. A táp + pontja már össze van kötve a kapcsolóval.'),
@@ -156,4 +157,4 @@ function activeTrace(board) {
   const result = traceCircuit(board,lamp);
   return {...result,step:result.steps[index]};
 }
-export { activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, faultLabels, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseHints, houseHistory, houseModes, housePoints, houseTitle, houseUI, prepareHouse };
+export { activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, faultLabels, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseHints, houseFuture, houseHistory, houseModes, housePoints, houseTitle, houseUI, prepareHouse };

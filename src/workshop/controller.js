@@ -4,7 +4,7 @@ import { number, save, say, state, tr } from '../state.js';
 import { assessLevel, callFinished, hasInsulationTester, houseCalls, isMeterLevel, meterHunts, meterLessons, repairFault } from './levels.js';
 import { houseEfficiency, isProtection, liveTerminals, settleProtection, isSwitchPart, readMeter, houseParts, houseRoom, houseStarter, lampLabels, predictionLevel, readHouseMeter, solveHouse } from './circuit.js';
 import { nearestWire, nextWireColor, pointAlong, routeWires, wireColorsFor } from './routing.js';
-import { activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseHints, houseHistory, housePoints, houseUI } from './model.js';
+import { activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseFuture, houseHints, houseHistory, housePoints, houseUI } from './model.js';
 
 let houseObserver;
 let drawnWires = [];
@@ -238,6 +238,7 @@ function editHouse(edit,focus = '',renderNow = true) {
     const history = houseHistory[key] ||= [];
     history.push(JSON.stringify(board));
     if (history.length > 20) history.shift();
+    delete houseFuture[key];
   }
   const tripped = board.parts.filter(part => part.tripped).map(part => part.id);
   edit(board);
@@ -494,7 +495,7 @@ function houseAction(action,value,origin = '') {
     return;
   }
   if (houseUI.replay && !['mode','test','hint','replay'].includes(action)) return;
-  if (isMeterLevel(mode) && ['add','move','place','remove','unlink','example','undo','wire','test','hint','predict-start','trace-start'].includes(action)) return;
+  if (isMeterLevel(mode) && ['add','move','place','remove','unlink','example','undo','redo','wire','test','hint','predict-start','trace-start'].includes(action)) return;
   if (action === 'wire-focus') {
     const index = value === '' || value === undefined ? null : Number(value);
     const wire = index === null ? null : board.wires[index];
@@ -595,13 +596,19 @@ function houseAction(action,value,origin = '') {
     return;
   } else if (action === 'select') {
     houseUI.selected = id;
-  } else if (action === 'undo') {
-    const previous = houseHistory[houseBoardKey()]?.pop();
-    if (!previous) return;
-    state.house.boards[houseBoardKey()] = JSON.parse(previous);
+  } else if (action === 'undo' || action === 'redo') {
+    const key = houseBoardKey();
+    const [from,to] = action === 'undo' ? [houseHistory,houseFuture] : [houseFuture,houseHistory];
+    const restored = from[key]?.pop();
+    if (!restored) return;
+    (to[key] ||= []).push(JSON.stringify(board));
+    state.house.boards[key] = JSON.parse(restored);
     clearHouseSelection();
-    Object.assign(houseUI,{selected:0,check:null,replay:false,prediction:null,trace:null,hintSteps:0});
+    Object.assign(houseUI,{selected:0,check:null,replay:false,prediction:null,trace:null,hintSteps:0,trips:[]});
     save();
+    updateHouse(from[key].length ? focus : `[data-work="${action === 'undo' ? 'redo' : 'undo'}"]`);
+    houseAnnounce(action === 'undo' ? 'Undone.' : 'Redone.',action === 'undo' ? 'Visszavonva.' : 'Újra elvégezve.');
+    return;
   } else if (action === 'remove') {
     clearHouseSelection();
     houseUI.selected = 0;
@@ -829,7 +836,18 @@ document.addEventListener('change',event => {
   updateHouse(event.target.id);
 });
 document.addEventListener('keydown',event => {
-  if (state.page !== 'house' || event.key !== 'Escape') return;
+  if (state.page !== 'house') return;
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'z' && !event.target.closest('input, select, textarea')) {
+    if (activeHallGuide() || houseUI.replay) return;
+    event.preventDefault();
+    return houseAction(event.shiftKey ? 'redo' : 'undo','');
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y' && !event.target.closest('input, select, textarea')) {
+    if (activeHallGuide() || houseUI.replay) return;
+    event.preventDefault();
+    return houseAction('redo','');
+  }
+  if (event.key !== 'Escape') return;
   if (houseUI.replay) return houseAction('replay','');
   if (houseUI.wireFocus !== null) return houseAction('wire-focus','');
   if (!houseDrag && !houseUI.add && houseUI.move === null && !houseUI.first && !houseUI.probes.length) return;

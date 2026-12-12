@@ -5,7 +5,7 @@ import { label, number, say, state, tr } from '../state.js';
 import { isProtection, isSwitchPart, loadLevel, readMeter, houseParts, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, withHouseSwitches } from './circuit.js';
 import { voltageColors, wireColorsFor } from './routing.js';
 import { circuitLabels, hasInsulationTester, houseCalls, isMeterLevel, levelGroups, levelParts, meterHunts, meterLessons, meterTiers, nextLevel, tierNames } from './levels.js';
-import { activeHallGuide, activeTrace, detectiveCases, displayedHouse, faultLabels, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseHints, houseHistory, houseModes, housePoints, houseTitle, houseUI } from './model.js';
+import { activeHallGuide, activeTrace, detectiveCases, displayedHouse, faultLabels, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseFuture, houseHints, houseHistory, houseModes, housePoints, houseTitle, houseUI } from './model.js';
 
 function switchPosition(closed,part) {
   if (part?.type === 'changeover') return closed ? 'C–L2' : 'C–L1';
@@ -325,7 +325,8 @@ function PartsTray({guide,selected,hasPlacement}) {
       <div className="house-tools">
         <Tool action="wire" aria-pressed={houseUI.tool === 'wire' && !hasPlacement}>{say('Wire','Vezeték')}</Tool>
         <Tool action="meter" aria-pressed={houseUI.tool === 'meter' && !hasPlacement}>{say('Multimeter','Multiméter')}</Tool>
-        <Tool action="undo" disabled={!houseHistory[houseBoardKey()]?.length}>{say('Undo','Visszavonás')}</Tool>
+        <Tool action="undo" disabled={!houseHistory[houseBoardKey()]?.length} aria-keyshortcuts="Control+Z Meta+Z">{say('Undo','Visszavonás')}</Tool>
+        <Tool action="redo" disabled={!houseFuture[houseBoardKey()]?.length} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y">{say('Redo','Újra')}</Tool>
         <Tool action="cancel" disabled={!(hasPlacement || houseUI.first || houseUI.probes.length)}>{say('Cancel selection','Kijelölés törlése')}</Tool>
       </div>
       {selected && selected.id !== 0 && <div className="house-inspector"><p><strong>{housePartName(selected)}</strong></p>

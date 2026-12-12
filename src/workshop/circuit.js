@@ -6,17 +6,25 @@ const houseParts = {
   lamp:{name:pair('Lamp','Lámpa'),sign:'✦',pins:2,ohms:12},
   fan:{name:pair('Fan','Ventilátor'),sign:'✣',pins:2,ohms:24},
   junction:{name:pair('Junction','Elágazás'),sign:'●',pins:1},
-  changeover:{name:pair('Two-way switch','Váltókapcsoló'),short:pair('2-way','Váltó'),sign:'⇄',pins:3}
+  changeover:{name:pair('Two-way switch','Váltókapcsoló'),short:pair('2-way','Váltó'),sign:'⇄',pins:3},
+  breaker:{name:pair('Circuit breaker','Kismegszakító'),short:pair('MCB','Kismegsz.'),sign:'⏏',pins:2},
+  rcd:{name:pair('RCD (30 mA)','FI relé (30 mA)'),short:pair('RCD','FI relé'),sign:'⏚',pins:2}
 };
-const isSwitchPart = part => part.type === 'switch' || part.type === 'changeover';
-const brokenPart = (board,id) => Boolean(board.faults?.parts?.includes(id));
+// Model thresholds: a breaker trips above 1.25 A (two lamps and a fan run, three lamps don't); an RCD trips when
+// more than 30 mA leaks to earth. A leaking part has 24 Ω between its line terminal and earth.
+const breakerAmps = 1.25, rcdAmps = 0.03, leakOhms = 24;
+const isProtection = part => part.type === 'breaker' || part.type === 'rcd';
+const isSwitchPart = part => part.type === 'switch' || part.type === 'changeover' || isProtection(part);
+const hasFault = (board,kind,id) => Boolean(board.faults?.[kind]?.includes(id));
+const brokenPart = (board,id) => hasFault(board,'parts',id);
 const brokenWire = (board,index) => Boolean(board.faults?.wires?.includes(index));
 // Pairs of terminals joined by a conductor: unbroken wires, closed switches and the selected way of a two-way switch.
 function conductorPairs(board) {
   const pairs = board.wires.filter((_,i) => !brokenWire(board,i)).map(([a,b]) => [a,b]);
   for (const part of board.parts) {
     if (brokenPart(board,part.id)) continue;
-    if (part.type === 'switch' && part.closed) pairs.push([houseTerm(part.id,0),houseTerm(part.id,1)]);
+    if ((part.type === 'switch' || isProtection(part)) && part.closed) pairs.push([houseTerm(part.id,0),houseTerm(part.id,1)]);
+    if (hasFault(board,'shorted',part.id)) pairs.push([houseTerm(part.id,0),houseTerm(part.id,1)]);
     if (part.type === 'changeover') pairs.push([houseTerm(part.id,0),houseTerm(part.id,part.closed ? 2 : 1)]);
   }
   return pairs;
@@ -35,7 +43,8 @@ function terminalGroups(board) {
   return {parents,root};
 }
 function boardLoads(board,root) {
-  return board.parts.filter(part => houseParts[part.type].ohms && part.id !== board.disconnectedLamp && !brokenPart(board,part.id)).map(part => ({
+  return board.parts.filter(part => houseParts[part.type].ohms && part.id !== board.disconnectedLamp && !brokenPart(board,part.id) &&
+    !hasFault(board,'shorted',part.id)).map(part => ({
     id:part.id, a:root(houseTerm(part.id,0)), b:root(houseTerm(part.id,1)), ohms:houseParts[part.type].ohms
   }));
 }
@@ -139,10 +148,106 @@ function measureResistance(board,red,black) {
 }
 // A multimeter reading for two probes. Resistance needs the supply off, as with a real meter.
 function readMeter(board,probes,mode) {
+  if (mode === 'ins') return readInsulation(board,probes);
   if (probes.length !== 2) return null;
   if (mode === 'ohm') return board.on ? {mode,live:true} : {mode,ohms:measureResistance(board,probes[0],probes[1])};
   return {mode:'volt',volts:readHouseMeter(solveHouse(board),probes)};
 }
+// Insulation test from one terminal to earth, with the supply off and the neutral links lifted at the board,
+// so each circuit is tested on its own. A healthy circuit reads OL.
+function measureInsulation(board,pin) {
+  const lifted = {...board,wires:board.wires.map(([a,b],i) => [a === '0:1' ? 'N'+i : a,b === '0:1' ? 'N'+i : b])};
+  const probe = pin === '0:1' ? 'N-probe' : pin;
+  const {root} = terminalGroups(lifted);
+  const loads = [...boardLoads(lifted,root),
+    ...(board.faults?.leaks || []).map(id => ({id,a:root(houseTerm(id,0)),b:'EARTH',ohms:leakOhms}))];
+  const start = root(probe);
+  const voltage = nodeVoltages(new Map([[start,1],['EARTH',0]]),loads);
+  let amps = 0;
+  for (const load of loads) {
+    if (load.a === load.b) continue;
+    if (load.a === start && voltage.has(load.b)) amps += (1-voltage.get(load.b))/load.ohms;
+    if (load.b === start && voltage.has(load.a)) amps += (1-voltage.get(load.a))/load.ohms;
+  }
+  return amps > 1e-9 ? 1/amps : Infinity;
+}
+function readInsulation(board,probes) {
+  if (probes.length !== 1) return null;
+  return board.on ? {mode:'ins',live:true} : {mode:'ins',ohms:measureInsulation(board,probes[0])};
+}
+
+// Protection ---------------------------------------------------------------------------------------
+
+const supplyAmps = board => solveHouse(board).amps;
+function leakAmps(board) {
+  const leaks = board.faults?.leaks || [];
+  if (!board.on || !leaks.length) return 0;
+  const result = solveHouse(board);
+  if (result.fault) return 0;
+  return leaks.reduce((sum,id) => sum + (result.pins.get(houseTerm(id,0)) || 0)/leakOhms,0);
+}
+const opened = (board,id) => withHouseSwitches(board,new Map([[id,false]]));
+// The protective device that would trip now, or null. Breakers clear shorts and overloads; the RCD clears earth leaks.
+function findTrip(board) {
+  if (!board.on) return null;
+  const devices = board.parts.filter(part => isProtection(part) && part.closed && !brokenPart(board,part.id));
+  const shorted = trial => { const {root} = terminalGroups(trial); return root('0:0') === root('0:1'); };
+  if (shorted(board)) {
+    for (const type of ['breaker','rcd']) {
+      const device = devices.find(part => part.type === type && !shorted(opened(board,part.id)));
+      if (device) return {id:device.id,reason:'short'};
+    }
+    return null;
+  }
+  if (leakAmps(board) > rcdAmps) {
+    const rcd = devices.find(part => part.type === 'rcd' && leakAmps(opened(board,part.id)) <= rcdAmps);
+    if (rcd) return {id:rcd.id,reason:'leak'};
+  }
+  const total = supplyAmps(board);
+  for (const breaker of devices.filter(part => part.type === 'breaker')) {
+    if (total - supplyAmps(opened(board,breaker.id)) > breakerAmps + 1e-9) return {id:breaker.id,reason:'overload'};
+  }
+  return null;
+}
+// Trips devices until the circuit is stable. Changes the board and returns what tripped.
+function settleProtection(board) {
+  const trips = [];
+  for (let trip = findTrip(board); trip && trips.length < 8; trip = findTrip(board)) {
+    const part = board.parts.find(item => item.id === trip.id);
+    part.closed = false;
+    part.tripped = true;
+    trips.push(trip);
+  }
+  return trips;
+}
+// Terminals that could be live: reachable from supply + through any conductor or load, with every ordinary switch
+// treated as closed. Paths may not pass through the supply's − terminal, so switching off a circuit's breaker isolates it.
+function liveTerminals(board) {
+  if (!board.on) return new Set();
+  const edges = new Map();
+  const link = (a,b) => {
+    if (!edges.has(a)) edges.set(a,[]);
+    if (!edges.has(b)) edges.set(b,[]);
+    edges.get(a).push(b);
+    edges.get(b).push(a);
+  };
+  board.wires.forEach(([a,b],i) => { if (!brokenWire(board,i)) link(a,b); });
+  for (const part of board.parts) {
+    const pins = Array.from({length:houseParts[part.type].pins},(_,i) => houseTerm(part.id,i));
+    if (part.type === 'source') continue;
+    if (isProtection(part)) { if (part.closed) link(pins[0],pins[1]); continue; }
+    if (part.type === 'switch' && brokenPart(board,part.id)) continue;
+    for (let i=1;i<pins.length;i++) link(pins[0],pins[i]);
+  }
+  const live = new Set(['0:0']);
+  for (const pin of live) {
+    if (pin === '0:1') continue;
+    for (const next of edges.get(pin) || []) live.add(next);
+  }
+  live.delete('0:1');
+  return live;
+}
+
 function lampLevel(watts) {
   return watts >= 2.99 ? 'bright' : watts >= 0.0001 ? 'dim' : 'off';
 }
@@ -223,7 +328,7 @@ function traceCircuit(board,lampId) {
   const a = houseTerm(lampId,0), b = houseTerm(lampId,1);
   const rails = board.wires.flatMap(([from,to],wire) => brokenWire(board,wire) ? [] : [{from,to,wire},{from:to,to:from,wire}]);
   for (const part of board.parts.filter(part => isSwitchPart(part) && !brokenPart(board,part.id))) {
-    if (part.type === 'switch' && !part.closed) continue;
+    if (part.type !== 'changeover' && !part.closed) continue;
     const from = houseTerm(part.id,0), to = houseTerm(part.id,part.type === 'changeover' && part.closed ? 2 : 1);
     rails.push({from,to},{from:to,to:from});
   }
@@ -251,7 +356,7 @@ function traceCircuit(board,lampId) {
     const feed = route(flows,'0:0',high), back = route(flows,low,'0:1');
     return {kind:'complete',steps:feed && back ? [...feed,{from:high,to:low},...back] : []};
   }
-  for (const part of board.parts.filter(part => part.type === 'switch' && !part.closed)) {
+  for (const part of board.parts.filter(part => (part.type === 'switch' || isProtection(part)) && !part.closed)) {
     const first = houseTerm(part.id,0), second = houseTerm(part.id,1);
     for (const [from,to] of [[first,second],[second,first]]) {
       for (const terminal of ['0:0','0:1']) {
@@ -264,4 +369,4 @@ function traceCircuit(board,lampId) {
   return {kind:'dark',steps:routes.sort((left,right) => right.length-left.length)[0] || []};
 }
 
-export { assessHouse, brokenPart, brokenWire, houseEfficiency, houseParts, isSwitchPart, loadLevel, measureResistance, readMeter, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };
+export { assessHouse, breakerAmps, findTrip, isProtection, leakAmps, liveTerminals, measureInsulation, readInsulation, settleProtection, brokenPart, brokenWire, houseEfficiency, houseParts, isSwitchPart, loadLevel, measureResistance, readMeter, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };

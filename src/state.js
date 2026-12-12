@@ -6,7 +6,7 @@ const reviewIntervals = [1,3,7,14,30];
 const storeKey = 'current-school.progress.v1';
 const routes = ['home','skills','house','review','concepts','cases',...casebook.map(entry => entry.id), ...lessons.map((_, i) => 'lesson-' + i), 'labs', ...Object.keys(labInfo), 'final', 'reference'];
 let storageAvailable = true;
-let state = {language:'en', page:'home', scores:{}, drafts:{}, results:{}, evidence:{}, caseProgress:{}, labGoals:{}, skillCheck:{answers:{},done:false,started:false}, reviewSession:null, house:{mode:'hall',boards:{},solved:{},practice:{},compare:[true,true],ticket:0,diagnoses:{},meterNotes:{},efficient:{},meterTasks:{},hunts:{}}};
+let state = {language:'en', page:'home', scores:{}, drafts:{}, results:{}, evidence:{}, caseProgress:{}, labGoals:{}, skillCheck:{answers:{},done:false,started:false}, reviewSession:null, house:{mode:'hall',boards:{},solved:{},practice:{},compare:[true,true],ticket:0,diagnoses:{},meterNotes:{},efficient:{},meterTasks:{},hunts:{},calls:{}}};
 try {
   const stored = JSON.parse(localStorage.getItem(storeKey) || '{}') || {};
   state.language = stored.language === 'hu' ? 'hu' : 'en';

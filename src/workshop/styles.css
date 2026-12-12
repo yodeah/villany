@@ -85,3 +85,22 @@
 .house-tier:not(:has(.house-tier-count)) summary::after{margin-left:auto}
 .type-changeover .part-label{padding-top:.85rem}
 @media(max-width:560px){.house-palette .house-tray{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.house-palette .house-tool span:last-child{font-size:.74rem;line-height:1.1;text-align:center}}
+.tier-proplus summary span:first-child::before{content:"◆◆◆+ ";color:#7b2cbf}
+.type-breaker .part-body,.type-rcd .part-body{background:#eef0f3;border-color:#5b6470}
+.type-rcd .part-body{background:#e6ecf7}
+.part-tripped .part-body{background:#ffe2c8;border-color:#d9630b;box-shadow:0 0 0 3px #f6a15a66}
+.part-tripped .house-toggle{background:#d9630b}
+.house-trip-note{margin:.5rem 0 0;padding:.55rem .7rem;border-radius:8px;background:#fff1e3;border:1px solid #f0a86a;color:#6b3206;font-size:.88rem}
+.multimeter-modes .house-tool{flex:1 1 auto}
+.multimeter-screen.is-pass{background:#bfe3b8}
+.multimeter-screen.is-fail{background:#f6c4b4;color:#6e1a0b}
+.house-call-tools{margin:.3rem 0 .6rem;padding-left:1.1rem;display:grid;gap:.3rem}
+.house-call h3{margin:.8rem 0 .2rem;font-size:1rem}
+.house-job-sheet{border:1px dashed #8ca58f;border-radius:10px;padding:.5rem .8rem;margin:.6rem 0;background:#fbfdf8}
+.house-job-sheet ul{margin:.2rem 0;padding-left:1.1rem}
+.house-job-stars{font-size:1.6rem;letter-spacing:.15em;color:#d99a00;margin:0}
+.part-tripped .part-body span:last-child{font-weight:800;color:#8a3604}
+.house-call-wires{margin:.2rem 0 .6rem}
+.house-call-wires summary{cursor:pointer;font-weight:750;min-height:40px;display:flex;align-items:center}
+.house-call #house-call-result .feedback{margin:.4rem 0}
+.house-suspects .house-tool.is-wasted{background:#fff4dc;border-color:#d99a00}

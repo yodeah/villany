@@ -7,6 +7,7 @@ const levelGroups = [
   {id:'intermediate',name:pair('Intermediate','Haladó'),modes:['rooms','bypass','dim-repair','lamp-fan','fault','detective']},
   {id:'pro',name:pair('Pro','Profi'),modes:['staircase','master']},
   {id:'meter',name:pair('Multimeter lab','Multiméter-labor'),modes:['meter-basics','meter-drops','meter-ohms','hunt-lamp','hunt-wire','hunt-switch']},
+  {id:'proplus',name:pair('Pro++ · House calls','Pro++ · Kiszállások'),modes:['consumer-unit','call-switch','call-short','call-leak','call-neutral','call-storm']},
   {id:'more',name:pair('More','Egyebek'),modes:['sandbox','compare','jobs']}
 ];
 const levelModeIds = levelGroups.flatMap(group => group.modes);
@@ -28,7 +29,29 @@ function hallWorking() {
 function roomsWorking(faults) {
   return {...houseStarter('example'),faults};
 }
+// A flat with a consumer unit in the hall: an RCD feeding a lighting breaker and a kitchen breaker.
+// Lighting: living room (switch 4, lamp 5) and study (switch 10, lamp 11). Kitchen: lamp (switch 6, lamp 7)
+// and fan (switch 8, fan 9), whose neutrals share wire 14 back to the board.
+const circuitLabels = {lights:pair('Lighting','Világítás'),kitchen:pair('Kitchen','Konyha')};
+function callHouse({closed = [],tripped = [],faults} = {}) {
+  const parts = [{id:0,type:'source',slot:0},{id:1,type:'rcd',slot:1},{id:2,type:'breaker',slot:4,circuit:'lights'},
+    {id:3,type:'breaker',slot:5,circuit:'kitchen'},{id:4,type:'switch',slot:2},{id:5,type:'lamp',slot:7},
+    {id:6,type:'switch',slot:8},{id:7,type:'lamp',slot:12},{id:8,type:'switch',slot:9},{id:9,type:'fan',slot:13},
+    {id:10,type:'switch',slot:10},{id:11,type:'lamp',slot:15}].map(part => {
+    if (part.type === 'rcd' || part.type === 'breaker') return {...part,closed:!tripped.includes(part.id),...(tripped.includes(part.id) ? {tripped:true} : {})};
+    return part.type === 'switch' ? {...part,closed:closed.includes(part.id)} : part;
+  });
+  return {on:true,next:12,parts,faults,wires:[['0:0','1:0'],['1:1','2:0'],['1:1','3:0'],['2:1','4:0'],['4:1','5:0'],['5:1','0:1'],
+    ['2:1','10:0'],['10:1','11:0'],['11:1','0:1'],['3:1','6:0'],['6:1','7:0'],['3:1','8:0'],['8:1','9:0'],['7:1','9:1'],['9:1','0:1']]};
+}
 const starters = {
+  'consumer-unit':() => ({on:true,next:8,parts:[{id:0,type:'source',slot:0},{id:4,type:'switch',slot:2,closed:false},{id:5,type:'lamp',slot:6},
+    {id:6,type:'switch',slot:8,closed:false},{id:7,type:'lamp',slot:12}],wires:[['4:1','5:0'],['5:1','0:1'],['6:1','7:0'],['7:1','0:1']]}),
+  'call-switch':() => callHouse({closed:[4,10],faults:{parts:[10]}}),
+  'call-short':() => callHouse({closed:[8],tripped:[3],faults:{shorted:[9]}}),
+  'call-leak':() => callHouse({closed:[6],tripped:[1],faults:{leaks:[7]}}),
+  'call-neutral':() => callHouse({closed:[6,8],faults:{wires:[14]}}),
+  'call-storm':() => callHouse({closed:[4,10],tripped:[1],faults:{leaks:[5],parts:[11]}}),
   'kitchen-fan':() => houseStarter('rooms'),
   bypass:() => ({...hallWorking(),wires:[['0:0','1:0'],['1:1','2:0'],['2:1','0:1'],['0:0','2:0']]}),
   'dim-repair':() => ({...houseStarter('example'),wires:[['0:0','1:0'],['1:1','2:0'],['2:1','3:0'],['3:1','4:0'],['4:1','0:1']]}),
@@ -56,7 +79,10 @@ const specs = {
   staircase:{parts:[{role:'a',type:'changeover',room:0},{role:'b',type:'changeover',room:1},{role:'lamp',type:'lamp',room:0}],
     rules:[s => ({lamp:s.a !== s.b}),s => ({lamp:s.a === s.b})]},
   master:{parts:[{role:'m',type:'switch',room:0},{role:'a',type:'switch',room:2},{role:'b',type:'switch',room:2},{role:'lamp',type:'lamp',room:2},{role:'fan',type:'fan',room:2}],
-    rules:[s => ({lamp:s.m && s.a,fan:s.m && s.b})]}
+    rules:[s => ({lamp:s.m && s.a,fan:s.m && s.b})]},
+  'consumer-unit':{parts:[{role:'r',type:'rcd',room:0},{role:'a',type:'breaker',room:0},{role:'b',type:'breaker',room:0},
+    {role:'s1',type:'switch',room:1},{role:'l1',type:'lamp',room:1},{role:'s2',type:'switch',room:2},{role:'l2',type:'lamp',room:2}],
+    rules:[s => ({l1:s.r && s.a && s.s1,l2:s.r && s.b && s.s2})]}
 };
 
 function permutations(list) {
@@ -157,6 +183,31 @@ const levelModes = {
     goal:pair('A master switch in the hall cuts power to the kitchen. In the kitchen, one switch controls the lamp and another the fan. Each load runs at full power only when the master switch and its own switch are both on.','Az előszobai főkapcsoló lekapcsolja a konyhát. A konyhában az egyik kapcsoló a lámpát, a másik a ventilátort vezérli. Mindkét fogyasztó csak akkor működik teljes teljesítménnyel, ha a főkapcsoló és a saját kapcsolója is be van kapcsolva.'),
     hint:pair('Run supply + through the hall switch. From its other terminal, wire to both kitchen switches. Each kitchen switch feeds its own load, and both loads return to −.','Vezesd a táp + pontját az előszobai kapcsolón át. Annak másik pontjáról köss vezetéket mindkét konyhai kapcsolóhoz. Mindkét konyhai kapcsoló a saját fogyasztóját táplálja, és mindkét fogyasztó a − ponthoz tér vissza.')
   },
+  'consumer-unit':{
+    name:pair('Wire the consumer unit','Az elosztó bekötése'),
+    goal:pair('Fit the consumer unit in the hall: an RCD and two circuit breakers. Supply + feeds the RCD, the RCD feeds both breakers, one breaker feeds the living room and the other the kitchen. Each lamp should light only when the RCD, its own breaker and its switch are all on.','Szereld be az előszobai elosztót: egy FI relét és két kismegszakítót. A táp + pontja a FI relét táplálja, a FI relé mindkét kismegszakítót, az egyik kismegszakító a nappalit, a másik a konyhát. Mindegyik lámpa csak akkor világítson, ha a FI relé, a saját kismegszakítója és a kapcsolója is be van kapcsolva.'),
+    hint:pair('Place the RCD and both breakers in the hall. Wire + to RCD A, RCD B to A on both breakers, then B on one breaker to the free terminal of the living room switch and B on the other to the kitchen switch.','Tedd az előszobába a FI relét és a két kismegszakítót. Kösd a + pontot a FI relé A pontjára, a FI relé B pontját mindkét kismegszakító A pontjára, majd az egyik kismegszakító B pontját a nappali kapcsoló szabad pontjára, a másikét a konyhai kapcsolóéra.')
+  },
+  'call-switch':{
+    name:pair('Call 1: the dark study','1. kiszállás: a sötét dolgozószoba'),
+    goal:pair('“The study light stopped working. I put in a new bulb, but nothing. The living room light works fine.” Investigate, make it safe, and fix it.','„A dolgozószobában nem világít a lámpa. Új izzót tettem bele, de semmi. A nappaliban rendben működik.” Vizsgáld meg, tedd biztonságossá, és javítsd meg.')
+  },
+  'call-short':{
+    name:pair('Call 2: the fan that trips','2. kiszállás: a leoldó ventilátor'),
+    goal:pair('“Every time we switch on the kitchen extractor fan, the kitchen breaker trips. The kitchen light works on its own.” Investigate and fix it.','„Valahányszor bekapcsoljuk a konyhai elszívó ventilátort, leold a konyhai kismegszakító. A konyhai lámpa magában működik.” Vizsgáld meg és javítsd meg.')
+  },
+  'call-leak':{
+    name:pair('Call 3: the RCD that won’t stay on','3. kiszállás: a FI relé, ami nem marad bent'),
+    goal:pair('“Since the kitchen ceiling got damp, the whole flat goes dark when we switch on the kitchen light. The FI relé is down again.” Investigate and fix it.','„Mióta beázott a konyha mennyezete, az egész lakás elsötétül, ha felkapcsoljuk a konyhai lámpát. A FI relé megint leoldott.” Vizsgáld meg és javítsd meg.')
+  },
+  'call-neutral':{
+    name:pair('Call 4: the dead kitchen','4. kiszállás: a halott konyha'),
+    goal:pair('“Nothing in the kitchen works, neither the light nor the fan. All the switches at the board are up.” Investigate and fix it.','„A konyhában semmi nem működik, se a lámpa, se a ventilátor. Az elosztóban minden kapcsoló fent van.” Vizsgáld meg és javítsd meg.')
+  },
+  'call-storm':{
+    name:pair('Call 5: after the storm','5. kiszállás: vihar után'),
+    goal:pair('“After the storm the FI relé trips when we switch on the living room light, and the study light is dead even when the power is on.” There may be more than one fault. Investigate and fix everything.','„A vihar óta leold a FI relé, ha felkapcsoljuk a nappali lámpát, és a dolgozószoba lámpája akkor sem világít, ha van áram.” Több hiba is lehet. Vizsgálj meg és javíts meg mindent.')
+  },
   'meter-basics':{
     name:pair('Meter basics','A mérés alapjai'),
     goal:pair('Learn to read a multimeter. It shows the voltage at the red probe compared with the black probe.','Tanuld meg leolvasni a multimétert. A piros mérőcsúcs feszültségét mutatja a feketéhez képest.')
@@ -247,8 +298,63 @@ const meterHunts = {
     found:pair('Found it: the kitchen switch is set to On, but its contacts don’t touch. It had the full 6 V across it like an open switch, and with the power off it doesn’t read 0 Ω. The switch has been replaced.','Megvan: a konyhai kapcsoló bekapcsolt állásban van, de az érintkezői nem zárnak. Nyitott kapcsolóként a teljes 6 V mérhető rajta, kikapcsolt tápnál pedig nem mutat 0 Ω-ot. A kapcsolót kicseréltük.')}
 };
 
-const isMeterLevel = mode => Boolean(meterLessons[mode] || meterHunts[mode]);
-const levelParts = mode => ['staircase','sandbox'].includes(mode) ? Object.keys(houseParts).filter(type => type !== 'source') :
-  Object.keys(houseParts).filter(type => type !== 'source' && type !== 'changeover');
+// House calls ---------------------------------------------------------------------------------------
 
-export { assessLevel, assessSpec, isMeterLevel, levelGroups, levelModeIds, levelModes, levelParts, levelStarter, meterHunts, meterLessons, meterTiers, nextLevel, specs, tierNames };
+const safeWork = pair('Before replacing anything, switch off the breaker for that circuit at the board, or the RCD for everything. A light switch is not isolation: the wires behind it can still be live.','Mielőtt bármit kicserélsz, kapcsold le az elosztóban az adott áramkör kismegszakítóját, vagy mindenhez a FI relét. A villanykapcsoló nem leválasztás: mögötte a vezetékek még feszültség alatt lehetnek.');
+const houseCalls = {
+  'call-switch':{
+    hints:[pair('Turn the study switch on and measure across the study lamp. Then measure across the switch itself.','Kapcsold be a dolgozószoba kapcsolóját, és mérj a lámpán. Aztán mérj magán a kapcsolón.'),
+      pair('A closed switch should have about 0 V across it. The full 6 V across a switch that is on means its contacts don’t close.','Egy zárt kapcsolón közel 0 V mérhető. Ha a bekapcsolt kapcsolón a teljes 6 V van, az érintkezői nem zárnak.'),
+      safeWork],
+    done:pair('The study switch’s contacts had burnt out: it showed the full 6 V while switched on. You isolated the lighting circuit, replaced the switch and restored power.','A dolgozószoba kapcsolójának érintkezői kiégtek: bekapcsolva is a teljes 6 V volt rajta. Leválasztottad a világítási áramkört, kicserélted a kapcsolót, és visszakapcsoltad az áramot.')},
+  'call-short':{
+    hints:[pair('A breaker trips on a short circuit or an overload. Two loads on this breaker are well within its rating, so suspect a short.','A kismegszakító rövidzárlatra vagy túlterhelésre old le. Ezen a körön két fogyasztó bőven a névleges érték alatt van, ezért rövidzárlatra gyanakodj.'),
+      pair('Leave the kitchen breaker off and switch the fan off. Turn the supply off, set Ω, and measure across the fan. A good fan reads 24 Ω.','Hagyd lekapcsolva a konyhai kismegszakítót, és kapcsold ki a ventilátort. Kapcsold ki a tápot, állítsd Ω-ra, és mérj a ventilátoron. Egy ép ventilátor 24 Ω-ot mutat.'),
+      safeWork],
+    done:pair('The fan’s motor winding had shorted: it read 0 Ω instead of 24 Ω, so switching it on joined line to neutral and the breaker tripped. You replaced the fan and reset the breaker.','A ventilátor motortekercse zárlatos lett: 24 Ω helyett 0 Ω-ot mutatott, ezért bekapcsoláskor összekötötte a fázist a nullával, és leoldott a kismegszakító. Kicserélted a ventilátort, és visszakapcsoltad a kismegszakítót.')},
+  'call-leak':{
+    hints:[pair('An RCD trips when current leaks to earth instead of returning along the neutral. Resetting it won’t help while the fault is there.','A FI relé akkor old le, ha áram szivárog a földbe ahelyett, hogy a nullavezetőn térne vissza. Amíg a hiba megvan, a visszakapcsolás nem segít.'),
+      pair('Turn the supply off and use the multimeter’s insulation test. Touch terminals one at a time. Healthy wiring reads OL to earth.','Kapcsold ki a tápot, és használd a műszer szigetelésmérését. Egyenként érintsd a pontokat. Az ép vezetékezés OL-t mutat a föld felé.'),
+      pair('The lowest reading is closest to the fault. Open switches to split the circuit and narrow it down.','A legkisebb érték van a legközelebb a hibához. Nyiss ki kapcsolókat, hogy szétválaszd az áramkört és leszűkítsd a helyet.')],
+    done:pair('Water in the kitchen lamp’s fitting let current leak to earth. The insulation test read 24 Ω at the lamp where healthy wiring reads OL. You replaced the fitting, and the RCD now stays on.','A beázás miatt a konyhai lámpatestben a víz a föld felé vezette az áramot. A szigetelésmérés a lámpánál 24 Ω-ot mutatott, ahol ép vezetékezésnél OL a helyes érték. Kicserélted a lámpatestet, és a FI relé most bent marad.')},
+  'call-neutral':{
+    hints:[pair('Both kitchen loads share one neutral back to the board. When two things fail together, look at what they share.','A két konyhai fogyasztó egy közös nullavezetőn tér vissza az elosztóba. Ha két dolog egyszerre romlik el, nézd meg, mi a közös bennük.'),
+      pair('Keep the black probe on supply − and measure the kitchen lamp’s and fan’s return terminals. A good neutral reads about 0 V.','Tartsd a fekete mérőcsúcsot a táp − pontján, és mérd meg a konyhai lámpa és ventilátor visszatérő pontját. Ép nullavezetőn közel 0 V mérhető.'),
+      pair('A broken neutral lets the line voltage through the loads, so the neutral reads a full 6 V. That is why a broken neutral is dangerous. Isolate the kitchen and repair the wire.','Szakadt nullánál a fázisfeszültség a fogyasztókon át megjelenik a nullán, ezért az a teljes 6 V-ot mutatja. Ezért veszélyes a nullaszakadás. Válaszd le a konyhát, és javítsd meg a vezetéket.')],
+    done:pair('The shared kitchen neutral had come loose at the board. With it broken, the neutral wire carried the full 6 V through the loads, which is why a broken neutral is dangerous to touch. You isolated the kitchen and remade the connection.','A közös konyhai nullavezető kilazult az elosztóban. Szakadt állapotban a nullavezetőn a fogyasztókon át a teljes 6 V megjelent, ezért veszélyes megérinteni a szakadt nullát. Leválasztottad a konyhát, és újra bekötötted a vezetéket.')},
+  'call-storm':{
+    hints:[pair('Treat the two complaints separately. Which one trips the RCD, and which one is just dead?','Kezeld külön a két panaszt. Melyik oldja le a FI relét, és melyik egyszerűen nem működik?'),
+      pair('With the supply off, an insulation test finds the leak. An Ω test across a lamp, with its switch open, shows if it is broken.','Kikapcsolt tápnál a szigetelésmérés megtalálja a szivárgást. A lámpán, nyitott kapcsoló mellett végzett Ω-mérés megmutatja, ha szakadt.'),
+      safeWork],
+    done:pair('Two faults: water in the living room lamp leaked to earth and tripped the RCD, and a surge had burnt out the study lamp. You found each with the right test, replaced both safely, and left the flat with power on.','Két hiba volt: a nappali lámpában a víz a föld felé szivárgott és leoldotta a FI relét, a dolgozószoba lámpája pedig a túlfeszültségtől kiégett. Mindkettőt a megfelelő méréssel találtad meg, biztonságosan kicserélted, és bekapcsolt árammal hagytad ott a lakást.')}
+};
+// Every repair a house call needs, as 'part:<id>' or 'wire:<index>'.
+function faultKeys(faults = {}) {
+  const parts = ['parts','leaks','shorted'].flatMap(kind => faults[kind] || []).map(id => 'part:'+id);
+  return [...new Set([...parts,...(faults.wires || []).map(i => 'wire:'+i)])];
+}
+function repairFault(board,key) {
+  const [kind,raw] = key.split(':'), id = Number(raw);
+  if (!board.faults) return false;
+  const lists = kind === 'wire' ? ['wires'] : ['parts','leaks','shorted'];
+  let fixed = false;
+  for (const list of lists) {
+    if (board.faults[list]?.includes(id)) {
+      board.faults[list] = board.faults[list].filter(item => item !== id);
+      fixed = true;
+    }
+  }
+  if (!faultKeys(board.faults).length) delete board.faults;
+  return fixed;
+}
+// A call is finished once every fault is repaired and the customer has power back.
+const callFinished = board => !faultKeys(board.faults).length && board.on &&
+  board.parts.every(part => !(part.type === 'rcd' || part.type === 'breaker') || part.closed);
+
+const isMeterLevel = mode => Boolean(meterLessons[mode] || meterHunts[mode] || houseCalls[mode]);
+const hasInsulationTester = mode => mode === 'sandbox' || Boolean(houseCalls[mode]) || mode === 'consumer-unit';
+const levelParts = mode => Object.keys(houseParts).filter(type => type !== 'source' &&
+  (type !== 'changeover' || ['staircase','sandbox'].includes(mode)) &&
+  (!['breaker','rcd'].includes(type) || ['consumer-unit','sandbox'].includes(mode)));
+
+export { callFinished, circuitLabels, faultKeys, hasInsulationTester, houseCalls, repairFault, assessLevel, assessSpec, isMeterLevel, levelGroups, levelModeIds, levelModes, levelParts, levelStarter, meterHunts, meterLessons, meterTiers, nextLevel, specs, tierNames };

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { measureResistance, readMeter, solveHouse, withHouseSwitches } from '../src/workshop/circuit.js';
-import { assessLevel, levelGroups, levelModeIds, levelStarter, meterHunts, meterLessons, nextLevel } from '../src/workshop/levels.js';
+import { findTrip, liveTerminals, measureInsulation, measureResistance, readMeter, settleProtection, solveHouse, withHouseSwitches } from '../src/workshop/circuit.js';
+import { assessLevel, callFinished, faultKeys, houseCalls, repairFault, levelGroups, levelModeIds, levelStarter, meterHunts, meterLessons, nextLevel } from '../src/workshop/levels.js';
 import { houseModes } from '../src/workshop/model.js';
 
 const withParts = (mode,parts,wires) => {
@@ -19,7 +19,8 @@ test('every level belongs to one group and has a name in both languages', () => 
     assert.ok(houseModes[mode]?.name.en && houseModes[mode].name.hu,mode);
   }
   assert.equal(nextLevel('two-lamp'),'rooms');
-  assert.equal(nextLevel('hunt-switch'),null);
+  assert.equal(nextLevel('hunt-switch'),'consumer-unit');
+  assert.equal(nextLevel('call-storm'),null);
 });
 
 test('the kitchen fan passes with one switched loop', () => {
@@ -126,4 +127,85 @@ test('each hunt hides one fault that measurements can reveal', () => {
     const repaired = {...board,faults:undefined};
     assert.equal(assessLevel(repaired,'rooms').kind,'pass',mode+' works once repaired');
   }
+});
+
+const flip = (board,id,closed) => {
+  const part = board.parts.find(item => item.id === id);
+  part.closed = closed;
+  delete part.tripped;
+  return settleProtection(board);
+};
+
+test('a breaker trips on a short circuit and on overload, and stays off until reset', () => {
+  const board = {on:true,next:6,parts:[{id:0,type:'source',slot:0},{id:1,type:'breaker',slot:1,closed:true},
+    {id:2,type:'lamp',slot:8},{id:3,type:'lamp',slot:9},{id:4,type:'lamp',slot:12},{id:5,type:'switch',slot:13,closed:false}],
+    wires:[['0:0','1:0'],['1:1','2:0'],['1:1','3:0'],['2:1','0:1'],['3:1','0:1'],['1:1','5:0'],['5:1','4:0'],['4:1','0:1']]};
+  assert.equal(findTrip(board),null);
+  assert.deepEqual(flip(board,5,true),[{id:1,reason:'overload'}]);
+  assert.equal(board.parts[1].tripped,true);
+  assert.equal(solveHouse(board).power.get(2),0);
+  board.wires.push(['1:1','0:1']);
+  flip(board,5,false);
+  assert.deepEqual(flip(board,1,true),[{id:1,reason:'short'}]);
+});
+
+test('the RCD trips only when current leaks to earth', () => {
+  const board = levelStarter('call-leak');
+  assert.equal(board.parts.find(part => part.id === 1).tripped,true);
+  assert.deepEqual(flip(board,1,true),[{id:1,reason:'leak'}]);
+  flip(board,6,false);
+  assert.deepEqual(flip(board,1,true),[]);
+  assert.deepEqual(flip(board,6,true),[{id:1,reason:'leak'}]);
+  const off = {...board,on:false};
+  assert.equal(measureInsulation(off,'7:0'),24);
+  assert.equal(measureInsulation(off,'5:0'),Infinity);
+  assert.deepEqual(readMeter(board,['7:0'],'ins'),{mode:'ins',live:true});
+});
+
+test('switching off a breaker isolates its circuit, but a light switch does not', () => {
+  const board = levelStarter('call-switch');
+  const live = liveTerminals(board);
+  assert.ok(live.has('10:0') && live.has('5:1'));
+  assert.ok(!live.has('11:0'),'nothing reaches the lamp past the burnt-out switch');
+  const living = withHouseSwitches(board,new Map([[4,false]]));
+  assert.ok(liveTerminals(living).has('5:0'),'an open light switch leaves the lamp live');
+  const isolated = liveTerminals(withHouseSwitches(board,new Map([[2,false]])));
+  assert.ok(!isolated.has('10:0') && !isolated.has('5:0') && !isolated.has('5:1'));
+  assert.ok(isolated.has('6:0'),'the kitchen stays live on its own breaker');
+  assert.equal(liveTerminals({...board,on:false}).size,0);
+});
+
+test('each house call starts with its fault and finishes once repaired with power restored', () => {
+  const expected = {'call-switch':['part:10'],'call-short':['part:9'],'call-leak':['part:7'],'call-neutral':['wire:14'],'call-storm':['part:11','part:5']};
+  for (const [mode,keys] of Object.entries(expected)) {
+    const board = levelStarter(mode);
+    assert.deepEqual(faultKeys(board.faults).sort(),[...keys].sort(),mode);
+    assert.equal(houseCalls[mode].hints.length,3);
+    assert.ok(houseModes[mode].goal.en && houseModes[mode].goal.hu && houseCalls[mode].done.hu);
+    assert.equal(callFinished(board),false);
+    assert.equal(repairFault(board,'part:1'),false);
+    for (const key of keys) assert.equal(repairFault(board,key),true);
+    for (const part of board.parts) if (part.tripped) flip(board,part.id,true);
+    assert.equal(callFinished(board),true,mode);
+    for (const part of board.parts) if (part.type === 'switch') flip(board,part.id,true);
+    assert.equal(board.parts.some(part => part.tripped),false,mode+' holds with everything on');
+    const result = solveHouse(board);
+    for (const id of [5,7,9,11]) assert.ok(result.power.get(id) > 0,mode+' load '+id);
+  }
+});
+
+test('the broken neutral leaves the kitchen neutral at full voltage', () => {
+  const board = levelStarter('call-neutral');
+  assert.equal(readMeter(board,['9:1','0:1'],'volt').volts,6);
+  assert.equal(readMeter(board,['7:0','7:1'],'volt').volts,0);
+});
+
+test('the consumer unit level needs the RCD ahead of both breakers', () => {
+  const base = levelStarter('consumer-unit');
+  const parts = [{id:8,type:'rcd',slot:1},{id:9,type:'breaker',slot:4},{id:10,type:'breaker',slot:5}];
+  const good = withParts('consumer-unit',parts,[['0:0','8:0'],['8:1','9:0'],['8:1','10:0'],['9:1','4:0'],['10:1','6:0']]);
+  assert.deepEqual(assessLevel(good,'consumer-unit'),{kind:'pass',tests:32});
+  const bypass = withParts('consumer-unit',parts,[['0:0','8:0'],['0:0','9:0'],['8:1','10:0'],['9:1','4:0'],['10:1','6:0']]);
+  assert.equal(assessLevel(bypass,'consumer-unit').kind,'behavior');
+  assert.equal(assessLevel(base,'consumer-unit').kind,'placement');
 });

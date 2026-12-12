@@ -2,9 +2,9 @@ import { pair, twoLampReview } from '../data.js';
 import { Markup } from '../Markup.jsx';
 import { head } from '../ui.js';
 import { label, number, say, state, tr } from '../state.js';
-import { isSwitchPart, loadLevel, readMeter, houseParts, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, withHouseSwitches } from './circuit.js';
+import { isProtection, isSwitchPart, loadLevel, readMeter, houseParts, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, withHouseSwitches } from './circuit.js';
 import { voltageColors, wireColorsFor } from './routing.js';
-import { isMeterLevel, levelGroups, levelParts, meterHunts, meterLessons, meterTiers, nextLevel, tierNames } from './levels.js';
+import { circuitLabels, hasInsulationTester, houseCalls, isMeterLevel, levelGroups, levelParts, meterHunts, meterLessons, meterTiers, nextLevel, tierNames } from './levels.js';
 import { activeHallGuide, activeTrace, detectiveCases, displayedHouse, faultLabels, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseHints, houseHistory, houseModes, housePoints, houseTitle, houseUI } from './model.js';
 
 function switchPosition(closed,part) {
@@ -127,7 +127,7 @@ function detectivePanel(board) {
 }
 
 function housePartName(part) {
-  return tr(houseParts[part.type].name) + (part.id ? ' ' + part.id : '');
+  return tr(houseParts[part.type].name) + (part.id ? ' ' + part.id : '') + (part.circuit ? ' · ' + tr(circuitLabels[part.circuit]) : '');
 }
 function housePinName(board,pin) {
   const [id,index] = pin.split(':').map(Number);
@@ -146,20 +146,21 @@ function HousePart({part,board,result,traceStep}) {
   const name = housePartName(part);
   const isSwitch = isSwitchPart(part);
   const changeover = type === 'changeover';
+  const protection = isProtection(part);
   const active = isSwitch ? part.closed : Boolean(result.power.get(id) > 0.0001);
   const strength = Math.min(1,result.power.get(id) / (36/spec.ohms) || 0);
   const disconnected = id === board.disconnectedLamp;
   const onOff = flag => flag ? say('On','Be') : say('Off','Ki');
-  const displayState = changeover ? switchPosition(part.closed,part) : type === 'lamp' && lampLevel(result.power.get(id)) === 'dim' ? say('Dim','Halvány') :
+  const displayState = protection && part.tripped ? say('Tripped','Leoldott') : changeover ? switchPosition(part.closed,part) : type === 'lamp' && lampLevel(result.power.get(id)) === 'dim' ? say('Dim','Halvány') :
     type === 'fan' && loadLevel('fan',result.power.get(id) || 0) === 'dim' ? say('Slow','Lassú') : onOff(active);
   const description = [name,tr(houseRooms[houseRoom(part.slot)]),disconnected ? say('Disconnected','Lekötve') : isSwitch || spec.ohms ? displayState : ''].filter(Boolean).join(' · ');
-  const classes = ['house-part','type-'+type,active && 'part-active',disconnected && 'part-disconnected',houseUI.selected === id && 'part-selected',
+  const classes = ['house-part','type-'+type,active && 'part-active',part.tripped && 'part-tripped',disconnected && 'part-disconnected',houseUI.selected === id && 'part-selected',
     houseUI.check?.lamps?.some(lamp => lamp.id === id && lamp.expected !== lamp.actual) && 'house-failed-part'].filter(Boolean).join(' ');
   return <div className={classes} style={{'--x':x+'%','--y':y+'%','--strength':strength,'--lamp-color':`hsl(47 93% ${96-strength*22}%)`}}>
-    <span className="part-label" aria-hidden="true">{spec.short ? tr(spec.short)+' '+id : name}</span>
+    <span className="part-label" aria-hidden="true">{part.circuit ? tr(circuitLabels[part.circuit]) : spec.short ? tr(spec.short)+(type === 'rcd' ? '' : ' '+id) : name}</span>
     <button type="button" className="part-body" data-work={isSwitch ? 'flip' : 'select'} data-value={id} id={'part-'+id}
       aria-label={description} aria-pressed={isSwitch && !changeover ? active : houseUI.selected === id}>
-      {isSwitch ? <><span className={active ? 'house-toggle is-on' : 'house-toggle'} aria-hidden="true" /><span>{changeover ? (part.closed ? 'L2' : 'L1') : onOff(active)}</span></> :
+      {isSwitch ? <><span className={active ? 'house-toggle is-on' : 'house-toggle'} aria-hidden="true" /><span>{changeover ? (part.closed ? 'L2' : 'L1') : protection ? (part.tripped ? say('Trip','Leold.') : onOff(active)) : onOff(active)}</span></> :
         <><b aria-hidden="true">{spec.sign}</b><span>{type === 'source' ? 'DC' : spec.ohms ? displayState : '●'}</span></>}
     </button>
     {id !== 0 && !houseUI.replay && !activeHallGuide() && !isMeterLevel(state.house.mode) && <button type="button" className="part-grip" data-work="move" data-value={id}
@@ -352,9 +353,11 @@ function WorkshopBoard({board,result,guide,guideStep,mode,hasPlacement}) {
     {!guide && <WireBar board={board} result={result} canEdit={!replay && !isMeterLevel(mode)} />}
     {guideStep < 3 && <div className="house-board-foot">
       <p>{replay ? say('Orange outlines mark lamps whose actual result differed from the test goal.','Narancssárga keret jelöli azokat a lámpákat, amelyek működése eltért a tesztben elvárttól.') :
+        isMeterLevel(state.house.mode) && houseUI.meterMode === 'ins' ? say('Tap a terminal to test its insulation to earth. Tap the RCD, a breaker or a switch to flip it.','Koppints egy pontra a föld felé mért szigetelés vizsgálatához. A FI relére, kismegszakítóra vagy kapcsolóra koppintva átválthatod.') :
         isMeterLevel(state.house.mode) ? (houseUI.probes.length === 1 ? say('Now tap a terminal for the black probe.','Most koppints egy pontra a fekete mérőcsúcshoz.') :
           say('Tap a terminal for the red probe, then one for the black probe. Tap a switch to flip it.','Koppints egy pontra a piros, majd egy másikra a fekete mérőcsúcshoz. A kapcsolóra koppintva átválthatod.')) :
         guideStep > 0 && !houseUI.first ? say('Tap two terminals or drag between them to connect a wire.','A vezetékhez koppints két csatlakozási pontra, vagy húzd az egyiket a másikhoz.') : houseMessage(board,result)}</p>
+      <TripNote board={board} />
       {houseUI.tool === 'meter' && <Multimeter board={board} />}
     </div>}
   </section>;
@@ -366,31 +369,104 @@ function NextLevel({mode}) {
   return <div className="toolbar"><Tool action="mode" value={next} data-primary="">{say('Next level','Következő szint')}: {tr(houseModes[next].name)}</Tool></div>;
 }
 
+function TripNote({board}) {
+  const tripped = board.parts.filter(part => part.tripped);
+  if (!tripped.length) return null;
+  return <p className="house-trip-note" role="status"><b aria-hidden="true">⚠</b> {tripped.map(housePartName).join(', ')} · {say('Tripped','Leoldott')}.
+    {' '}{say('An RCD trips when current leaks to earth. A breaker trips on a short circuit or an overload. Tap it to reset it.','A FI relé akkor old le, ha áram szivárog a földbe. A kismegszakító rövidzárlatra vagy túlterhelésre old le. Koppints rá a visszakapcsoláshoz.')}</p>;
+}
+
 function Multimeter({board}) {
   const mode = houseUI.meterMode;
+  const insulation = hasInsulationTester(state.house.mode);
   const reading = readMeter(board,houseUI.probes,mode);
   const digits = (value,places) => new Intl.NumberFormat(state.language,{minimumFractionDigits:places,maximumFractionDigits:places}).format(value).replace('-','−');
-  const screen = !reading ? '- - -' : reading.live ? say('OFF?','KI?') : reading.mode === 'ohm' ?
+  const screen = !reading ? '- - -' : reading.live ? say('OFF?','KI?') : reading.mode !== 'volt' ?
     (reading.ohms === Infinity ? 'OL' : digits(reading.ohms,1)+' Ω') : reading.volts === null ? '- - -' : digits(Math.abs(reading.volts) < 0.005 ? 0 : reading.volts,2)+' V';
   const beep = reading?.mode === 'ohm' && reading.ohms === 0;
   const [red,black] = houseUI.probes;
   const pinName = pin => board.parts.some(part => part.id === Number(pin.split(':')[0])) ? housePinName(board,pin) : '—';
-  const message = houseUI.probes.length === 0 ? say('Tap a terminal for the red probe.','Koppints egy pontra a piros mérőcsúcshoz.') :
+  const message = mode === 'ins' ? (!reading ? say('Tap one terminal. The black lead is on earth.','Koppints egy pontra. A fekete vezeték a földön van.') :
+      reading.live ? say('Turn the supply off first. An insulation tester drives its own high test voltage.','Előbb kapcsold ki a tápot. A szigetelésmérő saját, nagy mérőfeszültséget használ.') :
+      reading.ohms === Infinity ? say('OL: healthy. No current leaks from here to earth.','OL: rendben. Innen nem szivárog áram a földbe.') :
+      say('Low insulation: current leaks to earth somewhere on this circuit. The lowest reading is closest to the fault.','Gyenge szigetelés: ezen az áramkörön valahol áram szivárog a földbe. A legkisebb érték van a legközelebb a hibához.')) :
+    houseUI.probes.length === 0 ? say('Tap a terminal for the red probe.','Koppints egy pontra a piros mérőcsúcshoz.') :
     houseUI.probes.length === 1 ? say('Tap a terminal for the black probe.','Koppints egy pontra a fekete mérőcsúcshoz.') :
     reading.live ? say('Turn the supply off first. Measuring resistance on a live circuit gives a false reading and can damage a real meter.','Előbb kapcsold ki a tápot. Feszültség alatti áramkörön az ellenállásmérés hamis értéket ad, és egy valódi műszert károsíthat.') :
     reading.mode === 'volt' && reading.volts === null ? say('No reading: these terminals have no path to the supply.','Nincs mérés: ezeknek a pontoknak nincs útja a táphoz.') :
     beep ? say('Beep: continuity. The terminals are joined by a conductor.','Sípolás: folytonosság. A pontokat vezető köti össze.') :
     reading.mode === 'ohm' && reading.ohms === Infinity ? say('OL: open circuit. No path between the probes.','OL: szakadás. Nincs út a mérőcsúcsok között.') : '';
+  const verdict = reading?.mode === 'ins' && !reading.live ? (reading.ohms === Infinity ? 'is-pass' : 'is-fail') : '';
   return <div className="multimeter" role="group" aria-label={say('Multimeter','Multiméter')}>
     <div className="multimeter-modes">
       <Tool action="meter-mode" value="volt" aria-pressed={mode === 'volt'}>{say('Volts','Volt')} V⎓</Tool>
       <Tool action="meter-mode" value="ohm" aria-pressed={mode === 'ohm'}>{say('Ohms','Ohm')} Ω</Tool>
+      {insulation && <Tool action="meter-mode" value="ins" aria-pressed={mode === 'ins'}>{say('Insulation','Szigetelés')} ⏚</Tool>}
     </div>
-    <output className={'multimeter-screen'+(reading?.live ? ' is-warning' : '')} id="multimeter-screen">{screen}{beep && <span aria-hidden="true"> ♪</span>}</output>
+    <output className={'multimeter-screen'+(reading?.live ? ' is-warning' : '')+(verdict ? ' '+verdict : '')} id="multimeter-screen">{screen}{beep && <span aria-hidden="true"> ♪</span>}</output>
     <p className="multimeter-probes small"><span className="probe-dot probe-red" aria-hidden="true" />{say('Red','Piros')}: {red ? pinName(red) : '—'}
-      <span className="probe-dot probe-black" aria-hidden="true" />{say('Black','Fekete')}: {black ? pinName(black) : '—'}</p>
+      <span className="probe-dot probe-black" aria-hidden="true" />{say('Black','Fekete')}: {mode === 'ins' ? say('Earth','Föld') : black ? pinName(black) : '—'}</p>
     {message && <p className="small muted multimeter-note">{message}</p>}
   </div>;
+}
+
+function suspectList(board) {
+  return [
+    ...board.parts.filter(part => part.type !== 'source').map(part => ['part:'+part.id,housePartName(part)+(part.circuit ? '' : ' · '+tr(houseRooms[houseRoom(part.slot)]))]),
+    ...board.wires.map(([a,b],i) => ['wire:'+i,say('Wire','Vezeték')+' '+(i+1)+' · '+housePinName(board,a)+' – '+housePinName(board,b)])
+  ];
+}
+
+function HouseCall({mode,board}) {
+  const call = state.house.calls[mode] || {fixed:[],wasted:[],unsafe:0,done:false};
+  const info = houseCalls[mode];
+  const note = houseUI.callNote;
+  const names = Object.fromEntries(suspectList(board));
+  const stars = 3 - (call.unsafe ? 1 : 0) - (call.wasted.length ? 1 : 0) - ((call.hints || 0) > 1 ? 1 : 0);
+  return <section className="panel house-learning house-call" id="house-call" tabIndex={-1}>
+    <h2>{say('Your tools','Szerszámaid')}</h2>
+    <ul className="house-call-tools">
+      <li><b>{say('Consumer unit','Elosztó')}</b> {say('in the hall: tap the RCD or a breaker to switch it off or reset it. The supply button is the main switch.','az előszobában: a FI relére vagy egy kismegszakítóra koppintva lekapcsolhatod vagy visszakapcsolhatod. A táp gombja a főkapcsoló.')}</li>
+      <li><b>{say('Multimeter','Multiméter')}</b> {say('below the plan: volts with power on, ohms and the insulation test with power off.','az alaprajz alatt: feszültség bekapcsolt áramnál, ellenállás és szigetelésmérés kikapcsolt áramnál.')}</li>
+      <li><b>{say('Spare parts and cable','Pótalkatrész és kábel')}</b> {say('below: replace a part or remake a wire, only once it is isolated.','lent: cserélj alkatrészt vagy köss újra vezetéket, de csak leválasztás után.')}</li>
+    </ul>
+    {houseUI.huntHints > 0 && <ol className="house-hints">{info.hints.slice(0,houseUI.huntHints).map((hint,i) => <li key={i}>{tr(hint)}</li>)}</ol>}
+    {!call.done && houseUI.huntHints < info.hints.length && <div className="toolbar">
+      <Tool action="hunt-hint">{houseUI.huntHints ? say('Next hint','Következő tipp') : say('Show a hint','Tipp megjelenítése')}</Tool></div>}
+    <h3>{say('Replace or repair','Csere vagy javítás')}</h3>
+    <div id="house-call-result" tabIndex={-1}>
+      {note && !call.done && <p className={'feedback '+(note.kind === 'fixed' ? 'good' : 'bad')}>{
+        note.kind === 'live' ? say(`Stop! ${names[note.key] || ''} is still live. Switch off its breaker, the RCD or the main supply first, then prove it dead with your meter.`,`Állj! ${names[note.key] || ''} még feszültség alatt van. Előbb kapcsold le a kismegszakítóját, a FI relét vagy a főkapcsolót, majd mérővel győződj meg a feszültségmentességről.`) :
+        note.kind === 'fixed' ? say(`Replaced ${names[note.key] || ''}. It was faulty. Restore power and check the customer’s complaint is gone.`,`Kicserélted: ${names[note.key] || ''}. Ez volt hibás. Kapcsold vissza az áramot, és ellenőrizd, hogy megszűnt-e a panasz.`) :
+        say(`Replaced ${names[note.key] || ''}, but the old one was working. Measure before you replace: parts cost the customer money.`,`Kicserélted: ${names[note.key] || ''}, de a régi működött. Csere előtt mérj: az alkatrész pénzbe kerül az ügyfélnek.`)}</p>}
+      {call.done && <>
+        <p className="feedback good">{tr(info.done)}</p>
+        <div className="house-job-sheet">
+          <p className="house-job-stars" aria-label={say(`${stars} of 3 stars`,`3-ból ${stars} csillag`)}>{'★'.repeat(stars)}{'☆'.repeat(3-stars)}</p>
+          <ul>
+            <li>{call.unsafe ? say(`Safety: ${call.unsafe} attempt${call.unsafe === 1 ? '' : 's'} to work on a live part.`,`Biztonság: ${call.unsafe} kísérlet feszültség alatti munkára.`) : say('Safety: you always isolated before working.','Biztonság: munka előtt mindig leválasztottál.')}</li>
+            <li>{call.wasted.length ? say(`Parts: ${call.wasted.length} working part${call.wasted.length === 1 ? '' : 's'} replaced for nothing.`,`Alkatrész: ${call.wasted.length} működő alkatrészt feleslegesen cseréltél.`) : say('Parts: you replaced only what was faulty.','Alkatrész: csak a hibásat cserélted.')}</li>
+            <li>{say(`Hints used: ${call.hints || 0}.`,`Felhasznált tippek: ${call.hints || 0}.`)}</li>
+          </ul>
+        </div>
+        <NextLevel mode={mode} /></>}
+      {!call.done && !board.faults && <p className="feedback">{say('All faults repaired. Switch the power back on at the board to finish the job.','Minden hiba javítva. A munka befejezéséhez kapcsold vissza az áramot az elosztóban.')}</p>}
+    </div>
+    {[['part',say('Parts','Alkatrészek')],['wire',say('Wires','Vezetékek')]].map(([kind,heading]) => {
+      const items = suspectList(board).filter(([key]) => key.startsWith(kind+':'));
+      const buttons = <div className="house-suspects" role="group" aria-label={heading}>
+        {items.map(([key,name]) => {
+          const fixed = call.fixed.includes(key), wasted = call.wasted.includes(key);
+          return <Tool key={key} action="repair" value={key} className={fixed ? 'is-right' : wasted ? 'is-wasted' : ''}
+            disabled={call.done || fixed} aria-pressed={fixed}>{fixed ? '✓ ' : wasted ? '↺ ' : ''}{name}</Tool>;
+        })}
+      </div>;
+      return kind === 'part' ? <div key={kind}>{buttons}</div> :
+        <details key={kind} className="house-call-wires" open={items.some(([key]) => call.fixed.includes(key) || call.wasted.includes(key)) || undefined}>
+          <summary>{heading} ({items.length})</summary>{buttons}</details>;
+    })}
+    <div className="toolbar"><Tool action="level-reset">{say('Start over','Újrakezdés')}</Tool></div>
+  </section>;
 }
 
 function MeterLesson({mode}) {
@@ -410,10 +486,7 @@ function MeterLesson({mode}) {
 function MeterHunt({mode,board}) {
   const hunt = meterHunts[mode];
   const progress = state.house.hunts[mode] || {wrong:[],found:false};
-  const suspects = [
-    ...board.parts.filter(part => part.type !== 'source').map(part => ['part:'+part.id,housePartName(part)+' · '+tr(houseRooms[houseRoom(part.slot)])]),
-    ...board.wires.map(([a,b],i) => ['wire:'+i,say('Wire','Vezeték')+' '+(i+1)+' · '+housePinName(board,a)+' – '+housePinName(board,b)])
-  ];
+  const suspects = suspectList(board);
   return <section className="panel house-learning" id="house-hunt" tabIndex={-1}>
     <h2>{say('Find the fault','Keresd meg a hibát')}</h2>
     <p>{say('Measure with the multimeter below the floor plan. When you know which part or wire is faulty, choose it here.','Mérj az alaprajz alatti multiméterrel. Ha tudod, melyik alkatrész vagy vezeték hibás, válaszd ki itt.')}</p>
@@ -530,6 +603,7 @@ function Workshop() {
       {!replay && !(guideStep > 0) && !meter && <PartsTray guide={guide} selected={selected} hasPlacement={hasPlacement} />}
       <WorkshopBoard board={board} result={result} guide={guide} guideStep={guideStep} mode={mode} hasPlacement={hasPlacement} />
     </div>
+    {houseCalls[mode] && <HouseCall mode={mode} board={board} />}
     <Connections board={board} result={result} canEdit={!replay && !guide && !meter} />
     <p className="house-model small muted">
       {say('This model uses a virtual 6 V DC supply and ideal parts. Crossed wires only connect at shared terminals. Use it to explore circuit behavior. Household wiring requires a qualified electrician.','A modell virtuális 6 V-os egyenfeszültségű tápegységet és ideális alkatrészeket használ. A kereszteződő vezetékek csak közös csatlakozási pontokon kapcsolódnak. A modell az áramkör működésének felfedezésére szolgál. A lakás vezetékezését bízd villanyszerelőre.')}

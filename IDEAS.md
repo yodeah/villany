@@ -39,7 +39,9 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Random faults for repeat hunts | M | Medium | The three multimeter hunts always hide the same fault, so they can only be solved once. Picking a random lamp, wire or switch from a seeded list each time would make them practice rather than puzzles. `meterHunts` in `src/workshop/levels.js` already takes the answer as data. |
 | Review questions for the new levels | S | Medium | Smart review has no questions about two-way switches, master switches or meter readings such as OL and 0 Ω, so what the new levels teach is never revisited. |
 | Skill check covers the multimeter | S | Medium | The skill check's learning map points at lessons and the workshop as a whole. It could send learners who miss measurement questions straight to the Multimeter lab. |
-| Circuit breaker part and an overload challenge | L | High | The lessons cover breakers and RCDs, but the workshop has no protection device. A breaker that trips above a set current would tie the Protection lesson to hands-on practice, using the current the solver already computes. |
+| Overload house call | M | High | Breakers already trip above 1.25 A, but no level uses it. A call where a new heater on the kitchen circuit trips the breaker would teach that the fix is a separate circuit, not a bigger breaker. Needs a heater part and limited rewiring in a call. |
+| RCD test button | S | Medium | Real RCDs have a T button that should be pressed every few months. A test button on the RCD part that trips it on purpose would teach that habit, using `settleProtection` in `src/workshop/circuit.js`. |
+| Prove dead before working | S | Medium | House calls check isolation, but not that the learner proved the part dead with a meter first. Recording a 0 V reading on the part before a repair and rewarding it on the job sheet would teach the full safe isolation routine. |
 | Draw review diagrams as SVG | M | Medium | The circuit questions in Smart review show text diagrams in `<pre>`, which are hard to read on phones and for screen readers. Drawing them with the same parts as the workshop makes the two look like one course. |
 | More detective cases | M | Medium | There are three cases. Ideas: a lamp that stays on with its switch off, a fan wired in series with a lamp, and a loose junction. Each needs a story and a fault label in both languages, plus a board. |
 
@@ -76,3 +78,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Skill check with a learning map | 7bac36a |
 | Distinct wire colors and numbers, routing around parts, tap a wire to highlight or remove it, and Escape that skips empty redraws | b5f212e |
 | Workshop levels in Beginner, Intermediate and Pro tiers, two-way switching, a master switch, repair levels, and a Multimeter lab with volt and ohm lessons and fault hunts | 3036080 |
+| Pro++ house calls with a consumer unit: circuit breakers and an RCD that trip, an insulation tester, safe isolation checks, and five fault-finding jobs | HASH |

@@ -35,7 +35,10 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
 | Household cable colors | S | Medium | A third wire color option using real cable colors (brown line, blue neutral, green and yellow earth) would link the workshop to the Household circuits lesson. Needs a rule for which wires count as line or neutral, such as the side of the supply they connect to. |
-| Two-way (staircase) switching challenge | L | High | Two switches controlling one lamp is a classic household circuit that the course doesn't cover yet. It needs a changeover switch part with three terminals (the solver assumes two-terminal switches), a design test over four switch positions, and a review question. |
+| Ammeter mode for the multimeter | M | High | The meter reads volts and ohms but not current. Measuring amps means breaking the circuit and putting the meter in series, which is the step learners most often get wrong. The solver already computes each part's current. |
+| Random faults for repeat hunts | M | Medium | The three multimeter hunts always hide the same fault, so they can only be solved once. Picking a random lamp, wire or switch from a seeded list each time would make them practice rather than puzzles. `meterHunts` in `src/workshop/levels.js` already takes the answer as data. |
+| Review questions for the new levels | S | Medium | Smart review has no questions about two-way switches, master switches or meter readings such as OL and 0 Ω, so what the new levels teach is never revisited. |
+| Skill check covers the multimeter | S | Medium | The skill check's learning map points at lessons and the workshop as a whole. It could send learners who miss measurement questions straight to the Multimeter lab. |
 | Circuit breaker part and an overload challenge | L | High | The lessons cover breakers and RCDs, but the workshop has no protection device. A breaker that trips above a set current would tie the Protection lesson to hands-on practice, using the current the solver already computes. |
 | Draw review diagrams as SVG | M | Medium | The circuit questions in Smart review show text diagrams in `<pre>`, which are hard to read on phones and for screen readers. Drawing them with the same parts as the workshop makes the two look like one course. |
 | More detective cases | M | Medium | There are three cases. Ideas: a lamp that stays on with its switch off, a fan wired in series with a lamp, and a loose junction. Each needs a story and a fault label in both languages, plus a board. |
@@ -72,3 +75,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Tests for every workshop mode, circuit tracing, and review scheduling | 3e71a71 |
 | Skill check with a learning map | 7bac36a |
 | Distinct wire colors and numbers, routing around parts, tap a wire to highlight or remove it, and Escape that skips empty redraws | b5f212e |
+| Workshop levels in Beginner, Intermediate and Pro tiers, two-way switching, a master switch, repair levels, and a Multimeter lab with volt and ohm lessons and fault hunts | HASH |

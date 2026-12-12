@@ -1,11 +1,12 @@
 import { casebook, exam, labInfo, lessons, questionBank, words } from './data.js';
 import { validSkillCheck } from './skills.js';
+import { levelModeIds } from './workshop/levels.js';
 
 const reviewIntervals = [1,3,7,14,30];
 const storeKey = 'current-school.progress.v1';
 const routes = ['home','skills','house','review','concepts','cases',...casebook.map(entry => entry.id), ...lessons.map((_, i) => 'lesson-' + i), 'labs', ...Object.keys(labInfo), 'final', 'reference'];
 let storageAvailable = true;
-let state = {language:'en', page:'home', scores:{}, drafts:{}, results:{}, evidence:{}, caseProgress:{}, labGoals:{}, skillCheck:{answers:{},done:false,started:false}, reviewSession:null, house:{mode:'hall',boards:{},solved:{},practice:{},compare:[true,true],ticket:0,diagnoses:{},meterNotes:{},efficient:{}}};
+let state = {language:'en', page:'home', scores:{}, drafts:{}, results:{}, evidence:{}, caseProgress:{}, labGoals:{}, skillCheck:{answers:{},done:false,started:false}, reviewSession:null, house:{mode:'hall',boards:{},solved:{},practice:{},compare:[true,true],ticket:0,diagnoses:{},meterNotes:{},efficient:{},meterTasks:{},hunts:{}}};
 try {
   const stored = JSON.parse(localStorage.getItem(storeKey) || '{}') || {};
   state.language = stored.language === 'hu' ? 'hu' : 'en';
@@ -17,7 +18,7 @@ try {
   if (stored.reviewSession && Array.isArray(stored.reviewSession.queue) && stored.reviewSession.queue.every(id => questionBank.has(id))) {
     state.reviewSession = stored.reviewSession;
   }
-  if (stored.house && ['hall','rooms','fault','sandbox','compare','detective','jobs','study','two-lamp'].includes(stored.house.mode) && stored.house.boards && stored.house.solved) {
+  if (stored.house && levelModeIds.includes(stored.house.mode) && stored.house.boards && stored.house.solved) {
     Object.assign(state.house,stored.house);
   }
   if (!stored.evidence) importQuizEvidence();

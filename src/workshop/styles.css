@@ -38,3 +38,50 @@
 .house-list li.wire-focused{background:#eff4e9}
 .house-pin.wire-end::before{box-shadow:0 0 0 3px #fffef5,0 0 0 5px #20392d}
 .house-workspace,.house-workspace~*{overflow-anchor:none}
+.house-modes{display:grid;gap:.45rem;margin-bottom:.8rem}
+.house-tier{border:1px solid var(--line);border-radius:10px;background:var(--white)}
+.house-tier summary{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .8rem;cursor:pointer;font-weight:800;min-height:44px}
+.house-tier summary::marker{color:#6d8b78}
+.house-tier[open] summary{border-bottom:1px solid var(--line)}
+.house-tier-count{font-size:.8rem;font-weight:750;color:var(--muted);margin-left:auto}
+.house-tier-levels{display:flex;flex-wrap:wrap;gap:.35rem;padding:.55rem .6rem .65rem}
+.house-tier-levels .house-tool{display:inline-flex;align-items:center;gap:.4rem;min-height:40px;font-size:.84rem;padding:.35rem .6rem}
+.house-tier-levels .house-tool[aria-current="page"]{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.house-level-number{display:inline-grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;background:#e4ece0;color:#244632;font-size:.72rem;font-weight:800}
+.house-tool[aria-current="page"] .house-level-number{background:#f4de64;color:var(--ink)}
+.house-level-tier{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#6b5a14;background:#f7edaf;border-radius:10px;padding:.1rem .4rem}
+.house-level-done{color:#2f7a3f;font-weight:900}
+.house-tool[aria-current="page"] .house-level-done{color:#bfe3c4}
+.tier-beginner summary span:first-child::before{content:"● ";color:#2f9e44}
+.tier-intermediate summary span:first-child::before{content:"●● ";color:#e06c00}
+.tier-pro summary span:first-child::before{content:"●●● ";color:#c2187d}
+.tier-meter summary span:first-child::before{content:"⏚ ";color:#2563c9}
+.type-changeover .house-pin.pin-2{left:50%;top:100%;width:38px;height:24px}
+.type-changeover .house-pin.pin-1{left:100%}
+.house-meter-workspace{grid-template-columns:minmax(0,1fr)}
+.multimeter{display:grid;gap:.45rem;margin-top:.6rem;padding:.7rem;border-radius:12px;background:#2a2f2c;color:#f2f4ee;box-shadow:inset 0 0 0 3px #f2c230}
+.multimeter-modes{display:flex;gap:.4rem;flex-wrap:wrap}
+.multimeter-modes .house-tool{min-height:40px;background:#3d4440;color:#f2f4ee;border-color:#59625c}
+.multimeter-modes .house-tool[aria-pressed="true"]{background:#f2c230;color:#1d211f;border-color:#f2c230}
+.multimeter-screen{display:block;font:700 clamp(1.6rem,6vw,2.2rem)/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;background:#c9d6b0;color:#1d2a18;border-radius:8px;padding:.45rem .7rem;text-align:right;letter-spacing:.04em;box-shadow:inset 0 2px 4px #0005}
+.multimeter-screen.is-warning{background:#f1c9b8;color:#6e2414}
+.multimeter-probes{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem;margin:0}
+.multimeter .multimeter-note{color:#cfd6cc;margin:0}
+.probe-dot{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;border:2px solid #f2f4ee}
+.probe-red{background:#d63a2a}.probe-black{background:#111}
+.house-meter-steps{list-style:none;padding:0;margin:.4rem 0;display:grid;gap:.45rem}
+.house-meter-steps li{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem .6rem;border:1px solid var(--line);border-radius:8px}
+.house-meter-steps li.is-done{background:#eff4e9;border-color:#a9c3a5}
+.house-step-mark{flex:none;display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:#e4ece0;font-weight:800;font-size:.85rem}
+.is-done .house-step-mark{background:#2f7a3f;color:#fff}
+.house-suspects{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.house-suspects .house-tool{min-height:40px;font-size:.84rem;text-align:left}
+.house-suspects .house-tool.is-wrong{text-decoration:line-through;opacity:.6}
+.house-suspects .house-tool.is-right{background:#dbe9d6;border-color:#2f7a3f;opacity:1}
+.house-tier summary{list-style:none}
+.house-tier summary::-webkit-details-marker{display:none}
+.house-tier summary::after{content:"▸";color:#6d8b78;font-size:.9rem}
+.house-tier[open] summary::after{content:"▾"}
+.house-tier:not(:has(.house-tier-count)) summary::after{margin-left:auto}
+.type-changeover .part-label{padding-top:.85rem}
+@media(max-width:560px){.house-palette .house-tray{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.house-palette .house-tool span:last-child{font-size:.74rem;line-height:1.1;text-align:center}}

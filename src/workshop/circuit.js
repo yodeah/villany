@@ -5,55 +5,44 @@ const houseParts = {
   switch:{name:pair('Switch','Kapcsoló'),sign:'⏻',pins:2},
   lamp:{name:pair('Lamp','Lámpa'),sign:'✦',pins:2,ohms:12},
   fan:{name:pair('Fan','Ventilátor'),sign:'✣',pins:2,ohms:24},
-  junction:{name:pair('Junction','Elágazás'),sign:'●',pins:1}
+  junction:{name:pair('Junction','Elágazás'),sign:'●',pins:1},
+  changeover:{name:pair('Two-way switch','Váltókapcsoló'),short:pair('2-way','Váltó'),sign:'⇄',pins:3}
 };
-const houseRooms = [
-  pair('Hall','Előszoba'),pair('Living room','Nappali'),pair('Kitchen','Konyha'),pair('Study','Dolgozószoba')
-];
-
-const houseRoom = slot => (slot >= 8 ? 2 : 0) + (slot % 4 >= 2 ? 1 : 0);
-const houseTerm = (id,pin) => id + ':' + pin;
-function houseStarter(mode) {
-  const board = {on:true, next:1, parts:[{id:0,type:'source',slot:0}], wires:[]};
-  if (mode === 'hall' || mode === 'study') {
-    board.parts.push({id:1,type:'switch',slot:mode === 'hall' ? 1 : 10,closed:false});
-    if (mode === 'hall') board.wires.push(['0:0','1:0']);
-    board.next = 2;
-  } else if (mode === 'two-lamp') {
-    board.parts.push({id:1,type:'switch',slot:2,closed:false},{id:2,type:'lamp',slot:4},{id:3,type:'lamp',slot:7});
-    board.wires.push(['0:0','1:0']);
-    board.next = 4;
-  } else if (mode === 'fault' || mode === 'example') {
-    board.parts.push({id:1,type:'switch',slot:2,closed:true},{id:2,type:'lamp',slot:7},
-      {id:3,type:'switch',slot:8,closed:true},{id:4,type:'lamp',slot:13});
-    board.wires.push(['0:0','1:0'],['1:1','2:0'],['0:0','3:0'],['3:1','4:0'],['4:1','0:1']);
-    if (mode === 'example') board.wires.push(['2:1','0:1']);
-    board.next = 5;
+const isSwitchPart = part => part.type === 'switch' || part.type === 'changeover';
+const brokenPart = (board,id) => Boolean(board.faults?.parts?.includes(id));
+const brokenWire = (board,index) => Boolean(board.faults?.wires?.includes(index));
+// Pairs of terminals joined by a conductor: unbroken wires, closed switches and the selected way of a two-way switch.
+function conductorPairs(board) {
+  const pairs = board.wires.filter((_,i) => !brokenWire(board,i)).map(([a,b]) => [a,b]);
+  for (const part of board.parts) {
+    if (brokenPart(board,part.id)) continue;
+    if (part.type === 'switch' && part.closed) pairs.push([houseTerm(part.id,0),houseTerm(part.id,1)]);
+    if (part.type === 'changeover') pairs.push([houseTerm(part.id,0),houseTerm(part.id,part.closed ? 2 : 1)]);
   }
-  return board;
+  return pairs;
 }
-function solveHouse(board) {
-  // Ideal wires and closed switches share a node. Each load is a fixed resistor.
+function terminalGroups(board) {
   const parents = new Map(board.parts.flatMap(part => Array.from({length:houseParts[part.type].pins},(_,i) => {
     const pin = houseTerm(part.id,i);
     return [pin,pin];
   })));
   function root(pin) {
+    if (!parents.has(pin)) parents.set(pin,pin);
     if (parents.get(pin) !== pin) parents.set(pin,root(parents.get(pin)));
     return parents.get(pin);
   }
-  function join(a,b) { parents.set(root(a),root(b)); }
-  board.wires.forEach(([a,b]) => join(a,b));
-  board.parts.filter(part => part.type === 'switch' && part.closed)
-    .forEach(part => join(houseTerm(part.id,0),houseTerm(part.id,1)));
-  const positive = root('0:0'), negative = root('0:1');
-  const fault = board.on && positive === negative;
-  const loads = board.parts.filter(part => houseParts[part.type].ohms && part.id !== board.disconnectedLamp).map(part => ({
+  for (const [a,b] of conductorPairs(board)) parents.set(root(a),root(b));
+  return {parents,root};
+}
+function boardLoads(board,root) {
+  return board.parts.filter(part => houseParts[part.type].ohms && part.id !== board.disconnectedLamp && !brokenPart(board,part.id)).map(part => ({
     id:part.id, a:root(houseTerm(part.id,0)), b:root(houseTerm(part.id,1)), ohms:houseParts[part.type].ohms
   }));
-  const voltage = new Map([[positive,board.on && !fault ? 6 : 0],[negative,0]]);
-  // Isolated groups have no defined reference and are omitted from the solve.
-  const anchored = new Set([positive,negative]);
+}
+// Node voltages for fixed nodes joined by resistors. Groups with no path to a fixed node have no defined voltage.
+function nodeVoltages(fixed,loads) {
+  const voltage = new Map(fixed);
+  const anchored = new Set(fixed.keys());
   const neighbors = new Map();
   for (const {a,b} of loads) {
     if (!neighbors.has(a)) neighbors.set(a,[]);
@@ -88,6 +77,40 @@ function solveHouse(board) {
     for (let j=i+1;j<size;j++) value -= matrix[i][j]*voltage.get(unknown[j]);
     voltage.set(unknown[i],value/matrix[i][i]);
   }
+  return voltage;
+}
+const houseRooms = [
+  pair('Hall','Előszoba'),pair('Living room','Nappali'),pair('Kitchen','Konyha'),pair('Study','Dolgozószoba')
+];
+
+const houseRoom = slot => (slot >= 8 ? 2 : 0) + (slot % 4 >= 2 ? 1 : 0);
+const houseTerm = (id,pin) => id + ':' + pin;
+function houseStarter(mode) {
+  const board = {on:true, next:1, parts:[{id:0,type:'source',slot:0}], wires:[]};
+  if (mode === 'hall' || mode === 'study') {
+    board.parts.push({id:1,type:'switch',slot:mode === 'hall' ? 1 : 10,closed:false});
+    if (mode === 'hall') board.wires.push(['0:0','1:0']);
+    board.next = 2;
+  } else if (mode === 'two-lamp') {
+    board.parts.push({id:1,type:'switch',slot:2,closed:false},{id:2,type:'lamp',slot:4},{id:3,type:'lamp',slot:7});
+    board.wires.push(['0:0','1:0']);
+    board.next = 4;
+  } else if (mode === 'fault' || mode === 'example') {
+    board.parts.push({id:1,type:'switch',slot:2,closed:true},{id:2,type:'lamp',slot:7},
+      {id:3,type:'switch',slot:8,closed:true},{id:4,type:'lamp',slot:13});
+    board.wires.push(['0:0','1:0'],['1:1','2:0'],['0:0','3:0'],['3:1','4:0'],['4:1','0:1']);
+    if (mode === 'example') board.wires.push(['2:1','0:1']);
+    board.next = 5;
+  }
+  return board;
+}
+function solveHouse(board) {
+  // Ideal wires and closed switches share a node. Each load is a fixed resistor.
+  const {parents,root} = terminalGroups(board);
+  const positive = root('0:0'), negative = root('0:1');
+  const fault = board.on && positive === negative;
+  const loads = boardLoads(board,root);
+  const voltage = nodeVoltages(new Map([[positive,board.on && !fault ? 6 : 0],[negative,0]]),loads);
   const power = new Map();
   let amps = 0;
   for (const {id,a,b,ohms} of loads) {
@@ -99,8 +122,34 @@ function solveHouse(board) {
   const pins = new Map([...parents.keys()].map(pin => [pin,voltage.get(root(pin))]));
   return {fault,pins,power,amps:Math.max(0,amps)};
 }
+// Resistance between two terminals with the supply off. The supply itself is treated as an open circuit.
+function measureResistance(board,red,black) {
+  const {root} = terminalGroups(board);
+  const a = root(red), b = root(black);
+  if (a === b) return 0;
+  const loads = boardLoads(board,root);
+  const voltage = nodeVoltages(new Map([[a,1],[b,0]]),loads);
+  let amps = 0;
+  for (const load of loads) {
+    if (load.a === load.b) continue;
+    if (load.a === a && voltage.has(load.b)) amps += (1-voltage.get(load.b))/load.ohms;
+    if (load.b === a && voltage.has(load.a)) amps += (1-voltage.get(load.a))/load.ohms;
+  }
+  return amps > 1e-9 ? 1/amps : Infinity;
+}
+// A multimeter reading for two probes. Resistance needs the supply off, as with a real meter.
+function readMeter(board,probes,mode) {
+  if (probes.length !== 2) return null;
+  if (mode === 'ohm') return board.on ? {mode,live:true} : {mode,ohms:measureResistance(board,probes[0],probes[1])};
+  return {mode:'volt',volts:readHouseMeter(solveHouse(board),probes)};
+}
 function lampLevel(watts) {
   return watts >= 2.99 ? 'bright' : watts >= 0.0001 ? 'dim' : 'off';
+}
+// Full output for any load means the full 6 V across it.
+function loadLevel(type,watts) {
+  const full = 36/(houseParts[type]?.ohms || 12);
+  return watts >= full*0.995 ? 'bright' : watts >= 0.0001 ? 'dim' : 'off';
 }
 const lampLabels = {
   off:pair('Off','Ki'),dim:pair('Dim','Halvány'),bright:pair('Full brightness','Teljes fényerő')
@@ -159,7 +208,7 @@ function readHouseMeter(result,[red,black]) {
 }
 
 function houseTargetRooms(mode) {
-  if (mode === 'hall') return [0];
+  if (mode === 'hall' || mode === 'bypass') return [0];
   if (mode === 'study') return [3];
   return [1,2];
 }
@@ -172,9 +221,10 @@ function traceCircuit(board,lampId) {
   if (board.disconnectedLamp === lampId) return {kind:'disconnected',steps:[]};
   const result = solveHouse(board);
   const a = houseTerm(lampId,0), b = houseTerm(lampId,1);
-  const rails = board.wires.flatMap(([from,to],wire) => [{from,to,wire},{from:to,to:from,wire}]);
-  for (const part of board.parts.filter(part => part.type === 'switch' && part.closed)) {
-    const from = houseTerm(part.id,0), to = houseTerm(part.id,1);
+  const rails = board.wires.flatMap(([from,to],wire) => brokenWire(board,wire) ? [] : [{from,to,wire},{from:to,to:from,wire}]);
+  for (const part of board.parts.filter(part => isSwitchPart(part) && !brokenPart(board,part.id))) {
+    if (part.type === 'switch' && !part.closed) continue;
+    const from = houseTerm(part.id,0), to = houseTerm(part.id,part.type === 'changeover' && part.closed ? 2 : 1);
     rails.push({from,to},{from:to,to:from});
   }
   const route = (edges,start,end) => {
@@ -192,7 +242,7 @@ function traceCircuit(board,lampId) {
   if (result.fault) return {kind:'short',steps:route(rails,'0:0','0:1') || []};
   if (predictionLevel(result,lampId) !== 'off') {
     const flows = rails.slice();
-    for (const part of board.parts.filter(part => houseParts[part.type].ohms && part.id !== lampId && part.id !== board.disconnectedLamp)) {
+    for (const part of board.parts.filter(part => houseParts[part.type].ohms && part.id !== lampId && part.id !== board.disconnectedLamp && !brokenPart(board,part.id))) {
       const start = houseTerm(part.id,0), end = houseTerm(part.id,1);
       const difference = result.pins.get(start)-result.pins.get(end);
       if (Math.abs(difference) > 0.000001) flows.push(difference > 0 ? {from:start,to:end} : {from:end,to:start});
@@ -214,4 +264,4 @@ function traceCircuit(board,lampId) {
   return {kind:'dark',steps:routes.sort((left,right) => right.length-left.length)[0] || []};
 }
 
-export { assessHouse, houseEfficiency, houseParts, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };
+export { assessHouse, brokenPart, brokenWire, houseEfficiency, houseParts, isSwitchPart, loadLevel, measureResistance, readMeter, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };

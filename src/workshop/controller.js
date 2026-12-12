@@ -1,7 +1,8 @@
 import { twoLampReview } from '../data.js';
 import { flagCircuitReview } from '../review.jsx';
 import { number, save, say, state, tr } from '../state.js';
-import { assessHouse, houseEfficiency, houseParts, houseRoom, houseStarter, lampLabels, predictionLevel, readHouseMeter, solveHouse } from './circuit.js';
+import { assessLevel, isMeterLevel, meterHunts, meterLessons } from './levels.js';
+import { houseEfficiency, isSwitchPart, readMeter, houseParts, houseRoom, houseStarter, lampLabels, predictionLevel, readHouseMeter, solveHouse } from './circuit.js';
 import { nearestWire, nextWireColor, pointAlong, routeWires, wireColorsFor } from './routing.js';
 import { activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseHints, houseHistory, housePoints, houseUI } from './model.js';
 
@@ -45,8 +46,9 @@ function drawHouseWires() {
     if (!element) return null;
     const box = element.getBoundingClientRect();
     const junction = element.closest('.type-junction');
+    const below = element.closest('.type-changeover') && pin.endsWith(':2');
     return {x:box.left+box.width/2-rect.left,y:box.top+box.height/2-rect.top,
-      dx:junction ? 0 : pin.endsWith(':0') ? -1 : 1,dy:junction ? -1 : 0};
+      dx:junction || below ? 0 : pin.endsWith(':0') ? -1 : 1,dy:junction ? -1 : below ? 1 : 0};
   };
   const ends = board.wires.map(([a,b]) => ({a:terminal(a),b:terminal(b)}));
   const valid = ends.map(end => Boolean(end.a && end.b));
@@ -118,7 +120,35 @@ function observeHouse() {
     houseObserver.observe(document.getElementById('house-plan'));
   }
 }
+// Marks multimeter lesson steps done when the current reading matches one.
+function checkMeterTasks() {
+  const lesson = meterLessons[state.house.mode];
+  if (!lesson || houseUI.probes.length !== 2) return;
+  const board = displayedHouse();
+  const m = {probes:houseUI.probes,board,reading:readMeter(board,houseUI.probes,houseUI.meterMode)};
+  const done = state.house.meterTasks[state.house.mode] ||= [];
+  lesson.tasks.forEach((task,i) => {
+    if (done.includes(i) || !task.check(m)) return;
+    done.push(i);
+    houseAnnounce('Step done: '+task.text.en,'Lépés kész: '+task.text.hu);
+  });
+  if (done.length === lesson.tasks.length && !state.house.solved[state.house.mode]) {
+    state.house.solved[state.house.mode] = true;
+    houseAnnounce('Lesson complete.','A lecke kész.');
+  }
+  save();
+}
+function meterAnnouncement() {
+  const reading = readMeter(displayedHouse(),houseUI.probes,houseUI.meterMode);
+  if (!reading) return;
+  if (reading.live) houseAnnounce('Turn the supply off before measuring resistance.','Ellenállásmérés előtt kapcsold ki a tápot.');
+  else if (reading.mode === 'ohm') houseAnnounce(reading.ohms === Infinity ? 'OL, open circuit' : number(reading.ohms,1)+' ohms',
+    reading.ohms === Infinity ? 'OL, szakadás' : number(reading.ohms,1)+' ohm');
+  else if (reading.volts === null) houseAnnounce('No valid reading.','Nincs értelmezhető mérés.');
+  else houseAnnounce(number(reading.volts,2)+' V',number(reading.volts,2)+' V');
+}
 function updateHouse(focus = '') {
+  checkMeterTasks();
   refreshCourse();
   if (focus) {
     const element = document.getElementById(focus) || document.querySelector(focus);
@@ -214,13 +244,14 @@ function placeHousePart(action,value,slot) {
 }
 function selectHousePin(pin) {
   const board = currentHouse();
+  if (isMeterLevel(state.house.mode)) houseUI.tool = 'meter';
   if (houseUI.tool === 'meter') {
     if (houseUI.probes.length === 2) houseUI.probes = [pin];
     else if (houseUI.probes[0] === pin) houseUI.probes = [];
     else houseUI.probes.push(pin);
     updateHouse('pin-'+pin);
     if (houseUI.probes.length === 2) {
-      const measurement = readHouseMeter(solveHouse(displayedHouse()),houseUI.probes);
+      const measurement = houseUI.meterMode === 'volt' ? readHouseMeter(solveHouse(displayedHouse()),houseUI.probes) : null;
       if (state.house.mode === 'detective' && measurement !== null) {
         const notes = state.house.meterNotes[state.house.ticket] ||= [];
         notes.push({pins:[...houseUI.probes],volts:measurement});
@@ -228,8 +259,7 @@ function selectHousePin(pin) {
         save();
         updateHouse('pin-'+pin);
       }
-      if (measurement === null) houseAnnounce('No valid reading.','Nincs értelmezhető mérés.');
-      else houseAnnounce(number(measurement,2)+' V',number(measurement,2)+' V');
+      meterAnnouncement();
     }
     return;
   }
@@ -268,9 +298,49 @@ function houseAction(action,value,origin = '') {
   if (action === 'mode') {
     state.house.mode = value;
     clearHouseSelection();
-    Object.assign(houseUI,{selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,tool:'wire',disconnectedLamp:null});
+    Object.assign(houseUI,{selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,tool:isMeterLevel(value) ? 'meter' : 'wire',disconnectedLamp:null,huntHints:0});
     save();
+    updateHouse(document.querySelector(focus) ? focus : 'house-mission');
+    document.getElementById('house-mission')?.scrollIntoView({block:'nearest'});
+    return;
+  }
+  if (action === 'meter-mode') {
+    houseUI.meterMode = value === 'ohm' ? 'ohm' : 'volt';
+    houseUI.tool = 'meter';
     updateHouse(focus);
+    meterAnnouncement();
+    return;
+  }
+  if (action === 'level-reset' && isMeterLevel(mode)) {
+    delete state.house.boards[mode];
+    delete state.house.meterTasks[mode];
+    delete state.house.hunts[mode];
+    clearHouseSelection();
+    Object.assign(houseUI,{selected:0,check:null,trace:null,prediction:null,huntHints:0,tool:'meter'});
+    save();
+    updateHouse('house-mission');
+    return;
+  }
+  if (action === 'hunt-hint' && meterHunts[mode]) {
+    houseUI.huntHints = Math.min(houseUI.huntHints+1,meterHunts[mode].hints.length);
+    updateHouse('house-hunt');
+    return;
+  }
+  if (action === 'accuse' && meterHunts[mode]) {
+    const hunt = state.house.hunts[mode] ||= {wrong:[],found:false};
+    if (hunt.found) return;
+    const board = currentHouse();
+    if (value === meterHunts[mode].answer) {
+      hunt.found = true;
+      state.house.solved[mode] = true;
+      delete board.faults;
+      houseAnnounce('Fault found and repaired.','Hiba megtalálva és javítva.');
+    } else if (!hunt.wrong.includes(value)) {
+      hunt.wrong.push(value);
+      houseAnnounce('Not that one. Keep measuring.','Nem az. Mérj tovább.');
+    }
+    save();
+    updateHouse('house-hunt-result');
     return;
   }
   if (mode === 'jobs') return;
@@ -351,6 +421,7 @@ function houseAction(action,value,origin = '') {
     return;
   }
   if (houseUI.replay && !['mode','test','hint','replay'].includes(action)) return;
+  if (isMeterLevel(mode) && ['add','move','place','remove','unlink','example','undo','wire','test','hint','predict-start','trace-start'].includes(action)) return;
   if (action === 'wire-focus') {
     const index = value === '' || value === undefined ? null : Number(value);
     const wire = index === null ? null : board.wires[index];
@@ -365,7 +436,7 @@ function houseAction(action,value,origin = '') {
     return;
   }
   if (action === 'predict-start') {
-    const switches = board.parts.filter(part => part.type === 'switch');
+    const switches = board.parts.filter(isSwitchPart);
     const chosen = switches.find(part => part.id === houseUI.selected) || switches[0];
     if (!chosen) return;
     houseUI.prediction = {id:chosen.id,guesses:{},result:null};
@@ -416,7 +487,7 @@ function houseAction(action,value,origin = '') {
   }
   if (action === 'test') {
     houseUI.trace = null;
-    houseUI.check = assessHouse(board,mode);
+    houseUI.check = assessLevel(board,mode);
     houseUI.hintSteps = 0;
     if (mode === 'two-lamp' && (houseUI.check.kind === 'behavior' ||
         (houseUI.check.kind === 'pass' && !state.evidence[twoLampReview.id]))) {

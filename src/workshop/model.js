@@ -1,6 +1,7 @@
 import { pair } from '../data.js';
 import { save, say, state } from '../state.js';
 import { houseStarter, traceCircuit } from './circuit.js';
+import { isMeterLevel, levelModes, levelStarter } from './levels.js';
 
 const houseModes = {
   hall:{
@@ -37,7 +38,9 @@ const houseModes = {
   }
 };
 
-const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false,disconnectedLamp:null,wireFocus:null};
+Object.assign(houseModes,levelModes);
+
+const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false,disconnectedLamp:null,wireFocus:null,meterMode:'volt',huntHints:0};
 const houseHistory = {};
 const hallGuideSteps = [
   pair('Place a lamp in the hall.','Helyezz lámpát az előszobába.'),
@@ -101,7 +104,7 @@ function houseBoardKey() {
 
 function currentHouse() {
   return activeHallGuide()?.board || (state.house.boards[houseBoardKey()] ||= state.house.mode === 'detective'
-    ? detectiveBoard(state.house.ticket) : houseStarter(state.house.mode));
+    ? detectiveBoard(state.house.ticket) : levelStarter(state.house.mode));
 }
 
 function displayedHouse() {
@@ -112,6 +115,7 @@ function displayedHouse() {
 }
 
 function prepareHouse() {
+  if (isMeterLevel(state.house.mode)) houseUI.tool = 'meter';
   if (state.house.mode === 'hall' && !state.house.hallGuide && !state.house.boards.hall && !state.house.solved.hall) {
     state.house.hallGuide = {status:'active',hints:0};
     currentHouse();

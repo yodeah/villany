@@ -40,7 +40,7 @@ const houseModes = {
 
 Object.assign(houseModes,levelModes);
 
-const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false,disconnectedLamp:null,wireFocus:null,meterMode:'volt',huntHints:0,callNote:null,trips:[]};
+const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false,disconnectedLamp:null,wireFocus:null,meterMode:'volt',huntHints:0,callNote:null,trips:[],rcdTested:null};
 const houseHistory = {};
 const houseFuture = {};
 const hallGuideSteps = [

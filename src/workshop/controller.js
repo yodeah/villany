@@ -36,8 +36,7 @@ function drawHouseWires() {
   const obstacles = [], soft = [];
   for (const part of plan.querySelectorAll('.house-part')) {
     obstacles.push(grow(relative(part.getBoundingClientRect()),2));
-    const grip = part.querySelector('.part-grip');
-    if (grip) obstacles.push(relative(grip.getBoundingClientRect()));
+    for (const handle of part.querySelectorAll('.part-grip, .part-test')) obstacles.push(relative(handle.getBoundingClientRect()));
     const label = part.querySelector('.part-label');
     if (label) soft.push(grow(relative(label.getBoundingClientRect()),1));
   }
@@ -250,7 +249,7 @@ function editHouse(edit,focus = '',renderNow = true) {
   const tripped = board.parts.filter(part => part.tripped).map(part => part.id);
   edit(board);
   const trips = settleProtection(board);
-  Object.assign(houseUI,{check:null,replay:false,prediction:null,trace:null,hintSteps:0,wireFocus:null,trips});
+  Object.assign(houseUI,{check:null,replay:false,prediction:null,trace:null,hintSteps:0,wireFocus:null,trips,rcdTested:null});
   save();
   if (renderNow) updateHouse(focus);
   tripAnnouncement(trips,tripped);
@@ -340,7 +339,7 @@ function houseAction(action,value,origin = '') {
   if (action === 'mode') {
     state.house.mode = value;
     clearHouseSelection();
-    Object.assign(houseUI,{selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,tool:isMeterLevel(value) ? 'meter' : 'wire',disconnectedLamp:null,huntHints:0,callNote:null,trips:[]});
+    Object.assign(houseUI,{selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,tool:isMeterLevel(value) ? 'meter' : 'wire',disconnectedLamp:null,huntHints:0,callNote:null,trips:[],rcdTested:null});
     if (houseUI.meterMode === 'ins' && !hasInsulationTester(value)) houseUI.meterMode = 'volt';
     save();
     updateHouse(document.querySelector(focus) ? focus : 'house-mission');
@@ -422,6 +421,25 @@ function houseAction(action,value,origin = '') {
     }
     save();
     updateHouse('house-hunt-result');
+    return;
+  }
+  if (action === 'rcd-test') {
+    const board = currentHouse();
+    const part = board.parts.find(item => item.id === id && item.type === 'rcd');
+    if (!part || houseUI.replay || activeHallGuide()) return;
+    if (!board.on || !part.closed) {
+      houseAnnounce('The test button needs power: switch the supply and the RCD on first.','A tesztgombhoz áram kell: előbb kapcsold be a tápot és a FI relét.');
+      return;
+    }
+    houseUI.selected = id;
+    editHouse(current => {
+      const rcd = current.parts.find(item => item.id === id);
+      rcd.closed = false;
+      rcd.tripped = true;
+    },'',false);
+    houseUI.rcdTested = id;
+    updateHouse('part-'+id);
+    houseAnnounce('Test passed: the RCD tripped. Tap it to reset it.','A teszt sikeres: a FI relé leoldott. Koppints rá a visszakapcsoláshoz.');
     return;
   }
   if (mode === 'jobs') return;

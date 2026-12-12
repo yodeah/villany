@@ -163,6 +163,8 @@ function HousePart({part,board,result,traceStep}) {
       {isSwitch ? <><span className={active ? 'house-toggle is-on' : 'house-toggle'} aria-hidden="true" /><span>{changeover ? (part.closed ? 'L2' : 'L1') : protection ? (part.tripped ? say('Trip','Leold.') : onOff(active)) : onOff(active)}</span></> :
         <><b aria-hidden="true">{spec.sign}</b><span>{type === 'source' ? 'DC' : spec.ohms ? displayState : '●'}</span></>}
     </button>
+    {type === 'rcd' && !houseUI.replay && <button type="button" className="part-test" data-work="rcd-test" data-value={id}
+      title={say('Test button: trips the RCD on purpose','Tesztgomb: szándékosan leoldja a FI relét')} aria-label={say('Press the test button on','Tesztgomb megnyomása:')+' '+name}>T</button>}
     {id !== 0 && !houseUI.replay && !activeHallGuide() && !isMeterLevel(state.house.mode) && <button type="button" className="part-grip" data-work="move" data-value={id}
       title={say('Move','Mozgatás')+' '+name} aria-label={say('Move','Mozgatás')+' '+name}>⠿</button>}
     {Array.from({length:spec.pins},(_,i) => {
@@ -375,6 +377,9 @@ function NextLevel({mode}) {
 function TripNote({board}) {
   const tripped = board.parts.filter(part => part.tripped);
   if (!tripped.length) return null;
+  if (houseUI.rcdTested !== null && houseUI.rcdTested !== undefined && tripped.every(part => part.id === houseUI.rcdTested)) {
+    return <p className="house-trip-note" role="status"><b aria-hidden="true">✓</b> {say('Test passed: the RCD tripped as it should. Press T on a real RCD every few months, or as often as its label says, so you know it will protect you. Tap the RCD to reset it.','A teszt sikeres: a FI relé rendben leoldott. Egy valódi FI relén néhány havonta, vagy a címkéje szerinti gyakorisággal nyomd meg a T gombot, hogy biztos lehess a védelemben. Koppints a FI relére a visszakapcsoláshoz.')}</p>;
+  }
   return <p className="house-trip-note" role="status"><b aria-hidden="true">⚠</b> {tripped.map(housePartName).join(', ')} · {say('Tripped','Leoldott')}.
     {' '}{say('An RCD trips when current leaks to earth. A breaker trips on a short circuit or an overload. Tap it to reset it.','A FI relé akkor old le, ha áram szivárog a földbe. A kismegszakító rövidzárlatra vagy túlterhelésre old le. Koppints rá a visszakapcsoláshoz.')}</p>;
 }

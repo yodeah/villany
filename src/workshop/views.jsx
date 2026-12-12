@@ -2,7 +2,7 @@ import { pair, twoLampReview } from '../data.js';
 import { Markup } from '../Markup.jsx';
 import { head } from '../ui.js';
 import { label, number, say, state, tr } from '../state.js';
-import { isProtection, isSwitchPart, loadLevel, readMeter, houseParts, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, withHouseSwitches } from './circuit.js';
+import { isProtection, isSwitchPart, loadLevel, readMeter, houseParts, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, shortWires, solveHouse, withHouseSwitches } from './circuit.js';
 import { voltageColors, wireColorsFor } from './routing.js';
 import { circuitLabels, hasInsulationTester, houseCalls, isMeterLevel, levelGroups, levelParts, meterHunts, meterLessons, meterTiers, nextLevel, tierNames } from './levels.js';
 import { activeHallGuide, activeTrace, detectiveCases, displayedHouse, faultLabels, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseFuture, houseHints, houseHistory, houseModes, housePoints, houseTitle, houseUI } from './model.js';
@@ -181,7 +181,9 @@ function HousePart({part,board,result,traceStep}) {
 }
 
 function houseMessage(board,result) {
-  if (result.fault) return say('Short circuit. The virtual supply cut its output. Use Connections to remove the wire that completes a path from + to − without a load.','Rövidzárlat. A virtuális tápegység lekapcsolta a kimenetét. A Vezetékek listáján bontsd azt a vezetéket, amely fogyasztó nélkül zárja az áramutat a + és a − pont között.');
+  if (result.fault) return shortWires(board).length ?
+    say('Short circuit. The virtual supply cut its output. The wires outlined in red join + to − without a load. Remove one of them, or open a switch on that path.','Rövidzárlat. A virtuális tápegység lekapcsolta a kimenetét. A pirossal körülrajzolt vezetékek fogyasztó nélkül kötik össze a + és − pontot. Bonts közülük egyet, vagy nyiss ki egy kapcsolót ezen az úton.') :
+    say('Short circuit. The virtual supply cut its output. Use Connections to remove the wire that completes a path from + to − without a load.','Rövidzárlat. A virtuális tápegység lekapcsolta a kimenetét. A Vezetékek listáján bontsd azt a vezetéket, amely fogyasztó nélkül zárja az áramutat a + és a − pont között.');
   if (houseUI.add) return say('Choose an empty spot in a room.','Válassz egy üres helyet valamelyik helyiségben.');
   if (houseUI.move !== null) return say('Choose an empty spot to move the part. Its wires stay connected.','Válassz üres helyet a mozgatáshoz. A vezetékek csatlakoztatva maradnak.');
   if (houseUI.first) return say('Select a second terminal to connect a wire.','Válassz másik csatlakozási pontot a vezetékhez.');
@@ -544,13 +546,14 @@ function WireBar({board,result,canEdit}) {
 
 function Connections({board,result,canEdit}) {
   const colors = wireColorsFor(board,result,state.house.wireColors);
+  const shorted = shortWires(board);
   return <details className="panel reference house-list" id="house-wire-list" open={houseUI.showWires}>
     <summary>{say('Connections','Vezetékek')} ({board.wires.length})</summary>
     {board.wires.length ? <ul>{board.wires.map(([a,b],i) =>
-      <li key={a+'-'+b} className={houseUI.wireFocus === i ? 'wire-focused' : undefined}>
+      <li key={a+'-'+b} className={[houseUI.wireFocus === i && 'wire-focused',shorted.includes(i) && 'wire-shorted'].filter(Boolean).join(' ') || undefined}>
         {canEdit ? <Tool action="wire-focus" value={i} className="house-wire-row" aria-pressed={houseUI.wireFocus === i}
           aria-label={say('Highlight wire','Vezeték kiemelése')+' '+(i+1)+': '+housePinName(board,a)+' – '+housePinName(board,b)}>
-          <WireSwatch color={colors[i]} index={i} /><span>{housePinName(board,a)} – {housePinName(board,b)}</span></Tool> :
+          <WireSwatch color={colors[i]} index={i} /><span>{housePinName(board,a)} – {housePinName(board,b)}{shorted.includes(i) && <b className="wire-short-tag"> · {say('Short path','Zárlati út')}</b>}</span></Tool> :
           <span className="house-wire-row"><WireSwatch color={colors[i]} index={i} /><span>{housePinName(board,a)} – {housePinName(board,b)}</span></span>}
         {canEdit && <Tool action="unlink" value={i} aria-label={say('Remove wire','Vezeték bontása')+' '+(i+1)}>{say('Remove','Bontás')}</Tool>}
       </li>)}</ul> : <p>{say('There are no wires yet.','Még nincsenek vezetékek.')}</p>}

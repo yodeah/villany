@@ -2,7 +2,7 @@ import { twoLampReview } from '../data.js';
 import { flagCircuitReview } from '../review.jsx';
 import { number, save, say, state, tr } from '../state.js';
 import { assessLevel, callFinished, hasInsulationTester, houseCalls, isMeterLevel, meterHunts, meterLessons, repairFault } from './levels.js';
-import { houseEfficiency, isProtection, liveTerminals, settleProtection, isSwitchPart, readMeter, houseParts, houseRoom, houseStarter, lampLabels, predictionLevel, readHouseMeter, solveHouse } from './circuit.js';
+import { houseEfficiency, isProtection, liveTerminals, settleProtection, isSwitchPart, readMeter, houseParts, houseRoom, houseStarter, lampLabels, predictionLevel, readHouseMeter, shortWires, solveHouse } from './circuit.js';
 import { nearestWire, nextWireColor, pointAlong, routeWires, wireColorsFor } from './routing.js';
 import { activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseFuture, houseHints, houseHistory, housePoints, houseUI } from './model.js';
 
@@ -63,12 +63,19 @@ function drawHouseWires() {
     ctx.beginPath();
     points.forEach(([x,y],j) => j ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
   };
+  const shorted = new Set(shortWires(board));
   for (const i of order) {
     const points = drawnWires[i];
     if (!points.length) continue;
     const focused = i === focus, faded = focus !== null && focus !== undefined && !focused;
     ctx.globalAlpha = faded ? 0.22 : 1;
     trace(points);
+    if (shorted.has(i)) {
+      // Outline the wires that join + to − without a load, so the short is easy to find in any color scheme.
+      ctx.strokeStyle = '#d92d20';
+      ctx.lineWidth = focused ? 12 : 10;
+      ctx.stroke();
+    }
     ctx.strokeStyle = '#fffdf1';
     ctx.lineWidth = focused ? 8 : 6;
     ctx.stroke();

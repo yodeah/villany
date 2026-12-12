@@ -36,6 +36,7 @@
 .wire-swatch{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--wire);color:#fff;font-size:.72rem;font-weight:800;box-shadow:0 0 0 2px #fffef5,0 0 0 3px var(--wire)}
 .house-list .house-wire-row{display:flex;align-items:center;gap:.55rem;flex:1;justify-content:flex-start;text-align:left;border-color:transparent;background:transparent;min-height:40px}
 .house-list li.wire-focused{background:#eff4e9}
+.house-list li.wire-shorted .wire-swatch{box-shadow:0 0 0 2px #d92d20}.wire-short-tag{color:#b42318}
 .house-pin.wire-end::before{box-shadow:0 0 0 3px #fffef5,0 0 0 5px #20392d}
 .house-workspace,.house-workspace~*{overflow-anchor:none}
 .house-modes{display:grid;gap:.45rem;margin-bottom:.8rem}

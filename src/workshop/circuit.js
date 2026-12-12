@@ -322,27 +322,41 @@ function houseEfficiency(board,mode) {
   return ['hall','rooms','study'].includes(mode) && board.parts.length === 2*count+1 && board.wires.length <= 3*count;
 }
 
-function traceCircuit(board,lampId) {
-  if (board.disconnectedLamp === lampId) return {kind:'disconnected',steps:[]};
-  const result = solveHouse(board);
-  const a = houseTerm(lampId,0), b = houseTerm(lampId,1);
+// Directed steps along unbroken wires, closed switches and shorted parts, for tracing a path between terminals.
+function conductorRails(board) {
   const rails = board.wires.flatMap(([from,to],wire) => brokenWire(board,wire) ? [] : [{from,to,wire},{from:to,to:from,wire}]);
   for (const part of board.parts.filter(part => isSwitchPart(part) && !brokenPart(board,part.id))) {
     if (part.type !== 'changeover' && !part.closed) continue;
     const from = houseTerm(part.id,0), to = houseTerm(part.id,part.type === 'changeover' && part.closed ? 2 : 1);
     rails.push({from,to},{from:to,to:from});
   }
-  const route = (edges,start,end) => {
-    const visited = new Map([[start,null]]);
-    for (const node of visited.keys()) {
-      if (node === end) break;
-      for (const edge of edges) if (edge.from === node && !visited.has(edge.to)) visited.set(edge.to,edge);
-    }
-    if (!visited.has(end)) return null;
-    const steps = [];
-    for (let edge=visited.get(end);edge;edge=visited.get(edge.from)) steps.unshift(edge);
-    return steps;
-  };
+  for (const part of board.parts.filter(part => hasFault(board,'shorted',part.id))) {
+    rails.push({from:houseTerm(part.id,0),to:houseTerm(part.id,1)},{from:houseTerm(part.id,1),to:houseTerm(part.id,0)});
+  }
+  return rails;
+}
+// Shortest route from start to end over the given steps, or null.
+function route(edges,start,end) {
+  const visited = new Map([[start,null]]);
+  for (const node of visited.keys()) {
+    if (node === end) break;
+    for (const edge of edges) if (edge.from === node && !visited.has(edge.to)) visited.set(edge.to,edge);
+  }
+  if (!visited.has(end)) return null;
+  const steps = [];
+  for (let edge=visited.get(end);edge;edge=visited.get(edge.from)) steps.unshift(edge);
+  return steps;
+}
+// Indexes of the wires on one path that joins + to − without a load, or [] when there is no short circuit.
+function shortWires(board) {
+  if (!solveHouse(board).fault) return [];
+  return [...new Set((route(conductorRails(board),'0:0','0:1') || []).map(step => step.wire).filter(wire => wire !== undefined))];
+}
+function traceCircuit(board,lampId) {
+  if (board.disconnectedLamp === lampId) return {kind:'disconnected',steps:[]};
+  const result = solveHouse(board);
+  const a = houseTerm(lampId,0), b = houseTerm(lampId,1);
+  const rails = conductorRails(board);
   if (!board.on) return {kind:'power',steps:[]};
   if (result.fault) return {kind:'short',steps:route(rails,'0:0','0:1') || []};
   if (predictionLevel(result,lampId) !== 'off') {
@@ -393,4 +407,4 @@ function cleanBoard(board) {
   const next = Math.max(Number.isInteger(board.next) ? board.next : 0,...board.parts.map(part => part.id+1));
   return {...board,on:board.on !== false,next,wires};
 }
-export { assessHouse, cleanBoard, breakerAmps, findTrip, isProtection, leakAmps, liveTerminals, measureInsulation, readInsulation, settleProtection, brokenPart, brokenWire, houseEfficiency, houseParts, isSwitchPart, loadLevel, measureResistance, readMeter, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };
+export { assessHouse, cleanBoard, shortWires, breakerAmps, findTrip, isProtection, leakAmps, liveTerminals, measureInsulation, readInsulation, settleProtection, brokenPart, brokenWire, houseEfficiency, houseParts, isSwitchPart, loadLevel, measureResistance, readMeter, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };

@@ -153,3 +153,15 @@ test('tracing a lamp with a missing return wire reports a dark path', () => {
   assert.equal(trace.kind,'dark');
   assert.ok(trace.steps.length > 0);
 });
+
+test('shortWires finds the wires on a path from + to − without a load', async () => {
+  const { shortWires } = await import('../src/workshop/circuit.js');
+  const board = detectiveBoard(2);
+  assert.deepEqual(shortWires(board),[]);
+  board.parts.find(part => part.id === 3).closed = true;
+  const wires = shortWires(board);
+  assert.ok(wires.length > 0);
+  assert.ok(wires.includes(board.wires.findIndex(([a,b]) => a === '3:1' && b === '0:1')));
+  board.wires.splice(board.wires.findIndex(([a,b]) => a === '3:1' && b === '0:1'),1);
+  assert.deepEqual(shortWires(board),[]);
+});

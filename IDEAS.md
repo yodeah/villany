@@ -26,13 +26,15 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Let the skill check count toward progress | S | Medium | A learner who shows every concept in a lesson still has to pass its knowledge check before it counts. Offer a short "test out" quiz from the learning map, using the lesson questions the skill check didn't ask. |
 | Re-run the skill check on what changed | S | Low | After a learner passes lessons from the learning map, offer a short re-check of only those lessons to refresh the map instead of a full retake. |
 | Suggest the next challenge | S | Medium | After a design test passes, offer a button to the next unsolved mode, the way the home page offers the next lesson. |
-| Tap a drawn wire to select or remove it | M | Medium | Wires can only be removed from the Connections list. Tapping the wire on the plan is more direct, especially on a phone. Needs a hit test on the canvas, plus the existing list as the keyboard route. |
+| Drag a wire end to another terminal | M | Medium | Changing a connection means removing the wire and drawing a new one. With a wire highlighted, its two end rings could be dragged to a new terminal, reusing the existing pin drag code. |
+| Show the short-circuit path in "Each wire" colors | S | Medium | Wire colors now show identity, so a short circuit is only reported in the supply bar and message. Outlining the wires on the shorted path in red, or offering "Show the short" that highlights them, would point straight at the problem. |
 | Redo alongside undo | S | Low | Undo keeps 20 steps in `houseHistory`, but a step undone by mistake can't be restored. |
 
 ## New content
 
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
+| Household cable colors | S | Medium | A third wire color option using real cable colors (brown line, blue neutral, green and yellow earth) would link the workshop to the Household circuits lesson. Needs a rule for which wires count as line or neutral, such as the side of the supply they connect to. |
 | Two-way (staircase) switching challenge | L | High | Two switches controlling one lamp is a classic household circuit that the course doesn't cover yet. It needs a changeover switch part with three terminals (the solver assumes two-terminal switches), a design test over four switch positions, and a review question. |
 | Circuit breaker part and an overload challenge | L | High | The lessons cover breakers and RCDs, but the workshop has no protection device. A breaker that trips above a set current would tie the Protection lesson to hands-on practice, using the current the solver already computes. |
 | Draw review diagrams as SVG | M | Medium | The circuit questions in Smart review show text diagrams in `<pre>`, which are hard to read on phones and for screen readers. Drawing them with the same parts as the workshop makes the two look like one course. |
@@ -42,7 +44,7 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
-| Check saved boards when loading | S | High | [state.js:18](src/state.js:18) copies the saved house without checking each board. A wire to a part that no longer exists makes the wire drawing in [controller.js:219](src/workshop/controller.js:219) throw, and the workshop doesn't open. Drop invalid boards or wires and keep the rest. |
+| Check saved boards when loading | S | High | [state.js:18](src/state.js:18) copies the saved house without checking each board. The wire drawing now skips wires whose terminals are missing, but other workshop code still assumes every wire and part is valid. Drop invalid boards or wires and keep the rest. |
 | Keep unreadable progress instead of overwriting it | XS | Medium | If saved progress fails to parse, the next save replaces it. Copy the raw text to a backup key first so it can still be recovered. |
 | Export and import progress as a file | M | Medium | Progress lives only in one browser, so clearing site data or changing devices loses it. A download and upload in the reference page would fix that and still work offline. |
 | Tests for loading saved progress | S | Medium | Nothing tests the load-time checks: unknown pages, invalid review queues, older saves without `evidence`, or the workshop modes list. |
@@ -61,7 +63,6 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
 | Fix the hero heading for screen readers | XS | Low | `Electricity<br>from scratch` in [pages.js:15](src/pages.js:15) is read as "Electricityfrom scratch". Add a space before the `<br>`. |
-| Skip the redraw when Escape has nothing to clear | XS | Low | Escape on the workshop page always redraws the app and moves focus, even with nothing selected. |
 | Give the progress bar its full range | XS | Low | Add `aria-valuemin` and `aria-valuemax` to the progress bar in [App.jsx](src/App.jsx). |
 
 ## Done
@@ -70,3 +71,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | --- | --- |
 | Tests for every workshop mode, circuit tracing, and review scheduling | 3e71a71 |
 | Skill check with a learning map | 7bac36a |
+| Distinct wire colors and numbers, routing around parts, tap a wire to highlight or remove it, and Escape that skips empty redraws | see git log |

@@ -3,6 +3,7 @@ import { Markup } from '../Markup.jsx';
 import { head } from '../ui.js';
 import { label, number, say, state, tr } from '../state.js';
 import { houseParts, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, withHouseSwitches } from './circuit.js';
+import { voltageColors, wireColorsFor } from './routing.js';
 import { activeHallGuide, activeTrace, detectiveCases, displayedHouse, faultLabels, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseHints, houseHistory, houseModes, housePoints, houseTitle, houseUI } from './model.js';
 
 function switchPosition(closed) {
@@ -153,8 +154,9 @@ function HousePart({part,board,result,traceStep}) {
       const pin = houseTerm(id,i);
       const probe = houseUI.probes.indexOf(pin);
       const tracing = traceStep?.from === pin || traceStep?.to === pin;
+      const wireEnd = houseUI.wireFocus !== null && board.wires[houseUI.wireFocus]?.includes(pin);
       const marked = houseUI.first === pin || probe >= 0 || tracing;
-      const pinClasses = ['house-pin','pin-'+i,marked && 'marked',probe >= 0 && 'probe-'+probe,tracing && 'trace-pin'].filter(Boolean).join(' ');
+      const pinClasses = ['house-pin','pin-'+i,marked && 'marked',probe >= 0 && 'probe-'+probe,tracing && 'trace-pin',wireEnd && 'wire-end'].filter(Boolean).join(' ');
       return <button key={pin} type="button" className={pinClasses} id={'pin-'+pin} data-work="pin" data-value={pin}
         aria-pressed={marked} title={housePinName(board,pin)} aria-label={housePinName(board,pin)}>
         {type === 'source' ? ['+','−'][i] : activeHallGuide() ? ['A','B'][i] : ''}
@@ -265,8 +267,8 @@ function TwoLampDisconnectControl({board}) {
   </label>;
 }
 
-function Tool({action,value='',children,...props}) {
-  return <button type="button" className="house-tool" data-work={action} data-value={value} {...props}>{children}</button>;
+function Tool({action,value='',children,className='',...props}) {
+  return <button type="button" className={('house-tool '+className).trim()} data-work={action} data-value={value} {...props}>{children}</button>;
 }
 
 function FloorPlan({board,result,traceStep,hasPlacement}) {
@@ -327,6 +329,7 @@ function WorkshopBoard({board,result,guide,guideStep,mode,hasPlacement}) {
     </div>
     {mode === 'two-lamp' && <TwoLampDisconnectControl board={board} />}
     <FloorPlan board={board} result={result} traceStep={activeTrace(board)?.step} hasPlacement={hasPlacement} />
+    {!guide && <WireBar board={board} result={result} canEdit={!replay} />}
     {guideStep < 3 && <div className="house-board-foot">
       <p>{replay ? say('Orange outlines mark lamps whose actual result differed from the test goal.','Narancssárga keret jelöli azokat a lámpákat, amelyek működése eltért a tesztben elvárttól.') :
         guideStep > 0 && !houseUI.first ? say('Tap two terminals or drag between them to connect a wire.','A vezetékhez koppints két csatlakozási pontra, vagy húzd az egyiket a másikhoz.') : houseMessage(board,result)}</p>
@@ -336,12 +339,48 @@ function WorkshopBoard({board,result,guide,guideStep,mode,hasPlacement}) {
   </section>;
 }
 
-function Connections({board,canEdit}) {
+function WireSwatch({color,index}) {
+  return <span className="wire-swatch" style={{'--wire':color}} aria-hidden="true">{index+1}</span>;
+}
+
+function WireBar({board,result,canEdit}) {
+  const scheme = state.house.wireColors === 'voltage' ? 'voltage' : 'wire';
+  const colors = wireColorsFor(board,result,scheme);
+  const index = houseUI.wireFocus;
+  const wire = index === null ? null : board.wires[index];
+  return <div className="house-wire-bar">
+    {wire ? <div className="house-wire-focus" id="house-wire-focus" tabIndex={-1}>
+      <p><WireSwatch color={colors[index]} index={index} /><span><strong>{say('Wire','Vezeték')} {index+1}</strong> · {housePinName(board,wire[0])} – {housePinName(board,wire[1])}</span></p>
+      <div className="house-wire-actions">
+        {canEdit && <Tool action="unlink" value={index}>{say('Remove wire','Vezeték bontása')}</Tool>}
+        <Tool action="wire-focus" value="">{say('Done','Kész')}</Tool>
+      </div>
+    </div> : board.wires.length > 0 && <p className="small muted house-wire-tip">{say('Tap a wire to highlight it and see where it goes.','Koppints egy vezetékre, hogy kiemeld, és lásd, hová vezet.')}</p>}
+    {board.wires.length > 0 && <div className="house-wire-scheme" role="group" aria-label={say('Wire colors','Vezetékszínek')}>
+      <span className="small">{say('Colors','Színek')}</span>
+      <Tool action="wire-colors" value="wire" aria-pressed={scheme === 'wire'}>{say('Each wire','Vezetékenként')}</Tool>
+      <Tool action="wire-colors" value="voltage" aria-pressed={scheme === 'voltage'}>{say('Voltage','Feszültség')}</Tool>
+    </div>}
+    {scheme === 'voltage' && board.wires.length > 0 && <p className="small house-wire-legend">
+      <span style={{'--wire':voltageColors.positive}}>{say('+ side','+ oldal')}</span>
+      <span style={{'--wire':voltageColors.negative}}>{say('− side','− oldal')}</span>
+      <span style={{'--wire':voltageColors.none}}>{say('No supply','Nincs táp')}</span>
+      <span style={{'--wire':voltageColors.fault}}>{say('Short circuit','Rövidzárlat')}</span>
+    </p>}
+  </div>;
+}
+
+function Connections({board,result,canEdit}) {
+  const colors = wireColorsFor(board,result,state.house.wireColors);
   return <details className="panel reference house-list" id="house-wire-list" open={houseUI.showWires}>
     <summary>{say('Connections','Vezetékek')} ({board.wires.length})</summary>
     {board.wires.length ? <ul>{board.wires.map(([a,b],i) =>
-      <li key={a+'-'+b}><span>{housePinName(board,a)} – {housePinName(board,b)}</span>
-        {canEdit && <Tool action="unlink" value={i} aria-label={say('Remove wire','Vezeték bontása')+' '+(i+1)}>{say('Remove wire','Vezeték bontása')}</Tool>}
+      <li key={a+'-'+b} className={houseUI.wireFocus === i ? 'wire-focused' : undefined}>
+        {canEdit ? <Tool action="wire-focus" value={i} className="house-wire-row" aria-pressed={houseUI.wireFocus === i}
+          aria-label={say('Highlight wire','Vezeték kiemelése')+' '+(i+1)+': '+housePinName(board,a)+' – '+housePinName(board,b)}>
+          <WireSwatch color={colors[i]} index={i} /><span>{housePinName(board,a)} – {housePinName(board,b)}</span></Tool> :
+          <span className="house-wire-row"><WireSwatch color={colors[i]} index={i} /><span>{housePinName(board,a)} – {housePinName(board,b)}</span></span>}
+        {canEdit && <Tool action="unlink" value={i} aria-label={say('Remove wire','Vezeték bontása')+' '+(i+1)}>{say('Remove','Bontás')}</Tool>}
       </li>)}</ul> : <p>{say('There are no wires yet.','Még nincsenek vezetékek.')}</p>}
   </details>;
 }
@@ -390,7 +429,7 @@ function Workshop() {
       {!replay && !(guideStep > 0) && <PartsTray guide={guide} selected={selected} hasPlacement={hasPlacement} />}
       <WorkshopBoard board={board} result={result} guide={guide} guideStep={guideStep} mode={mode} hasPlacement={hasPlacement} />
     </div>
-    <Connections board={board} canEdit={!replay && !guide} />
+    <Connections board={board} result={result} canEdit={!replay && !guide} />
     <p className="house-model small muted">
       {say('This model uses a virtual 6 V DC supply and ideal parts. Crossed wires only connect at shared terminals. Use it to explore circuit behavior. Household wiring requires a qualified electrician.','A modell virtuális 6 V-os egyenfeszültségű tápegységet és ideális alkatrészeket használ. A kereszteződő vezetékek csak közös csatlakozási pontokon kapcsolódnak. A modell az áramkör működésének felfedezésére szolgál. A lakás vezetékezését bízd villanyszerelőre.')}
     </p>

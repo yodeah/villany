@@ -23,3 +23,18 @@
 @media(max-width:560px){.house-palette .house-tool .house-part-handle:first-child{width:100%;height:34px}.house-palette .house-tool{min-height:54px}.house-palette .small{font-size:.77rem;line-height:1.35}}
 .house-guide{padding:.55rem .7rem;background:#eef2e5;border-bottom:1px solid #bdcbb7;color:#233c30}.house-guide-head{display:flex;align-items:center;justify-content:space-between;gap:.45rem;margin-bottom:.25rem}.house-guide h3{font-size:1rem}.house-guide p{font-size:.88rem;line-height:1.4}.house-guide .house-tool{min-height:44px}.house-guide .toolbar{margin-top:.45rem;gap:.3rem}.house-guide .house-guide-hint{margin-top:.35rem;padding:.35rem .5rem;background:#fff3dd;border-radius:5px}.house-guide-workspace:not(.house-guide-placement){grid-template-columns:minmax(0,1fr)}.house-guide-workspace:not(.house-guide-placement) .house-board-wrap{grid-row:1;scroll-margin-top:.65rem}.house-guide-workspace .house-pin::before{width:17px;height:17px}
 .house-disconnect{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.4rem .7rem;background:#eef2e5;color:#233c30;font-size:.86rem;font-weight:700}.house-disconnect select{min-height:44px;min-width:0;max-width:100%;padding:.35rem;background:#fffefa;border:1px solid #90a28f;border-radius:6px;color:var(--ink);font:inherit}.house-part.part-disconnected{border-style:dashed;background:#e6ebe2}
+.house-wire-bar{display:grid;gap:.45rem;padding:.6rem .75rem;border-top:1px solid var(--line);background:#fbfaf0}
+.house-wire-tip{margin:0}
+.house-wire-focus{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.house-wire-focus p{display:flex;align-items:center;gap:.5rem;margin:0;font-size:.9rem}
+.house-wire-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+.house-wire-scheme{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.house-wire-scheme .house-tool{min-height:36px;padding:.3rem .65rem}
+.house-wire-legend{display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin:0}
+.house-wire-legend span{display:inline-flex;align-items:center;gap:.35rem}
+.house-wire-legend span::before{content:"";width:18px;height:4px;border-radius:2px;background:var(--wire)}
+.wire-swatch{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--wire);color:#fff;font-size:.72rem;font-weight:800;box-shadow:0 0 0 2px #fffef5,0 0 0 3px var(--wire)}
+.house-list .house-wire-row{display:flex;align-items:center;gap:.55rem;flex:1;justify-content:flex-start;text-align:left;border-color:transparent;background:transparent;min-height:40px}
+.house-list li.wire-focused{background:#eff4e9}
+.house-pin.wire-end::before{box-shadow:0 0 0 3px #fffef5,0 0 0 5px #20392d}
+.house-workspace,.house-workspace~*{overflow-anchor:none}

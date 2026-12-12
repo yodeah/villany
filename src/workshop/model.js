@@ -37,7 +37,7 @@ const houseModes = {
   }
 };
 
-const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false,disconnectedLamp:null};
+const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false,disconnectedLamp:null,wireFocus:null};
 const houseHistory = {};
 const hallGuideSteps = [
   pair('Place a lamp in the hall.','Helyezz lámpát az előszobába.'),

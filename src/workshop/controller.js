@@ -2,9 +2,11 @@ import { twoLampReview } from '../data.js';
 import { flagCircuitReview } from '../review.jsx';
 import { number, save, say, state, tr } from '../state.js';
 import { assessHouse, houseEfficiency, houseParts, houseRoom, houseStarter, lampLabels, predictionLevel, readHouseMeter, solveHouse } from './circuit.js';
+import { nearestWire, nextWireColor, pointAlong, routeWires, wireColorsFor } from './routing.js';
 import { activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseHints, houseHistory, housePoints, houseUI } from './model.js';
 
 let houseObserver;
+let drawnWires = [];
 let refreshCourse;
 
 function connectWorkshopView(refresh) {
@@ -27,38 +29,85 @@ function drawHouseWires() {
   ctx.lineJoin = 'round';
   const board = displayedHouse(), result = solveHouse(board);
   const tracedWire = activeTrace(board)?.step?.wire;
-  board.wires.forEach(([a,b],i) => {
-    const points = [a,b].map(pin => {
-      const box = document.getElementById('pin-'+pin).getBoundingClientRect();
-      return [box.x+box.width/2-rect.x,box.y+box.height/2-rect.y];
-    });
-    const [[ax,ay],[bx,by]] = points;
-    const height = Math.abs(ay-by);
-    const middle = Math.max(7,Math.min(rect.width-7,(ax+bx)/2+(i%5-2)*6));
+  const focus = tracedWire ?? houseUI.wireFocus;
+  const relative = box => ({left:box.left-rect.left,top:box.top-rect.top,right:box.right-rect.left,bottom:box.bottom-rect.top});
+  const grow = (box,by) => ({left:box.left-by,top:box.top-by,right:box.right+by,bottom:box.bottom+by});
+  const obstacles = [], soft = [];
+  for (const part of plan.querySelectorAll('.house-part')) {
+    obstacles.push(grow(relative(part.getBoundingClientRect()),2));
+    const grip = part.querySelector('.part-grip');
+    if (grip) obstacles.push(relative(grip.getBoundingClientRect()));
+    const label = part.querySelector('.part-label');
+    if (label) soft.push(grow(relative(label.getBoundingClientRect()),1));
+  }
+  const terminal = pin => {
+    const element = document.getElementById('pin-'+pin);
+    if (!element) return null;
+    const box = element.getBoundingClientRect();
+    const junction = element.closest('.type-junction');
+    return {x:box.left+box.width/2-rect.left,y:box.top+box.height/2-rect.top,
+      dx:junction ? 0 : pin.endsWith(':0') ? -1 : 1,dy:junction ? -1 : 0};
+  };
+  const ends = board.wires.map(([a,b]) => ({a:terminal(a),b:terminal(b)}));
+  const valid = ends.map(end => Boolean(end.a && end.b));
+  const routes = routeWires({width:rect.width,height:rect.height,cell:rect.width < 500 ? 7 : 8,obstacles,soft,
+    wires:ends.filter((_,i) => valid[i])});
+  drawnWires = ends.map(() => []);
+  valid.forEach((ok,i) => { if (ok) drawnWires[i] = routes.shift(); });
+  const colors = wireColorsFor(board,result,state.house.wireColors);
+  const order = board.wires.map((_,i) => i).filter(i => i !== focus);
+  if (focus !== null && focus !== undefined && drawnWires[focus]?.length) order.push(focus);
+  const trace = points => {
     ctx.beginPath();
-    ctx.moveTo(ax,ay);
-    if (height < 14) {
-      const lane = Math.min(rect.height-8,Math.max(8,ay+23+(i%4)*6));
-      const edgeA = ax+(a.endsWith(':0') ? -8 : 8);
-      const edgeB = bx+(b.endsWith(':0') ? -8 : 8);
-      ctx.lineTo(edgeA,ay);
-      ctx.lineTo(edgeA,lane);
-      ctx.lineTo(edgeB,lane);
-      ctx.lineTo(edgeB,by);
-    } else {
-      ctx.lineTo(middle,ay);
-      ctx.lineTo(middle,by);
-    }
-    ctx.lineTo(bx,by);
+    points.forEach(([x,y],j) => j ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  };
+  for (const i of order) {
+    const points = drawnWires[i];
+    if (!points.length) continue;
+    const focused = i === focus, faded = focus !== null && focus !== undefined && !focused;
+    ctx.globalAlpha = faded ? 0.22 : 1;
+    trace(points);
     ctx.strokeStyle = '#fffdf1';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = focused ? 8 : 6;
     ctx.stroke();
-    const potential = result.pins.get(a);
-    ctx.strokeStyle = i === tracedWire ? '#543bd1' : result.fault ? '#ab4c38' : potential === undefined || !board.on ? '#87918a' :
-      potential > 0.001 ? '#9c601c' : '#336b74';
-    ctx.lineWidth = i === tracedWire ? 5 : 2.6;
+    ctx.strokeStyle = tracedWire === i ? '#543bd1' : colors[i];
+    ctx.lineWidth = focused ? 4.5 : 3;
     ctx.stroke();
-  });
+  }
+  ctx.globalAlpha = 1;
+  // Number each wire to match the Connections list, nudging labels apart when they would touch.
+  const placed = [];
+  ctx.font = '700 10px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const i of order) {
+    const points = drawnWires[i];
+    if (points.length < 2) continue;
+    const faded = focus !== null && focus !== undefined && i !== focus;
+    let spot = pointAlong(points,0.5);
+    for (const fraction of [0.5,0.35,0.65,0.22,0.78]) {
+      const candidate = pointAlong(points,fraction);
+      if (!placed.some(([x,y]) => Math.hypot(x-candidate[0],y-candidate[1]) < 17)) { spot = candidate; break; }
+    }
+    placed.push(spot);
+    ctx.globalAlpha = faded ? 0.3 : 1;
+    ctx.beginPath();
+    ctx.arc(spot[0],spot[1],7.5,0,Math.PI*2);
+    ctx.fillStyle = tracedWire === i ? '#543bd1' : colors[i];
+    ctx.fill();
+    ctx.strokeStyle = '#fffdf1';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(String(i+1),spot[0],spot[1]+0.5);
+  }
+  ctx.globalAlpha = 1;
+}
+function houseWireAt(clientX,clientY) {
+  const plan = document.getElementById('house-plan');
+  if (!plan || !drawnWires.length) return null;
+  const rect = plan.getBoundingClientRect();
+  return nearestWire(drawnWires,clientX-rect.left,clientY-rect.top);
 }
 function observeHouse() {
   houseObserver?.disconnect();
@@ -81,7 +130,7 @@ function houseAnnounce(en,hu) {
   if (region) region.textContent = say(en,hu);
 }
 function clearHouseSelection() {
-  Object.assign(houseUI,{add:null,move:null,first:null,probes:[]});
+  Object.assign(houseUI,{add:null,move:null,first:null,probes:[],wireFocus:null});
 }
 function showHallGuide(focus,hint) {
   const guide = activeHallGuide();
@@ -136,7 +185,7 @@ function editHouse(edit,focus = '',renderNow = true) {
     if (history.length > 20) history.shift();
   }
   edit(board);
-  Object.assign(houseUI,{check:null,replay:false,prediction:null,trace:null,hintSteps:0});
+  Object.assign(houseUI,{check:null,replay:false,prediction:null,trace:null,hintSteps:0,wireFocus:null});
   save();
   if (renderNow) updateHouse(focus);
 }
@@ -212,7 +261,7 @@ function selectHousePin(pin) {
     if (houseUI.first) houseAnnounce('Choose the other terminal.','Válaszd ki a másik csatlakozási pontot.');
   }
 }
-function houseAction(action,value) {
+function houseAction(action,value,origin = '') {
   const mode = state.house.mode;
   const id = Number(value);
   const focus = `[data-work="${action}"][data-value="${value}"]`;
@@ -295,7 +344,26 @@ function houseAction(action,value) {
     }
     if (!['pin','select'].includes(action) && !(step === 0 && ['add','place'].includes(action))) return;
   }
+  if (action === 'wire-colors') {
+    state.house.wireColors = value === 'voltage' ? 'voltage' : 'wire';
+    save();
+    updateHouse(focus);
+    return;
+  }
   if (houseUI.replay && !['mode','test','hint','replay'].includes(action)) return;
+  if (action === 'wire-focus') {
+    const index = value === '' || value === undefined ? null : Number(value);
+    const wire = index === null ? null : board.wires[index];
+    houseUI.wireFocus = !wire || houseUI.wireFocus === index ? null : index;
+    houseUI.first = null;
+    updateHouse(origin === 'plan' ? (houseUI.wireFocus === null ? '' : 'house-wire-focus') :
+      houseUI.wireFocus === null && value === '' ? 'house-board' : focus);
+    if (houseUI.wireFocus !== null) {
+      const names = wire.map(pin => document.getElementById('pin-'+pin)?.getAttribute('aria-label') || pin).join(' – ');
+      houseAnnounce(`Wire ${index+1}: ${names}`,`${index+1}. vezeték: ${names}`);
+    }
+    return;
+  }
   if (action === 'predict-start') {
     const switches = board.parts.filter(part => part.type === 'switch');
     const chosen = switches.find(part => part.id === houseUI.selected) || switches[0];
@@ -397,8 +465,10 @@ function houseAction(action,value) {
     },'[data-work="undo"]');
     return;
   } else if (action === 'unlink') {
-    houseUI.showWires = true;
-    editHouse(current => current.wires.splice(id,1),'#house-wire-list summary');
+    const fromPlan = houseUI.wireFocus === id && !document.activeElement?.closest('#house-wire-list');
+    if (!fromPlan) houseUI.showWires = true;
+    editHouse(current => current.wires.splice(id,1),fromPlan ? 'house-board' : '#house-wire-list summary');
+    houseAnnounce('Wire removed.','Vezeték bontva.');
     return;
   } else if (action === 'example') {
     const example = houseStarter('example');
@@ -526,6 +596,7 @@ document.addEventListener('pointermove',event => {
     if (work === 'pin') {
       drag.wire = document.createElement('div');
       drag.wire.className = 'house-drag-wire';
+      if (state.house.wireColors !== 'voltage') drag.wire.style.background = nextWireColor(currentHouse().wires);
       document.body.appendChild(drag.wire);
     } else plan.classList.add('show-slots');
     if (drag.touch) drag.frame = requestAnimationFrame(() => scrollDuringHouseDrag(drag));
@@ -580,6 +651,11 @@ document.addEventListener('click',event => {
   if (state.page !== 'house') return;
   const control = event.target.closest('[data-work]');
   if (control) houseAction(control.dataset.work,control.dataset.value);
+  else if (event.target.closest('#house-plan') && !houseUI.replay && !activeHallGuide()) {
+    const hit = houseWireAt(event.clientX,event.clientY);
+    if (hit !== null) houseAction('wire-focus',String(hit),'plan');
+    else if (houseUI.wireFocus !== null) houseAction('wire-focus','','plan');
+  }
 },true);
 document.addEventListener('toggle',event => {
   if (event.target.id === 'house-wire-list' && event.target.isConnected) houseUI.showWires = event.target.open;
@@ -608,6 +684,8 @@ document.addEventListener('change',event => {
 document.addEventListener('keydown',event => {
   if (state.page !== 'house' || event.key !== 'Escape') return;
   if (houseUI.replay) return houseAction('replay','');
+  if (houseUI.wireFocus !== null) return houseAction('wire-focus','');
+  if (!houseDrag && !houseUI.add && houseUI.move === null && !houseUI.first && !houseUI.probes.length) return;
   stopHouseDrag();
   clearHouseSelection();
   updateHouse('[data-work="wire"]');

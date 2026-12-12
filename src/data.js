@@ -234,6 +234,33 @@ const twoLampReview = {
     'Modellvasút · jelenlegi bekötés\n+ → kapcsoló → peronlámpa foglalata → jelzőlámpa → −')
 };
 registerQuestions('two-lamp-review',[twoLampReview],['topology']);
+// Questions about what the workshop levels teach: two-way and master switches, meter readings, and the RCD test button.
+const workshopReviewItems = [
+  ['topology',{...question(
+    pair('Two-way switches at the top and bottom of the stairs control one light. The light is on. What happens when you flip either switch?','A lépcső tetején és alján egy-egy váltókapcsoló vezérli ugyanazt a lámpát. A lámpa ég. Mi történik, ha bármelyik kapcsolót átváltod?'),
+    pair(['It goes off, and flipping either switch again turns it back on','It goes off only if you flip the downstairs switch','Nothing changes until both switches are flipped'],
+      ['Kialszik, és bármelyik kapcsoló újbóli átváltása visszakapcsolja','Csak akkor alszik ki, ha a lenti kapcsolót váltod át','Semmi sem változik, amíg mindkét kapcsolót át nem váltod']),0,
+    pair('Each two-way switch chooses which strapper wire carries the current. Changing either one breaks or completes the path.','Mindkét váltókapcsoló azt választja ki, melyik összekötő vezetéken folyik az áram. Bármelyik átváltása megszakítja vagy zárja az áramutat.')),
+    diagram:pair('+ → switch 1 C → strappers L1 and L2 → switch 2 C → lamp → −','+ → 1. kapcsoló C → L1 és L2 összekötő → 2. kapcsoló C → lámpa → −')}],
+  ['topology',{...question(
+    pair('A master switch feeds two room switches. The master is open and both room switches are closed. Which lamps shine?','Egy főkapcsoló két helyiségkapcsolót táplál. A főkapcsoló nyitva van, mindkét helyiségkapcsoló zárva. Melyik lámpa világít?'),
+    pair(['Both lamps','Neither lamp','Only the lamp closest to the supply'],['Mindkét lámpa','Egyik sem','Csak a táphoz legközelebbi lámpa']),1,
+    pair('The master switch is in series with both branches, so opening it breaks every path whatever the room switches do.','A főkapcsoló mindkét ággal sorba van kötve, ezért nyitva minden áramutat megszakít, bárhogy állnak a helyiségkapcsolók.')),
+    diagram:pair('+ → master → switch A → lamp A → −\n+ → master → switch B → lamp B → −\nMaster open · A and B closed','+ → főkapcsoló → A kapcsoló → A lámpa → −\n+ → főkapcsoló → B kapcsoló → B lámpa → −\nFőkapcsoló nyitva · A és B zárva')}],
+  ['fault-patterns',question(
+    pair('With the power off, your meter on ohms shows OL across a lamp. What does that tell you?','Kikapcsolt áramnál az ellenállásmérésre állított műszer OL-t mutat egy lámpa két pontja között. Mit jelent ez?'),
+    pair(['The lamp is open: there is no path through it','The lamp is short-circuited','The lamp is working normally at 0 Ω'],['A lámpa szakadt: nincs rajta át áramút','A lámpa rövidre van zárva','A lámpa rendben van, 0 Ω-mal']),0,
+    pair('OL means the resistance is too high to measure, so there is no path. A working lamp shows a resistance, 12 Ω in the workshop model.','Az OL azt jelenti, hogy az ellenállás túl nagy a méréshez, vagyis nincs áramút. Egy működő lámpa mérhető ellenállást mutat, a műhely modelljében 12 Ω-ot.'))],
+  ['verification',question(
+    pair('With the power off, your meter beeps and shows 0 Ω between the two ends of a wire. What does that mean?','Kikapcsolt áramnál a műszer sípol, és 0 Ω-ot mutat egy vezeték két vége között. Mit jelent ez?'),
+    pair(['The wire is broken','The wire is continuous: a conductor joins its ends','The wire is still live'],['A vezeték szakadt','A vezeték folytonos: a két végét vezető köti össze','A vezeték még feszültség alatt van']),1,
+    pair('A beep near 0 Ω means continuity. Resistance readings only make sense with the power off.','A sípolás közel 0 Ω mellett folytonosságot jelez. Az ellenállásmérés csak kikapcsolt áramnál ad értelmes eredményt.'))],
+  ['rcd',question(
+    pair('What is the T button on an RCD for?','Mire való a FI relén lévő T gomb?'),
+    pair(['Checking that it trips: press it every few months, then reset it','Turning the power back on after a trip','Testing the bulbs on that circuit'],['Annak ellenőrzésére, hogy leold-e: néhány havonta nyomd meg, majd kapcsold vissza','Leoldás után az áram visszakapcsolására','Az áramkör izzóinak tesztelésére']),0,
+    pair('The test button creates a small, deliberate leak. If the RCD does not trip, have an electrician check it.','A tesztgomb kis, szándékos szivárgást hoz létre. Ha a FI relé ilyenkor nem old le, ellenőriztesd villanyszerelővel.'))]
+];
+registerQuestions('workshop-review',workshopReviewItems.map(([,item]) => item),workshopReviewItems.map(([concept]) => concept));
 const labInfo = {
   ohm: [pair("Ohm’s law", "Ohm törvénye"), pair("Move both sliders to see how a virtual resistor responds to different voltages and resistances.", "Mozgasd a két csúszkát, és figyeld meg, hogyan reagál a virtuális ellenállás különböző feszültség- és ellenállásértékekre.")],
   circuit: [pair("Circuit bench", "Áramköri gyakorló"), pair("Open and close each switch. Compare the same settings in series and parallel.", "Nyisd és zárd a két kapcsolót. Hasonlítsd össze ugyanazokat a beállításokat soros és párhuzamos kapcsolásban.")],

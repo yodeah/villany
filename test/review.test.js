@@ -44,3 +44,14 @@ test('a miss or a hinted answer resets the streak and makes the question due now
   assert.equal(state.evidence[item.id].streak,1);
   assert.equal(state.evidence[item.id].due,now+4*day);
 });
+
+test('workshop review questions are in the bank with both languages and three options', () => {
+  const items = [...questionBank.values()].filter(entry => entry.id.startsWith('workshop-review:'));
+  assert.equal(items.length,5);
+  for (const entry of items) {
+    assert.ok(entry.concept);
+    assert.equal(entry.options.en.length,3);
+    assert.equal(entry.options.hu.length,3);
+    assert.ok(entry.prompt.hu && entry.why.hu);
+  }
+});

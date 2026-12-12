@@ -13,7 +13,7 @@ function home() {
   const target = nextLesson < 0 ? 'final' : 'lesson-' + nextLesson;
   const action = finished() ? label('completed') : nextLesson === 0 && !state.drafts['lesson-0'] ? label('start') : label('resume');
   return `<section class="hero"><div class="hero-copy"><div class="eyebrow">${say("Home electricity course","Háztartási villamosság")}</div>
-    <h1>${say("Electricity<br>from scratch","Villamosság az alapoktól")}</h1>
+    <h1>${say("Electricity <br>from scratch","Villamosság az alapoktól")}</h1>
     <p>${say("Learn how electricity works at home, practice in virtual circuits, and test what you know.","Ismerd meg az otthoni villamosságot, gyakorolj virtuális áramkörökön, és tedd próbára a tudásod.")}</p>
     ${button(target,action)}<div class="house-home">${button('house',houseTitle(),true)}</div></div>
     <div class="hero-art" aria-hidden="true"><div class="art-frame"><div class="art-bulb">ϟ</div><i class="terminal"></i><i class="terminal"></i><i class="terminal"></i><i class="terminal"></i><span class="art-label volts">ΔV</span><span class="art-label ohms">Ω</span></div></div>

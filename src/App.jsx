@@ -49,7 +49,7 @@ function CourseNav() {
     </nav>
     <div className="progress-box">
       <div className="progress-line"><span>{label('progress')}</span><span>{progress}%</span></div>
-      <div className="track" role="progressbar" aria-label={label('progress')} aria-valuenow={progress}>
+      <div className="track" role="progressbar" aria-label={label('progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
         <div className="fill" style={{width:progress+'%'}} />
       </div>
       <p>{say(`${lessonsPassed()} of ${lessons.length} lessons passed`,`${lessonsPassed()} / ${lessons.length} lecke teljesítve`)}</p>

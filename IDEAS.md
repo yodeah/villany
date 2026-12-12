@@ -61,6 +61,23 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Bigger terminal targets on phones | S | High | Terminals are 24 px across at 375 px, half the usual 44 px touch target, and a slightly-off tap on a phone misses them. An invisible larger hit area around each `.house-pin`, or snapping a tap to the nearest terminal like `houseDropPin` does for drags, would make tap-to-connect reliable. |
 | Keep the sticky parts tray off the board | S | Medium | On a phone the sticky Parts & tools tray covers the top row of the floor plan after placing a part, hiding the supply and an RCD's T button until you scroll. Collapse the tray to one row while the board is in view, or scroll the placed part into the visible area. |
 
+## Trade track
+
+| Idea | Tokens | Impact | Why |
+| --- | --- | --- | --- |
+| Exam mock: timed mixed test across all trade modules | M | High | The Villanyszerelő exam has a written or interactive part of about 90 minutes. A 20-question timed mock drawn from every module, with a score breakdown by topic, would show readiness and point at weak modules. The questions are already in `questionBank` with a `module` field. |
+| More questions per module, with numeric answers | M | High | Each module has three multiple-choice questions, so Smart review soon runs dry. Six to ten each, including typed calculations (Zs, voltage drop, kWh cost), would make spaced review useful. `NumberChallenge` in `src/trade/shared.jsx` already parses typed numbers. |
+| Intermediate switching and staircase timers | M | High | Corridor and staircase lighting with intermediate (crossover) switches and a timer relay is standard practical-exam material. Add a crossover part to the workshop in `src/workshop/circuit.js`, plus a module. |
+| Star-delta starter simulation | M | Medium | The motors module explains star-delta starting but has no lab. A timed changeover from K2 (star) to K3 (delta) with interlocks, extending `ContactorLab` in `src/trade/labs.jsx`, would cover the next control circuit learners meet. |
+| Reverse (forward/reverse) motor control with interlock | M | Medium | The other classic control exercise. Teaches electrical interlocking: two contactors that must never close together. |
+| Cable sizing with correction factors | M | Medium | `capacity` in `src/trade/calc.js` is one installation method. Adding grouping and ambient-temperature factors and installation methods (in insulation, in conduit, buried) would match real design tables. |
+| Plan-reading game: count materials from an installation plan | M | Medium | Show a small floor plan with IEC symbols and ask for the bill of materials (sockets, switches, cable cores). Builds on the symbol set in `src/trade/games.jsx`. |
+| Daily goal and weekly XP chart on the hub | S | Medium | The hub shows XP and a streak but no daily target. A small "today" goal and a 7-day bar chart from `state.trade.days` would make the streak feel rewarding. Needs XP per day, not just practice days. |
+| Earthing system lab: RCD trip-time measurement | S | Medium | The loop lab says TT needs an RCD but never measures one. Add a simulated RCD tester (½×, 1×, 5× IΔn) with the expected no-trip, ≤300 ms and ≤40 ms results. |
+| Single-phase power with power factor | S | Medium | The track uses P = U × I throughout. Motors and LED drivers have a power factor; a small lab with P, Q, S and cos φ would bridge to three-phase power P = √3 × U × I × cos φ. |
+| Hungarian regulations overview | S | Medium | Short reference module on who may do what (MEKH, the network operator's rules, the 40/2017 NGM decree, MSZ HD 60364), with links. Needs careful sourcing. |
+| Trade track in the skill check | S | Low | The skill check only covers the eight home lessons. A second stage for learners who pass it could place them in the trade track. |
+
 ## Done
 
 | Idea | Commit |
@@ -77,3 +94,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | RCD test button that trips it on purpose and explains testing every few months | 9db6e0a |
 | Smart review questions on two-way and master switches, OL and 0 Ω readings, and the RCD test | 3271f74 |
 | Test that inline `say()` and `pair()` texts have a Hungarian translation | b58550d |
+| Trade track: nine interactive modules (mains AC, three-phase, core colours, symbols, cable sizing, breaker curves, earthing and fault loops, safe isolation and test order, contactor control), XP, levels, streaks and a 60-second speed drill | a39563e |

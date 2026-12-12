@@ -369,4 +369,28 @@ function traceCircuit(board,lampId) {
   return {kind:'dark',steps:routes.sort((left,right) => right.length-left.length)[0] || []};
 }
 
-export { assessHouse, breakerAmps, findTrip, isProtection, leakAmps, liveTerminals, measureInsulation, readInsulation, settleProtection, brokenPart, brokenWire, houseEfficiency, houseParts, isSwitchPart, loadLevel, measureResistance, readMeter, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };
+// Checks a board loaded from saved progress. Returns a usable board, dropping wires that point at missing
+// terminals, or null when the parts themselves can't be trusted. Boards with faults keep their wire numbering,
+// so any bad wire there drops the whole board.
+function cleanBoard(board) {
+  if (!board || typeof board !== 'object' || !Array.isArray(board.parts) || !Array.isArray(board.wires)) return null;
+  const ids = new Set(), slots = new Set();
+  for (const part of board.parts) {
+    if (!part || !Object.hasOwn(houseParts,part.type) || !Number.isInteger(part.id) || part.id < 0 || ids.has(part.id)) return null;
+    if (!Number.isInteger(part.slot) || part.slot < 0 || part.slot > 15 || slots.has(part.slot)) return null;
+    ids.add(part.id);
+    slots.add(part.slot);
+  }
+  if (board.parts.filter(part => part.type === 'source').length !== 1) return null;
+  const pinOk = pin => {
+    if (typeof pin !== 'string' || !/^\d+:\d+$/.test(pin)) return false;
+    const [id,index] = pin.split(':').map(Number);
+    const part = board.parts.find(item => item.id === id);
+    return Boolean(part) && index < houseParts[part.type].pins;
+  };
+  const wires = board.wires.filter(wire => Array.isArray(wire) && wire.length === 2 && wire[0] !== wire[1] && wire.every(pinOk));
+  if (wires.length !== board.wires.length && board.faults) return null;
+  const next = Math.max(Number.isInteger(board.next) ? board.next : 0,...board.parts.map(part => part.id+1));
+  return {...board,on:board.on !== false,next,wires};
+}
+export { assessHouse, cleanBoard, breakerAmps, findTrip, isProtection, leakAmps, liveTerminals, measureInsulation, readInsulation, settleProtection, brokenPart, brokenWire, houseEfficiency, houseParts, isSwitchPart, loadLevel, measureResistance, readMeter, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };

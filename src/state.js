@@ -1,5 +1,6 @@
 import { casebook, exam, labInfo, lessons, questionBank, words } from './data.js';
 import { validSkillCheck } from './skills.js';
+import { cleanBoard } from './workshop/circuit.js';
 import { levelModeIds } from './workshop/levels.js';
 
 const reviewIntervals = [1,3,7,14,30];
@@ -7,23 +8,53 @@ const storeKey = 'current-school.progress.v1';
 const routes = ['home','skills','house','review','concepts','cases',...casebook.map(entry => entry.id), ...lessons.map((_, i) => 'lesson-' + i), 'labs', ...Object.keys(labInfo), 'final', 'reference'];
 let storageAvailable = true;
 let state = {language:'en', page:'home', scores:{}, drafts:{}, results:{}, evidence:{}, caseProgress:{}, labGoals:{}, skillCheck:{answers:{},done:false,started:false}, reviewSession:null, house:{mode:'hall',boards:{},solved:{},practice:{},compare:[true,true],ticket:0,diagnoses:{},meterNotes:{},efficient:{},meterTasks:{},hunts:{},calls:{}}};
-try {
-  const stored = JSON.parse(localStorage.getItem(storeKey) || '{}') || {};
+// Copies what can be trusted from saved progress into state and drops the rest.
+function restoreProgress(stored) {
+  if (!stored || typeof stored !== 'object') return;
   state.language = stored.language === 'hu' ? 'hu' : 'en';
   state.page = routes.includes(stored.page) ? stored.page : 'home';
   for (const key of ['scores','drafts','results','evidence','caseProgress','labGoals']) {
-    if (stored[key] && typeof stored[key] === 'object') state[key] = stored[key];
+    if (stored[key] && typeof stored[key] === 'object' && !Array.isArray(stored[key])) state[key] = stored[key];
   }
   state.skillCheck = validSkillCheck(stored.skillCheck) || state.skillCheck;
   if (stored.reviewSession && Array.isArray(stored.reviewSession.queue) && stored.reviewSession.queue.every(id => questionBank.has(id))) {
     state.reviewSession = stored.reviewSession;
   }
-  if (stored.house && levelModeIds.includes(stored.house.mode) && stored.house.boards && stored.house.solved) {
-    Object.assign(state.house,stored.house);
+  const house = stored.house;
+  if (house && typeof house === 'object' && levelModeIds.includes(house.mode) && house.boards && typeof house.boards === 'object' &&
+      house.solved && typeof house.solved === 'object') {
+    const boards = {};
+    for (const [key,board] of Object.entries(house.boards)) {
+      const valid = (levelModeIds.includes(key) || /^detective-[0-2]$/.test(key)) && cleanBoard(board);
+      if (valid) boards[key] = valid;
+    }
+    const restored = {...house,boards};
+    for (const key of Object.keys(state.house)) {
+      const fallback = state.house[key];
+      if (fallback && typeof fallback === 'object' && (!restored[key] || typeof restored[key] !== 'object' || Array.isArray(restored[key]) !== Array.isArray(fallback))) {
+        restored[key] = fallback;
+      }
+    }
+    if (restored.hallGuide?.board) {
+      const guideBoard = cleanBoard(restored.hallGuide.board);
+      if (guideBoard) restored.hallGuide.board = guideBoard;
+      else restored.hallGuide = {status:'complete'};
+    }
+    Object.assign(state.house,restored);
   }
   if (!stored.evidence) importQuizEvidence();
-} catch (error) {
-  if (!(error instanceof SyntaxError)) storageAvailable = false;
+}
+try {
+  const raw = localStorage.getItem(storeKey);
+  try {
+    restoreProgress(JSON.parse(raw || '{}'));
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    // Keep progress we couldn't read so it can be recovered, instead of letting the next save overwrite it.
+    localStorage.setItem(storeKey+'.unreadable',raw);
+  }
+} catch {
+  storageAvailable = false;
 }
 function save() {
   try { localStorage.setItem(storeKey, JSON.stringify(state)); storageAvailable = true; }
@@ -65,4 +96,4 @@ function recordAnswer(item, correct, assisted = false, now = Date.now()) {
   };
 }
 
-export { finished, label, lessonsPassed, number, passed, percent, recordAnswer, save, say, state, storageAvailable, tr };
+export { finished, restoreProgress, label, lessonsPassed, number, passed, percent, recordAnswer, save, say, state, storageAvailable, tr };

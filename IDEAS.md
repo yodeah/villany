@@ -78,4 +78,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Skill check with a learning map | 7bac36a |
 | Distinct wire colors and numbers, routing around parts, tap a wire to highlight or remove it, and Escape that skips empty redraws | b5f212e |
 | Workshop levels in Beginner, Intermediate and Pro tiers, two-way switching, a master switch, repair levels, and a Multimeter lab with volt and ohm lessons and fault hunts | 3036080 |
-| Pro++ house calls with a consumer unit: circuit breakers and an RCD that trip, an insulation tester, safe isolation checks, and five fault-finding jobs | HASH |
+| Pro++ house calls with a consumer unit: circuit breakers and an RCD that trip, an insulation tester, safe isolation checks, and five fault-finding jobs | ec81aa7 |

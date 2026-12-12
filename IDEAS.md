@@ -71,4 +71,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | --- | --- |
 | Tests for every workshop mode, circuit tracing, and review scheduling | 3e71a71 |
 | Skill check with a learning map | 7bac36a |
-| Distinct wire colors and numbers, routing around parts, tap a wire to highlight or remove it, and Escape that skips empty redraws | see git log |
+| Distinct wire colors and numbers, routing around parts, tap a wire to highlight or remove it, and Escape that skips empty redraws | b5f212e |

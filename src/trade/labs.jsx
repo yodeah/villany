@@ -376,4 +376,4 @@ function ContactorLab({solved}) {
   </section>;
 }
 
-export { BreakerLab, CableLab, ContactorLab, LoopLab, SineLab, ThreePhaseLab };
+export { BreakerLab, CableLab, ContactorLab, HoldButton, LoopLab, SineLab, ThreePhaseLab, reducedMotion };

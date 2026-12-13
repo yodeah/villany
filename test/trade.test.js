@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { concepts, questionBank } from '../src/data.js';
 import { restoreProgress, state } from '../src/state.js';
-import { breakerZone, capacity, drillQuestion, dropFor, isCorrect } from '../src/trade/calc.js';
+import { breakerZone, capacity, drillQuestion, dropFor, isCorrect, runUp } from '../src/trade/calc.js';
 import { tradeModules, tradeOrder, tradeTiers } from '../src/trade/modules.js';
 import { levelInfo, localDay, moduleStatus, streak } from '../src/trade/progress.js';
 
@@ -120,4 +120,9 @@ test('the lighting module counts intermediates and timer energy correctly', () =
   const energy = module.questions.find(item => item.numeric?.unit === 'Wh').numeric.answer;
   assert.equal(energy,6*10*(40*3/60));
   assert.ok(tradeTiers.find(tier => tier.id === 'core').modules.includes('lighting'));
+});
+
+test('the star-delta run-up model is up to speed after about 3.5 s', () => {
+  assert.ok(runUp(0) === 0 && runUp(2) < 0.9);
+  assert.ok(runUp(3.5) >= 0.9);
 });

@@ -65,8 +65,6 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
-| Star-delta starter simulation | M | Medium | The motors module explains star-delta starting but has no lab. A timed changeover from K2 (star) to K3 (delta) with interlocks, extending `ContactorLab` in `src/trade/labs.jsx`, would cover the next control circuit learners meet. |
-| Reverse (forward/reverse) motor control with interlock | M | Medium | The other classic control exercise. Teaches electrical interlocking: two contactors that must never close together. |
 | Cable sizing with correction factors | M | Medium | `capacity` in `src/trade/calc.js` is one installation method. Adding grouping and ambient-temperature factors and installation methods (in insulation, in conduit, buried) would match real design tables. |
 | Plan-reading game: count materials from an installation plan | M | Medium | Show a small floor plan with IEC symbols and ask for the bill of materials (sockets, switches, cable cores). Builds on the symbol set in `src/trade/games.jsx`. |
 | Daily goal and weekly XP chart on the hub | S | Medium | The hub shows XP and a streak but no daily target. A small "today" goal and a 7-day bar chart from `state.trade.days` would make the streak feel rewarding. Needs XP per day, not just practice days. |
@@ -94,3 +92,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Trade track: nine interactive modules (mains AC, three-phase, core colours, symbols, cable sizing, breaker curves, earthing and fault loops, safe isolation and test order, contactor control), XP, levels, streaks and a 60-second speed drill | a39563e |
 | Exam mock: 20 mixed trade questions in 30 minutes, a breakdown by module with links to weak ones, and missed questions sent to Smart review | f7432e8 |
 | Eight questions per trade module, with typed numeric answers (voltage drop, Zs, kWh cost, line voltage) in the quiz, the mock and Smart review | 481a905 |
+| Intermediate switch in the workshop with a three-place corridor level, and a Corridor and staircase lighting module with a staircase timer lab | 57632c6 |

@@ -118,3 +118,10 @@
 .trade-chart .lamp.on,.trade-chart .timer.on{fill:#f4de64}.trade-chart .lamp-cross{stroke:var(--ink);stroke-width:1.5}
 .trade-chart .chart-label.big-ish{font-size:15px;font-weight:800;fill:var(--ink)}
 .trade-stair-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}.trade-stair-buttons .btn{min-height:52px;padding:.4rem}
+/* Motor control circuits */
+.trade-motor-picker{gap:.6rem}
+.trade-motor-icon{max-width:160px;margin:0 auto}
+.trade-chart .spinning.reverse{animation-direction:reverse}
+.trade-push.alt{background:#2563c9}
+.trade-panel-buttons{flex-wrap:wrap}
+@media (max-width:420px){.trade-panel-buttons .trade-push{width:84px;height:84px}}

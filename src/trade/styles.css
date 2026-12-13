@@ -125,3 +125,8 @@
 .trade-push.alt{background:#2563c9}
 .trade-panel-buttons{flex-wrap:wrap}
 @media (max-width:420px){.trade-panel-buttons .trade-push{width:84px;height:84px}}
+/* RCD tester */
+.trade-rcd-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.trade-rcd-table caption{text-align:left;margin-bottom:.3rem}
+.trade-rcd-table th,.trade-rcd-table td{padding:.4rem .45rem;border-bottom:1px solid var(--line);text-align:left}
+.trade-rcd-table tr.is-right td:last-child{color:#276740;font-weight:800}.trade-rcd-table tr.is-wrong td{background:#f6dcd6}.trade-rcd-table tr.is-wrong td:last-child{color:var(--red);font-weight:800}

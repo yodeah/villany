@@ -68,7 +68,6 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Cable sizing with correction factors | M | Medium | `capacity` in `src/trade/calc.js` is one installation method. Adding grouping and ambient-temperature factors and installation methods (in insulation, in conduit, buried) would match real design tables. |
 | Plan-reading game: count materials from an installation plan | M | Medium | Show a small floor plan with IEC symbols and ask for the bill of materials (sockets, switches, cable cores). Builds on the symbol set in `src/trade/games.jsx`. |
 | Daily goal and weekly XP chart on the hub | S | Medium | The hub shows XP and a streak but no daily target. A small "today" goal and a 7-day bar chart from `state.trade.days` would make the streak feel rewarding. Needs XP per day, not just practice days. |
-| Earthing system lab: RCD trip-time measurement | S | Medium | The loop lab says TT needs an RCD but never measures one. Add a simulated RCD tester (½×, 1×, 5× IΔn) with the expected no-trip, ≤300 ms and ≤40 ms results. |
 | Single-phase power with power factor | S | Medium | The track uses P = U × I throughout. Motors and LED drivers have a power factor; a small lab with P, Q, S and cos φ would bridge to three-phase power P = √3 × U × I × cos φ. |
 | Hungarian regulations overview | S | Medium | Short reference module on who may do what (MEKH, the network operator's rules, the 40/2017 NGM decree, MSZ HD 60364), with links. Needs careful sourcing. |
 | Trade track in the skill check | S | Low | The skill check only covers the eight home lessons. A second stage for learners who pass it could place them in the trade track. |
@@ -93,3 +92,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Exam mock: 20 mixed trade questions in 30 minutes, a breakdown by module with links to weak ones, and missed questions sent to Smart review | f7432e8 |
 | Eight questions per trade module, with typed numeric answers (voltage drop, Zs, kWh cost, line voltage) in the quiz, the mock and Smart review | 481a905 |
 | Intermediate switch in the workshop with a three-place corridor level, and a Corridor and staircase lighting module with a staircase timer lab | 57632c6 |
+| Forward/reverse with an electrical interlock and a star-delta starter with a timer in the contactor lab | efdc38f |

@@ -34,6 +34,25 @@ function isCorrect(item,response) {
 // and counts as up to speed at 90%.
 const runUp = seconds => 1 - Math.exp(-seconds/1.5);
 
+// RCD tests for a general-purpose (non-delayed) RCD: at ½ × IΔn it must not trip, at 1 × IΔn it must trip
+// within 300 ms and at 5 × IΔn within 40 ms. Simulated devices: a threshold as a fraction of IΔn and trip times.
+const rcdLimits = {0.5:null,1:300,5:40};
+const rcdDevices = {
+  good:{threshold:0.75,times:{1:24,5:12}},
+  slow:{threshold:0.8,times:{1:340,5:32}},
+  touchy:{threshold:0.45,times:{0.5:20,1:18,5:10}},
+  stuck:{threshold:Infinity,times:{}}
+};
+// Trip time in ms, or null when it does not trip within the test.
+function rcdTrip(device,multiple) {
+  const spec = rcdDevices[device];
+  return multiple < spec.threshold ? null : spec.times[multiple] ?? null;
+}
+function rcdPass(multiple,ms) {
+  const limit = rcdLimits[multiple];
+  return limit === null ? ms === null : ms !== null && ms <= limit;
+}
+
 const sections = [1.5,2.5,4,6,10];
 const capacity = {1.5:19.5,2.5:27,4:36,6:46,10:63};
 function dropFor(amps,metres,area) {
@@ -85,4 +104,4 @@ function drillQuestion(random = Math.random) {
   const rated = pick([6,10,16,20],random), curve = pick(['B','C'],random), m = curve === 'B' ? 5 : 10;
   return {prompt:say(`Guaranteed instant trip for ${curve}${rated}?`,`${curve}${rated} garantált azonnali kioldása?`),...choices(rated*m,[rated*3,rated*(curve === 'B' ? 10 : 5),rated*20],fmt('A'))};
 }
-export { runUp, answered, isCorrect, parseNumber, breakerZone, capacity, choices, curveRange, drillQuestion, dropFor, sections, shuffle };
+export { rcdDevices, rcdLimits, rcdPass, rcdTrip, runUp, answered, isCorrect, parseNumber, breakerZone, capacity, choices, curveRange, drillQuestion, dropFor, sections, shuffle };

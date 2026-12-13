@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { concepts, questionBank } from '../src/data.js';
 import { restoreProgress, state } from '../src/state.js';
-import { breakerZone, capacity, drillQuestion, dropFor, isCorrect, runUp } from '../src/trade/calc.js';
+import { breakerZone, capacity, drillQuestion, dropFor, isCorrect, rcdPass, rcdTrip, runUp } from '../src/trade/calc.js';
 import { tradeModules, tradeOrder, tradeTiers } from '../src/trade/modules.js';
 import { levelInfo, localDay, moduleStatus, streak } from '../src/trade/progress.js';
 
@@ -125,4 +125,14 @@ test('the lighting module counts intermediates and timer energy correctly', () =
 test('the star-delta run-up model is up to speed after about 3.5 s', () => {
   assert.ok(runUp(0) === 0 && runUp(2) < 0.9);
   assert.ok(runUp(3.5) >= 0.9);
+});
+
+test('the RCD tester applies the ½ ×, 1 × and 5 × IΔn rules', () => {
+  const verdicts = device => [0.5,1,5].map(m => rcdPass(m,rcdTrip(device,m)));
+  assert.deepEqual(verdicts('good'),[true,true,true]);
+  assert.deepEqual(verdicts('slow'),[true,false,true]);
+  assert.deepEqual(verdicts('touchy'),[false,true,true]);
+  assert.deepEqual(verdicts('stuck'),[true,false,false]);
+  assert.equal(rcdPass(1,300),true);
+  assert.equal(rcdPass(5,41),false);
 });

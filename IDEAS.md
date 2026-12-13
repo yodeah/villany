@@ -96,3 +96,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Daily XP goal, 7-day XP chart and tier badges on the trade hub, with XP stored per day | 0df53ad |
 | Phone workshop: taps within 22 px snap to a terminal, and only the parts row stays stuck above the board | f8468d1 |
 | Hungarian rules reference with sources and a who-may-do-it sorter | 3601a64 |
+| Handheld multimeter with a range dial and red and black probes dragged from its jacks onto terminals | 573e910 |

@@ -6,11 +6,12 @@ import { tradeModules, tradeOrder, tradeTiers } from './modules.js';
 import { levelInfo, moduleStatus, streak, tradePercent } from './progress.js';
 import { TradeQuiz } from './shared.jsx';
 import { MockExam } from './exam.jsx';
+import { StaircaseLab } from './lighting.jsx';
 import './styles.css';
 
 const tradeTitle = () => say('Trade track','Szakmai képzés');
 const labs = {ac:SineLab,'three-phase':ThreePhaseLab,conductors:ColourGame,symbols:SymbolGame,cables:CableLab,
-  protection:BreakerLab,earthing:LoopLab,testing:OrderGame,motors:ContactorLab};
+  protection:BreakerLab,earthing:LoopLab,testing:OrderGame,motors:ContactorLab,lighting:StaircaseLab};
 
 function PageHead({kicker,title,children}) {
   return <header className="page-head"><div className="eyebrow muted">{kicker}</div><h1>{title}</h1><p className="muted">{children}</p></header>;
@@ -47,8 +48,8 @@ function ModuleCard({id}) {
 function TradeHub() {
   return <>
     <PageHead kicker={say('Beyond the basics','Az alapokon túl')} title={tradeTitle()}>
-      {say('Take your school physics to the level a trainee electrician works from: mains and three-phase supply, cable sizing, protection, earthing, testing and motor control. Every module has a hands-on lab, a challenge and a quick check.',
-        'Vidd tovább az iskolai fizikát arra a szintre, amelyre egy villanyszerelő-tanuló épít: hálózati és háromfázisú táplálás, keresztmetszet-választás, védelmek, földelés, mérés és motorvezérlés. Minden modulban van gyakorlati labor, kihívás és gyors tudáspróba.')}
+      {say('Take your school physics to the level a trainee electrician works from: mains and three-phase supply, corridor lighting, cable sizing, protection, earthing, testing and motor control. Every module has a hands-on lab, a challenge and a quick check.',
+        'Vidd tovább az iskolai fizikát arra a szintre, amelyre egy villanyszerelő-tanuló épít: hálózati és háromfázisú táplálás, folyosóvilágítás, keresztmetszet-választás, védelmek, földelés, mérés és motorvezérlés. Minden modulban van gyakorlati labor, kihívás és gyors tudáspróba.')}
     </PageHead>
     <XpCard />
     <section className="section"><div className="cards">

@@ -7,6 +7,8 @@ const houseParts = {
   fan:{name:pair('Fan','Ventilátor'),sign:'✣',pins:2,ohms:24},
   junction:{name:pair('Junction','Elágazás'),sign:'●',pins:1},
   changeover:{name:pair('Two-way switch','Váltókapcsoló'),short:pair('2-way','Váltó'),sign:'⇄',pins:3},
+  // Terminals 1 and 2 on one side, 3 and 4 on the other. Straight joins 1–3 and 2–4; crossed joins 1–4 and 2–3.
+  intermediate:{name:pair('Intermediate switch','Keresztkapcsoló'),short:pair('Inter.','Kereszt'),sign:'✕',pins:4},
   breaker:{name:pair('Circuit breaker','Kismegszakító'),short:pair('MCB','Kismegsz.'),sign:'⏏',pins:2},
   rcd:{name:pair('RCD (30 mA)','FI relé (30 mA)'),short:pair('RCD','FI relé'),sign:'⏚',pins:2}
 };
@@ -14,7 +16,9 @@ const houseParts = {
 // more than 30 mA leaks to earth. A leaking part has 24 Ω between its line terminal and earth.
 const breakerAmps = 1.25, rcdAmps = 0.03, leakOhms = 24;
 const isProtection = part => part.type === 'breaker' || part.type === 'rcd';
-const isSwitchPart = part => part.type === 'switch' || part.type === 'changeover' || isProtection(part);
+const isSwitchPart = part => part.type === 'switch' || part.type === 'changeover' || part.type === 'intermediate' || isProtection(part);
+// The terminal pairs an intermediate switch joins in its current position.
+const intermediatePairs = part => part.closed ? [[0,3],[1,2]] : [[0,2],[1,3]];
 const hasFault = (board,kind,id) => Boolean(board.faults?.[kind]?.includes(id));
 const brokenPart = (board,id) => hasFault(board,'parts',id);
 const brokenWire = (board,index) => Boolean(board.faults?.wires?.includes(index));
@@ -26,6 +30,7 @@ function conductorPairs(board) {
     if ((part.type === 'switch' || isProtection(part)) && part.closed) pairs.push([houseTerm(part.id,0),houseTerm(part.id,1)]);
     if (hasFault(board,'shorted',part.id)) pairs.push([houseTerm(part.id,0),houseTerm(part.id,1)]);
     if (part.type === 'changeover') pairs.push([houseTerm(part.id,0),houseTerm(part.id,part.closed ? 2 : 1)]);
+    if (part.type === 'intermediate') for (const [a,b] of intermediatePairs(part)) pairs.push([houseTerm(part.id,a),houseTerm(part.id,b)]);
   }
   return pairs;
 }
@@ -326,6 +331,10 @@ function houseEfficiency(board,mode) {
 function conductorRails(board) {
   const rails = board.wires.flatMap(([from,to],wire) => brokenWire(board,wire) ? [] : [{from,to,wire},{from:to,to:from,wire}]);
   for (const part of board.parts.filter(part => isSwitchPart(part) && !brokenPart(board,part.id))) {
+    if (part.type === 'intermediate') {
+      for (const [a,b] of intermediatePairs(part)) rails.push({from:houseTerm(part.id,a),to:houseTerm(part.id,b)},{from:houseTerm(part.id,b),to:houseTerm(part.id,a)});
+      continue;
+    }
     if (part.type !== 'changeover' && !part.closed) continue;
     const from = houseTerm(part.id,0), to = houseTerm(part.id,part.type === 'changeover' && part.closed ? 2 : 1);
     rails.push({from,to},{from:to,to:from});
@@ -407,4 +416,4 @@ function cleanBoard(board) {
   const next = Math.max(Number.isInteger(board.next) ? board.next : 0,...board.parts.map(part => part.id+1));
   return {...board,on:board.on !== false,next,wires};
 }
-export { assessHouse, cleanBoard, shortWires, breakerAmps, findTrip, isProtection, leakAmps, liveTerminals, measureInsulation, readInsulation, settleProtection, brokenPart, brokenWire, houseEfficiency, houseParts, isSwitchPart, loadLevel, measureResistance, readMeter, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };
+export { intermediatePairs, assessHouse, cleanBoard, shortWires, breakerAmps, findTrip, isProtection, leakAmps, liveTerminals, measureInsulation, readInsulation, settleProtection, brokenPart, brokenWire, houseEfficiency, houseParts, isSwitchPart, loadLevel, measureResistance, readMeter, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, solveHouse, traceCircuit, withHouseSwitches };

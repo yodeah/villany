@@ -45,7 +45,7 @@ function drawHouseWires() {
     if (!element) return null;
     const box = element.getBoundingClientRect();
     const junction = element.closest('.type-junction');
-    const below = element.closest('.type-changeover') && pin.endsWith(':2');
+    const below = (element.closest('.type-changeover') && pin.endsWith(':2')) || (element.closest('.type-intermediate') && /:[13]$/.test(pin));
     return {x:box.left+box.width/2-rect.left,y:box.top+box.height/2-rect.top,
       dx:junction || below ? 0 : pin.endsWith(':0') ? -1 : 1,dy:junction ? -1 : below ? 1 : 0};
   };

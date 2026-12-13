@@ -113,3 +113,11 @@ test('a module quiz passes with six of eight right', () => {
   restoreProgress({evidence:{},trade:{quiz:{ac:[0,1,2,3,4,7]}}});
   assert.equal(moduleStatus('ac').quiz,true);
 });
+
+test('the lighting module counts intermediates and timer energy correctly', () => {
+  const module = tradeModules.lighting;
+  assert.equal(module.questions[0].options.en[module.questions[0].answer],String(5-2));
+  const energy = module.questions.find(item => item.numeric?.unit === 'Wh').numeric.answer;
+  assert.equal(energy,6*10*(40*3/60));
+  assert.ok(tradeTiers.find(tier => tier.id === 'core').modules.includes('lighting'));
+});

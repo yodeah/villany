@@ -106,3 +106,6 @@
 .house-call #house-call-result .feedback{margin:.4rem 0}
 .house-suspects .house-tool.is-wasted{background:#fff4dc;border-color:#d99a00}
 .part-test{position:absolute;left:-1px;top:-15px;min-width:22px;height:19px;border:1px solid #5b6470;border-radius:5px;background:#fff;color:#1d3a8a;font-weight:800;font-size:.72rem;line-height:1;padding:0;z-index:2}.part-test:focus-visible{outline:3px solid #543bd1;outline-offset:1px}
+.type-intermediate .house-pin.pin-1,.type-intermediate .house-pin.pin-3{top:100%;width:24px;height:24px}
+.type-intermediate .house-pin.pin-1{left:22%}.type-intermediate .house-pin.pin-2{left:100%}.type-intermediate .house-pin.pin-3{left:78%}
+.type-intermediate .part-label{padding-top:.85rem}

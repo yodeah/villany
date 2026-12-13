@@ -114,3 +114,7 @@
 .trade-mock-missed{display:grid;gap:.8rem;padding-left:1.3rem}.trade-mock-missed p{margin:.15rem 0}
 .trade-mock-card{background:#eef0fb}
 .trade-mock-question{display:grid;gap:.5rem;margin-top:.4rem}.trade-mock-question .eyebrow{margin:0}
+/* Staircase timer */
+.trade-chart .lamp.on,.trade-chart .timer.on{fill:#f4de64}.trade-chart .lamp-cross{stroke:var(--ink);stroke-width:1.5}
+.trade-chart .chart-label.big-ish{font-size:15px;font-weight:800;fill:var(--ink)}
+.trade-stair-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}.trade-stair-buttons .btn{min-height:52px;padding:.4rem}

@@ -5,7 +5,7 @@ import { assessHouse, houseParts, houseRoom, houseStarter, isSwitchPart, loadLev
 const levelGroups = [
   {id:'beginner',name:pair('Beginner','Kezdő'),modes:['hall','study','kitchen-fan','two-lamp']},
   {id:'intermediate',name:pair('Intermediate','Haladó'),modes:['rooms','bypass','dim-repair','lamp-fan','fault','detective']},
-  {id:'pro',name:pair('Pro','Profi'),modes:['staircase','master']},
+  {id:'pro',name:pair('Pro','Profi'),modes:['staircase','corridor','master']},
   {id:'meter',name:pair('Multimeter lab','Multiméter-labor'),modes:['meter-basics','meter-drops','meter-ohms','hunt-lamp','hunt-wire','hunt-switch']},
   {id:'proplus',name:pair('Pro++ · House calls','Pro++ · Kiszállások'),modes:['consumer-unit','call-switch','call-short','call-leak','call-neutral','call-storm']},
   {id:'more',name:pair('More','Egyebek'),modes:['sandbox','compare','jobs']}
@@ -57,6 +57,8 @@ const starters = {
   'dim-repair':() => ({...houseStarter('example'),wires:[['0:0','1:0'],['1:1','2:0'],['2:1','3:0'],['3:1','4:0'],['4:1','0:1']]}),
   'lamp-fan':() => houseStarter('rooms'),
   staircase:() => ({on:true,next:3,parts:[{id:0,type:'source',slot:0},{id:1,type:'changeover',slot:5,closed:false},{id:2,type:'changeover',slot:3,closed:false}],wires:[]}),
+  corridor:() => ({on:true,next:4,parts:[{id:0,type:'source',slot:0},{id:1,type:'changeover',slot:5,closed:false},
+    {id:2,type:'intermediate',slot:3,closed:false},{id:3,type:'changeover',slot:9,closed:false}],wires:[]}),
   master:() => houseStarter('rooms'),
   'meter-basics':hallWorking,
   'meter-drops':hallWorking,
@@ -78,6 +80,9 @@ const specs = {
     rules:[s => ({lamp:s.a,fan:s.b})]},
   staircase:{parts:[{role:'a',type:'changeover',room:0},{role:'b',type:'changeover',room:1},{role:'lamp',type:'lamp',room:0}],
     rules:[s => ({lamp:s.a !== s.b}),s => ({lamp:s.a === s.b})]},
+  // Every switch flips the lamp, so the lamp follows the parity of the three switches.
+  corridor:{parts:[{role:'a',type:'changeover',room:0},{role:'x',type:'intermediate',room:1},{role:'b',type:'changeover',room:2},{role:'lamp',type:'lamp',room:0}],
+    rules:[s => ({lamp:(s.a !== s.b) !== s.x}),s => ({lamp:(s.a === s.b) !== s.x})]},
   master:{parts:[{role:'m',type:'switch',room:0},{role:'a',type:'switch',room:2},{role:'b',type:'switch',room:2},{role:'lamp',type:'lamp',room:2},{role:'fan',type:'fan',room:2}],
     rules:[s => ({lamp:s.m && s.a,fan:s.m && s.b})]},
   'consumer-unit':{parts:[{role:'r',type:'rcd',room:0},{role:'a',type:'breaker',room:0},{role:'b',type:'breaker',room:0},
@@ -177,6 +182,11 @@ const levelModes = {
     name:pair('Two-way hall light','Kétkapcsolós előszobai lámpa'),
     goal:pair('Light the hall from two places, like a staircase. Either two-way switch, in the hall or in the living room, must turn the hall lamp fully on or off, whatever the other switch is set to.','Az előszobai lámpát két helyről lehessen kapcsolni, mint egy lépcsőházban. Bármelyik váltókapcsoló, az előszobai és a nappali is, teljes fényerőre kapcsolja vagy kikapcsolja a lámpát, függetlenül a másik állásától.'),
     hint:pair('A two-way switch connects C to either L1 or L2. Wire supply + to C on one switch, join L1 to L1 and L2 to L2 between the two switches, then run C on the second switch through the lamp to −.','A váltókapcsoló a C pontot az L1 vagy az L2 ponthoz köti. Kösd a táp + pontját az egyik kapcsoló C pontjára, a két kapcsoló L1 pontjait és L2 pontjait kösd össze, végül a második kapcsoló C pontjától vezess a lámpán át a − pontig.')
+  },
+  corridor:{
+    name:pair('Corridor light, three places','Folyosói lámpa három helyről'),
+    goal:pair('Control the hall light from three doors: a two-way switch in the hall, an intermediate switch in the living room and a two-way switch in the kitchen. Any of the three must turn the hall lamp fully on or off, whatever the others are set to.','Az előszobai lámpát három ajtótól lehessen kapcsolni: az előszobai váltókapcsolóról, a nappali keresztkapcsolójáról és a konyhai váltókapcsolóról. Bármelyik a három közül teljes fényerőre kapcsolja vagy kikapcsolja a lámpát, függetlenül a többi állásától.'),
+    hint:pair('Place a lamp in the hall. Wire + to C on the hall two-way switch. Run its L1 and L2 to terminals 1 and 2 of the intermediate switch, and terminals 3 and 4 to L1 and L2 of the kitchen switch. Then run C on the kitchen switch through the lamp to −. The intermediate switch swaps the two travellers.','Tegyél lámpát az előszobába. Kösd a + pontot az előszobai váltókapcsoló C pontjára. Annak L1 és L2 pontját vezesd a keresztkapcsoló 1-es és 2-es pontjára, a 3-as és 4-es pontot pedig a konyhai kapcsoló L1 és L2 pontjára. Végül a konyhai kapcsoló C pontjától vezess a lámpán át a − pontig. A keresztkapcsoló felcseréli a két átmenő vezetéket.')
   },
   master:{
     name:pair('Master switch','Főkapcsoló'),
@@ -354,7 +364,8 @@ const callFinished = board => !faultKeys(board.faults).length && board.on &&
 const isMeterLevel = mode => Boolean(meterLessons[mode] || meterHunts[mode] || houseCalls[mode]);
 const hasInsulationTester = mode => mode === 'sandbox' || Boolean(houseCalls[mode]) || mode === 'consumer-unit';
 const levelParts = mode => Object.keys(houseParts).filter(type => type !== 'source' &&
-  (type !== 'changeover' || ['staircase','sandbox'].includes(mode)) &&
+  (type !== 'changeover' || ['staircase','corridor','sandbox'].includes(mode)) &&
+  (type !== 'intermediate' || ['corridor','sandbox'].includes(mode)) &&
   (!['breaker','rcd'].includes(type) || ['consumer-unit','sandbox'].includes(mode)));
 
 export { callFinished, circuitLabels, faultKeys, hasInsulationTester, houseCalls, repairFault, assessLevel, assessSpec, isMeterLevel, levelGroups, levelModeIds, levelModes, levelParts, levelStarter, meterHunts, meterLessons, meterTiers, nextLevel, specs, tierNames };

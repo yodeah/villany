@@ -9,6 +9,7 @@ import { activeHallGuide, activeTrace, detectiveCases, displayedHouse, faultLabe
 
 function switchPosition(closed,part) {
   if (part?.type === 'changeover') return closed ? 'C–L2' : 'C–L1';
+  if (part?.type === 'intermediate') return closed ? say('Crossed','Keresztezett') : say('Straight','Egyenes');
   return closed ? say('Closed','Zárt') : say('Open','Nyitott');
 }
 const loadLabels = {
@@ -132,7 +133,7 @@ function housePartName(part) {
 function housePinName(board,pin) {
   const [id,index] = pin.split(':').map(Number);
   const part = board.parts.find(item => item.id === id);
-  const terminal = part.type === 'source' ? ['+','−'][index] : part.type === 'changeover' ? ['C','L1','L2'][index] :
+  const terminal = part.type === 'source' ? ['+','−'][index] : part.type === 'changeover' ? ['C','L1','L2'][index] : part.type === 'intermediate' ? ['1','2','3','4'][index] :
     houseParts[part.type].pins === 1 ? '●' : ['A','B'][index];
   return housePartName(part) + ' · ' + terminal;
 }
@@ -145,7 +146,7 @@ function HousePart({part,board,result,traceStep}) {
   const spec = houseParts[type];
   const name = housePartName(part);
   const isSwitch = isSwitchPart(part);
-  const changeover = type === 'changeover';
+  const changeover = type === 'changeover' || type === 'intermediate';
   const protection = isProtection(part);
   const active = isSwitch ? part.closed : Boolean(result.power.get(id) > 0.0001);
   const strength = Math.min(1,result.power.get(id) / (36/spec.ohms) || 0);
@@ -160,7 +161,7 @@ function HousePart({part,board,result,traceStep}) {
     <span className="part-label" aria-hidden="true">{part.circuit ? tr(circuitLabels[part.circuit]) : spec.short ? tr(spec.short)+(type === 'rcd' ? '' : ' '+id) : name}</span>
     <button type="button" className="part-body" data-work={isSwitch ? 'flip' : 'select'} data-value={id} id={'part-'+id}
       aria-label={description} aria-pressed={isSwitch && !changeover ? active : houseUI.selected === id}>
-      {isSwitch ? <><span className={active ? 'house-toggle is-on' : 'house-toggle'} aria-hidden="true" /><span>{changeover ? (part.closed ? 'L2' : 'L1') : protection ? (part.tripped ? say('Trip','Leold.') : onOff(active)) : onOff(active)}</span></> :
+      {isSwitch ? <><span className={active ? 'house-toggle is-on' : 'house-toggle'} aria-hidden="true" /><span>{type === 'intermediate' ? (part.closed ? '✕' : '=') : changeover ? (part.closed ? 'L2' : 'L1') : protection ? (part.tripped ? say('Trip','Leold.') : onOff(active)) : onOff(active)}</span></> :
         <><b aria-hidden="true">{spec.sign}</b><span>{type === 'source' ? 'DC' : spec.ohms ? displayState : '●'}</span></>}
     </button>
     {type === 'rcd' && !houseUI.replay && <button type="button" className="part-test" data-work="rcd-test" data-value={id}
@@ -176,7 +177,7 @@ function HousePart({part,board,result,traceStep}) {
       const pinClasses = ['house-pin','pin-'+i,marked && 'marked',probe >= 0 && 'probe-'+probe,tracing && 'trace-pin',wireEnd && 'wire-end'].filter(Boolean).join(' ');
       return <button key={pin} type="button" className={pinClasses} id={'pin-'+pin} data-work="pin" data-value={pin}
         aria-pressed={marked} title={housePinName(board,pin)} aria-label={housePinName(board,pin)}>
-        {type === 'source' ? ['+','−'][i] : changeover ? ['C','1','2'][i] : activeHallGuide() ? ['A','B'][i] : ''}
+        {type === 'source' ? ['+','−'][i] : type === 'intermediate' ? ['1','2','3','4'][i] : changeover ? ['C','1','2'][i] : activeHallGuide() ? ['A','B'][i] : ''}
       </button>;
     })}
   </div>;

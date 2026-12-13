@@ -52,6 +52,21 @@ test('either kitchen switch may drive the lamp, but each load needs its own', ()
   assert.equal(assessLevel(shared,'lamp-fan').kind,'behavior');
 });
 
+test('an intermediate switch lets three switches control one corridor lamp', () => {
+  const lamp = [{id:4,type:'lamp',slot:4}];
+  // + → hall C; hall L1/L2 → intermediate 1/2; intermediate 3/4 → kitchen L1/L2; kitchen C → lamp → −.
+  const good = withParts('corridor',lamp,[['0:0','1:0'],['1:1','2:0'],['1:2','2:1'],['2:2','3:1'],['2:3','3:2'],['3:0','4:0'],['4:1','0:1']]);
+  assert.deepEqual(assessLevel(good,'corridor'),{kind:'pass',tests:8});
+  const swapped = withParts('corridor',lamp,[['0:0','1:0'],['1:1','2:0'],['1:2','2:1'],['2:2','3:2'],['2:3','3:1'],['3:0','4:0'],['4:1','0:1']]);
+  assert.equal(assessLevel(swapped,'corridor').kind,'pass');
+  // Wiring both travellers into one side of the intermediate switch leaves it out of the circuit.
+  const skipped = withParts('corridor',lamp,[['0:0','1:0'],['1:1','2:0'],['1:2','2:1'],['2:0','3:1'],['2:1','3:2'],['3:0','4:0'],['4:1','0:1']]);
+  assert.equal(assessLevel(skipped,'corridor').kind,'behavior');
+  const board = levelStarter('corridor');
+  const crossed = withHouseSwitches(board,new Map([[2,true]]),true);
+  assert.equal(crossed.parts.find(part => part.id === 2).closed,true);
+});
+
 test('two-way switches control the lamp from either end, wired either way round', () => {
   const lamp = [{id:3,type:'lamp',slot:4}];
   const straight = withParts('staircase',lamp,[['0:0','1:0'],['1:1','2:1'],['1:2','2:2'],['2:0','3:0'],['3:1','0:1']]);

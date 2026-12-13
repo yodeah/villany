@@ -5,10 +5,11 @@ import { moreConcepts, moreQuestions } from './questions.js';
 // Villanyszerelő (4 0713 04 07) training builds on. Each module has two concepts, an interactive lab
 // with a challenge, and eight questions that also feed Smart review.
 const q = (prompt, options, answer, why) => ({prompt, options, answer, why});
+const n = (prompt, answer, tolerance, unit, why) => ({prompt, numeric:{answer, tolerance, unit}, why});
 
 const tradeTiers = [
   {id:'foundation', name:pair('Foundation','Alapozás'), modules:['ac','three-phase','conductors','symbols']},
-  {id:'core', name:pair('Core trade','Szakmai törzsanyag'), modules:['cables','protection','earthing']},
+  {id:'core', name:pair('Core trade','Szakmai törzsanyag'), modules:['lighting','cables','protection','earthing']},
   {id:'pro', name:pair('On the job','Munka közben'), modules:['testing','motors']}
 ];
 
@@ -63,6 +64,37 @@ const tradeModules = {
       q(pair('On an installation plan, three short ticks across a cable line mean…','Szerelési rajzon a kábelvonalat keresztező három rövid vonás azt jelenti, hogy…'),pair(['The cable has three cores','There are three switches','The cable is 3 m long'],['A kábel háromeres','Három kapcsoló van','A kábel 3 m hosszú']),0,pair('Ticks across a line count the conductors in that cable.','A vonalat keresztező vonások a kábel ereinek számát mutatják.')),
       q(pair('What does a circuit diagram show that a floor plan does not?','Mit mutat az áramutas rajz, amit az alaprajz nem?'),pair(['Where the furniture goes','The path current takes through each device','The room sizes'],['Hová kerülnek a bútorok','Az áram útját az egyes eszközökön át','A helyiségek méretét']),1,pair('Schematics follow current, not geography.','Az áramutas rajz az áramot követi, nem az épületet.')),
       q(pair('A circle with an M inside it stands for…','A kör, benne M betűvel, ezt jelöli:'),pair(['A meter','A main switch','A motor'],['Mérőműszer','Főkapcsoló','Motor']),2,pair('M in a circle is the standard symbol for a motor.','A körbe írt M a motor szabványos jele.'))
+    ]
+  },
+  lighting:{
+    icon:'⇄', title:pair('Corridor and staircase lighting','Folyosó- és lépcsőházvilágítás'),
+    summary:pair('Switch one light from two, three or more places, and let a staircase timer switch it off for you.','Kapcsolj egy lámpát két, három vagy több helyről, és bízd a lekapcsolást a lépcsőházi automatára.'),
+    concepts:[
+      ['intermediate-switching',pair('Two-way and intermediate switching','Váltó- és keresztkapcsolás'),pair('A two-way switch (váltókapcsoló) connects its common terminal to one of two travellers. With a two-way switch at each end of a corridor and two travellers between them, either switch changes the light. For a third place and beyond, add an intermediate switch (keresztkapcsoló) in the travellers: it either passes them straight through or crosses them over. Any number of intermediates fit between the two two-way switches, so n places need two two-way switches and n − 2 intermediates.','A váltókapcsoló a közös pontját két átmenő vezeték egyikére kapcsolja. Ha a folyosó mindkét végén van egy-egy váltókapcsoló, köztük két átmenő vezetékkel, bármelyik kapcsoló átváltja a világítást. A harmadik és minden további helyhez keresztkapcsolót kell az átmenő vezetékekbe iktatni: ez egyenesen továbbviszi vagy felcseréli őket. A két váltókapcsoló közé tetszőleges számú keresztkapcsoló kerülhet, így n helyhez két váltókapcsoló és n − 2 keresztkapcsoló kell.')],
+      ['staircase-timer',pair('Staircase timers','Lépcsőházi automaták'),pair('In stairwells and long corridors, push buttons on every floor are wired in parallel to a staircase timer (lépcsőházi automata), usually a DIN-rail device in the distribution board. A press switches the lights on for a set time, then they go off by themselves, so nobody leaves them burning. Most timers restart the time when pressed again, and many have a switch for permanent light. Illuminated push buttons draw a small current, so check how many the timer allows. Follow the device’s own wiring diagram: 3-wire and 4-wire connections differ.','Lépcsőházakban és hosszú folyosókon az emeleteken lévő nyomógombokat párhuzamosan kötik egy lépcsőházi automatára, amely általában sínre szerelhető készülék az elosztóban. Egy gombnyomás a beállított időre bekapcsolja a világítást, utána az magától kialszik, így senki nem hagyja égve. A legtöbb automata újabb gombnyomásra elölről kezdi az időt, és sokon van tartós világítás kapcsoló is. A glimmlámpás (világító) nyomógombok kis áramot vesznek fel, ezért ellenőrizd, hányat enged az automata. Mindig a készülék saját bekötési rajzát kövesd: a 3 és a 4 vezetékes bekötés eltér.')]
+    ],
+    questions:[
+      q(pair('How many intermediate switches do you need to control one light from five places?','Hány keresztkapcsoló kell ahhoz, hogy egy lámpát öt helyről lehessen kapcsolni?'),pair(['5','3','2'],['5','3','2']),1,
+        pair('Two two-way switches at the ends, and 5 − 2 = 3 intermediates between them.','A két végen egy-egy váltókapcsoló, köztük 5 − 2 = 3 keresztkapcsoló.')),
+      q(pair('What does an intermediate switch do when you flip it?','Mit csinál a keresztkapcsoló átváltáskor?'),
+        pair(['Breaks the neutral','Swaps over the two travellers','Connects the lamp straight to line'],['Megszakítja a nullát','Felcseréli a két átmenő vezetéket','A lámpát közvetlenül a fázisra köti']),1,
+        pair('Straight through or crossed: either way the lamp changes state, whatever the other switches show.','Egyenesen vagy keresztezve: a lámpa mindkét esetben állapotot vált, bárhogy állnak a többi kapcsolók.')),
+      q(pair('Where do the two-way switches go in a chain with intermediates?','Hol vannak a váltókapcsolók egy keresztkapcsolókat is tartalmazó láncban?'),
+        pair(['At the two ends, with the intermediates between them','In the middle, with intermediates at the ends','Anywhere, the order does not matter'],['A két végén, köztük a keresztkapcsolók','Középen, a végeken keresztkapcsolók','Bárhol, a sorrend nem számít']),0,
+        pair('The supply enters at one two-way switch and the lamp leaves from the other. Intermediates only have traveller terminals.','A betáplálás az egyik váltókapcsolóba érkezik, a lámpa a másikból indul. A keresztkapcsolónak csak átmenő vezetékes kapcsai vannak.')),
+      q(pair('How are the push buttons of a staircase timer connected?','Hogyan kötik be a lépcsőházi automata nyomógombjait?'),
+        pair(['In series, so all must be pressed','Each to its own lamp','In parallel, so any one press triggers the timer'],['Sorosan, így mindet meg kell nyomni','Mindegyiket a saját lámpájához','Párhuzamosan, így bármelyik megnyomása indítja az automatát']),2,
+        pair('Parallel buttons each close the same trigger circuit, so you can add as many floors as you need.','A párhuzamos gombok ugyanazt a vezérlőkört zárják, így tetszőleges számú emelet hozzáadható.')),
+      q(pair('Why do blocks of flats usually use a staircase timer rather than many intermediate switches?','Miért használnak társasházakban általában lépcsőházi automatát sok keresztkapcsoló helyett?'),
+        pair(['The lights switch off by themselves, and any number of buttons are simply wired in parallel','Timers make the lamps brighter','Intermediate switches are not allowed in Hungary'],['A világítás magától lekapcsol, és bármennyi nyomógomb egyszerűen párhuzamosan köthető','Az automata erősebb fényt ad','Keresztkapcsolót Magyarországon tilos használni']),0,
+        pair('Nobody leaves the stairs lit, and the wiring stays simple however many floors there are.','Senki nem hagyja égve a lépcsőházat, és a bekötés akárhány emeletnél egyszerű marad.')),
+      n(pair('A staircase timer is set to 3 minutes and feeds six 10 W LED lamps. It runs its full time 40 times a day. How much energy is that per day, in watt-hours?','Egy lépcsőházi automata 3 percre van állítva, és hat 10 W-os LED-lámpát táplál. Naponta 40-szer fut le a teljes idő. Hány wattóra ez naponta?'),120,1,'Wh',
+        pair('Power 6 × 10 = 60 W. Time 40 × 3 min = 120 min = 2 h. Energy = 60 W × 2 h = 120 Wh.','Teljesítmény 6 × 10 = 60 W. Idő 40 × 3 perc = 120 perc = 2 óra. Energia = 60 W × 2 h = 120 Wh.')),
+      q(pair('After new illuminated push buttons were fitted, the staircase lights never switch off. What is a likely cause?','Új glimmlámpás nyomógombok felszerelése óta a lépcsőházi világítás soha nem kapcsol le. Mi lehet a valószínű ok?'),
+        pair(['The lamps are too bright','The small current of the button lamps keeps the timer triggered: too many for this timer','The timer is set to seconds instead of minutes'],['Túl erősek a lámpák','A gombok jelzőlámpáinak kis árama folyamatosan indítja az automatát: túl sok van belőlük ehhez az automatához','Az automata percek helyett másodpercekre van állítva']),1,
+        pair('Each lit button leaks a little current into the trigger input. The timer’s data sheet says how many it can take.','Minden világító gomb egy kis áramot enged a vezérlőbemenetre. Az automata adatlapja megadja, hányat bír el.')),
+      n(pair('A retriggerable timer is set to 3 minutes. Someone presses a button, and another person presses one 1 minute later. How many minutes after the first press do the lights go off?','Egy újraindítható automata 3 percre van állítva. Valaki megnyom egy gombot, majd 1 perc múlva egy másik ember is. Az első gombnyomás után hány perccel alszik ki a világítás?'),4,0,'min',
+        pair('The second press restarts the full 3 minutes: 1 + 3 = 4 minutes.','A második gombnyomás elölről indítja a 3 percet: 1 + 3 = 4 perc.'))
     ]
   },
   cables:{
@@ -134,20 +166,20 @@ const tradeModules = {
 
 // Which of the module's two concepts each question practises.
 const questionConcepts = {ac:[0,1,0],'three-phase':[0,1,1],conductors:[0,0,1],symbols:[0,1,0],cables:[1,1,0],
-  protection:[0,1,0],earthing:[0,1,0],testing:[0,1,1],motors:[0,0,1]};
+  protection:[0,1,0],earthing:[0,1,0],testing:[0,1,1],motors:[0,0,1],lighting:[0,0,0,1,1,1,1,1]};
 const tradeOrder = tradeTiers.flatMap(tier => tier.modules);
 const tradeRoutes = ['trade','drill','mock',...tradeOrder.map(id => 'trade-'+id)];
 const conceptModules = {};
 for (const id of tradeOrder) {
   const module = tradeModules[id];
   module.id = id;
-  module.questions.push(...moreQuestions[id]);
+  module.questions.push(...(moreQuestions[id] || []));
   module.questions.forEach(item => { item.module = id; });
   for (const [concept,title,body] of module.concepts) {
     concepts.set(concept,{title,body,page:'trade-'+id,moduleTitle:module.title});
     conceptModules[concept] = id;
   }
-  registerQuestions('trade-'+id,module.questions,[...questionConcepts[id],...moreConcepts[id]].map(index => module.concepts[index][0]));
+  registerQuestions('trade-'+id,module.questions,[...questionConcepts[id],...(moreConcepts[id] || [])].map(index => module.concepts[index][0]));
 }
 const tradeQuestionCount = tradeOrder.reduce((sum,id) => sum + tradeModules[id].questions.length,0);
 

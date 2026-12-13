@@ -58,8 +58,7 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
-| Bigger terminal targets on phones | S | High | Terminals are 24 px across at 375 px, half the usual 44 px touch target, and a slightly-off tap on a phone misses them. An invisible larger hit area around each `.house-pin`, or snapping a tap to the nearest terminal like `houseDropPin` does for drags, would make tap-to-connect reliable. |
-| Keep the sticky parts tray off the board | S | Medium | On a phone the sticky Parts & tools tray covers the top row of the floor plan after placing a part, hiding the supply and an RCD's T button until you scroll. Collapse the tray to one row while the board is in view, or scroll the placed part into the visible area. |
+| Scroll cue on the phone parts strip | S | Low | On a 375 px phone the parts strip shows about four and a half parts and the rest sit off to the right. Only the cut-off tile hints that it scrolls. A fade or arrow at the edge, plus a check on a real phone that swiping the strip never starts a part drag, would make every part easy to find. |
 
 ## Trade track
 
@@ -94,3 +93,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | RCD tester at ½, 1 and 5 × IΔn in the earthing module, with a test record and a challenge | 11c7533 |
 | Power factor lab with P, Q, S and cos φ leading to three-phase P = √3 × U × I × cos φ | f55c22d |
 | Plan-reading game: count fittings and cable cores on an installation plan for its bill of materials | 2aab86b |
+| Daily XP goal, 7-day XP chart and tier badges on the trade hub, with XP stored per day | 0df53ad |

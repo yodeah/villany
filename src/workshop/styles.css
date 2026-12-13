@@ -109,3 +109,7 @@
 .type-intermediate .house-pin.pin-1,.type-intermediate .house-pin.pin-3{top:100%;width:24px;height:24px}
 .type-intermediate .house-pin.pin-1{left:22%}.type-intermediate .house-pin.pin-2{left:100%}.type-intermediate .house-pin.pin-3{left:78%}
 .type-intermediate .part-label{padding-top:.85rem}
+/* Phones: only the parts row sticks, as one swipeable strip */
+@media(max-width:560px){.house-palette{top:calc(-1 * var(--tray-top,0px))}.house-board-wrap{scroll-margin-top:5rem}
+.house-palette .house-tray{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:.2rem}
+.house-palette .house-tool{flex:0 0 4.4rem;touch-action:pan-x pan-y;overflow-wrap:normal;hyphens:auto}}

@@ -117,12 +117,19 @@ function houseWireAt(clientX,clientY) {
   const rect = plan.getBoundingClientRect();
   return nearestWire(drawnWires,clientX-rect.left,clientY-rect.top);
 }
+// On a phone only the row of parts stays stuck to the top: the heading and hint scroll away so the board stays visible.
+function fitHousePalette() {
+  const palette = document.querySelector('.house-palette');
+  const tray = palette?.querySelector('.house-tray');
+  if (tray) palette.style.setProperty('--tray-top',Math.max(0,tray.offsetTop-6)+'px');
+}
 function observeHouse() {
   houseObserver?.disconnect();
   if (state.page !== 'house' || !document.getElementById('house-plan')) return;
   drawHouseWires();
+  fitHousePalette();
   if (typeof ResizeObserver !== 'undefined') {
-    houseObserver ||= new ResizeObserver(drawHouseWires);
+    houseObserver ||= new ResizeObserver(() => { drawHouseWires(); fitHousePalette(); });
     houseObserver.observe(document.getElementById('house-plan'));
   }
 }
@@ -829,7 +836,10 @@ document.addEventListener('click',event => {
   }
   if (state.page !== 'house') return;
   const control = event.target.closest('[data-work]');
+  // A tap just beside a terminal counts as a tap on it, so terminals have a 44 px target on phones.
+  const near = !control && !houseUI.replay && event.target.closest('#house-plan') ? houseDropPin(event.clientX,event.clientY,null,true) : null;
   if (control) houseAction(control.dataset.work,control.dataset.value);
+  else if (near) houseAction('pin',near.dataset.value);
   else if (event.target.closest('#house-plan') && !houseUI.replay && !activeHallGuide()) {
     const hit = houseWireAt(event.clientX,event.clientY);
     if (hit !== null) houseAction('wire-focus',String(hit),'plan');

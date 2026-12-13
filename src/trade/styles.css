@@ -134,3 +134,17 @@
 .trade-power-triangle{margin-top:.6rem}
 .trade-chart .power-p{stroke:#276740;stroke-width:4}.trade-chart .power-q{stroke:#a34b16;stroke-width:4}.trade-chart .power-s{stroke:#543bd1;stroke-width:4}
 .trade-chart .chart-label.power-label-s{fill:#543bd1;font-weight:800;font-size:12px}.trade-chart .chart-label.power-label-p{fill:#276740;font-weight:800;font-size:12px}.trade-chart .chart-label.power-label-q{fill:#a34b16;font-weight:800;font-size:12px}
+/* Plan reading */
+.trade-plan .plan-room{fill:#fffef8;stroke:var(--ink);stroke-width:2.5}
+.trade-plan .plan-room-label{font-size:9px;fill:#8a9486}
+.plan-symbol{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.plan-symbol .fill{fill:var(--ink)}
+.trade-plan .plan-symbol path,.trade-plan .plan-symbol circle,.trade-plan .plan-symbol rect{vector-effect:non-scaling-stroke}
+.trade-plan .plan-run line{stroke:#a34b16;stroke-width:1.4}
+.trade-plan-legend{list-style:none;padding:0;margin:.6rem 0 0;display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.85rem}
+.trade-plan-legend li{display:flex;align-items:center;gap:.3rem}.trade-plan-legend svg{width:30px;height:26px}
+.trade-count{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;padding:.35rem .5rem;border-radius:8px;border:1px solid transparent}
+.trade-count.is-right{background:#dbe9d6;border-color:#276740}.trade-count.is-wrong{background:#f6dcd6;border-color:var(--red)}
+.trade-count label{font-weight:650;font-size:.92rem}
+.trade-count-input{display:flex;align-items:center;gap:.25rem}
+.trade-count-input button{width:44px;height:44px;border:1px solid #c3ccbd;border-radius:8px;background:var(--white);font-size:1.3rem;font-weight:800;color:var(--ink)}
+.trade-count-input input{width:3.2rem;min-height:44px;text-align:center;border:1px solid #9aa797;border-radius:8px;font-size:1.05rem}

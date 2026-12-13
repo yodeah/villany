@@ -1,6 +1,6 @@
 import { studyLabels, studyStats } from '../review.jsx';
 import { save, say, state, tr } from '../state.js';
-import { ColourGame, OrderGame, SpeedDrill, SymbolGame } from './games.jsx';
+import { ColourGame, OrderGame, SpeedDrill } from './games.jsx';
 import { BreakerLab, CableLab, SineLab } from './labs.jsx';
 import { tradeModules, tradeOrder, tradeTiers } from './modules.js';
 import { levelInfo, moduleStatus, streak, tradePercent } from './progress.js';
@@ -10,10 +10,11 @@ import { StaircaseLab } from './lighting.jsx';
 import { MotorLabs } from './motors.jsx';
 import { EarthingLabs } from './rcd.jsx';
 import { ThreePhaseLabs } from './power.jsx';
+import { SymbolLabs } from './plan.jsx';
 import './styles.css';
 
 const tradeTitle = () => say('Trade track','Szakmai képzés');
-const labs = {ac:SineLab,'three-phase':ThreePhaseLabs,conductors:ColourGame,symbols:SymbolGame,cables:CableLab,
+const labs = {ac:SineLab,'three-phase':ThreePhaseLabs,conductors:ColourGame,symbols:SymbolLabs,cables:CableLab,
   protection:BreakerLab,earthing:EarthingLabs,testing:OrderGame,motors:MotorLabs,lighting:StaircaseLab};
 
 function PageHead({kicker,title,children}) {

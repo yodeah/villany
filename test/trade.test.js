@@ -4,6 +4,7 @@ import { concepts, questionBank } from '../src/data.js';
 import { restoreProgress, state } from '../src/state.js';
 import { breakerZone, capacity, drillQuestion, dropFor, isCorrect, powerTriangle, rcdPass, rcdTrip, runUp } from '../src/trade/calc.js';
 import { tradeModules, tradeOrder, tradeTiers } from '../src/trade/modules.js';
+import { planCounts, plans } from '../src/trade/plans.js';
 import { levelInfo, localDay, moduleStatus, streak } from '../src/trade/progress.js';
 
 // A small seeded generator so drill runs are repeatable.
@@ -144,4 +145,13 @@ test('the power triangle gives P = S cos φ and three-phase P = √3 U I cos φ'
   const motor = powerTriangle(400,10,Math.acos(0.85)*180/Math.PI,true);
   assert.ok(Math.abs(motor.p-5889) < 1);
   assert.ok(Math.abs(motor.s**2-(motor.p**2+motor.q**2)) < 1e-6);
+});
+
+test('plan bills of materials come from the drawn symbols and the cable ticks', () => {
+  assert.deepEqual(planCounts(plans[0]),{socket:8,lamp:4,switch:3,twoway:2,cores:3});
+  assert.deepEqual(planCounts(plans[1]),{socket:11,lamp:6,switch:4,twoway:2,cores:3});
+  for (const plan of plans) {
+    for (const [,x,y] of plan.items) assert.ok(x >= 0 && x <= 320 && y >= 0 && y <= 220,plan.id);
+    assert.equal(new Set(plan.items.map(([,x,y]) => x+','+y)).size,plan.items.length,plan.id);
+  }
 });

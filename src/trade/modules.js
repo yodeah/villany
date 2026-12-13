@@ -135,7 +135,7 @@ const tradeModules = {
 const questionConcepts = {ac:[0,1,0],'three-phase':[0,1,1],conductors:[0,0,1],symbols:[0,1,0],cables:[1,1,0],
   protection:[0,1,0],earthing:[0,1,0],testing:[0,1,1],motors:[0,0,1]};
 const tradeOrder = tradeTiers.flatMap(tier => tier.modules);
-const tradeRoutes = ['trade','drill',...tradeOrder.map(id => 'trade-'+id)];
+const tradeRoutes = ['trade','drill','mock',...tradeOrder.map(id => 'trade-'+id)];
 const conceptModules = {};
 for (const id of tradeOrder) {
   const module = tradeModules[id];

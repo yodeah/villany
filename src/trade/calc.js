@@ -10,6 +10,12 @@ function shuffle(list,random = Math.random) {
   return copy;
 }
 
+// Reads "2,9" or "2.9" as a number.
+function parseNumber(text) {
+  const value = Number(String(text).trim().replace(',','.').replace(/\s/g,''));
+  return String(text).trim() === '' ? NaN : value;
+}
+
 const sections = [1.5,2.5,4,6,10];
 const capacity = {1.5:19.5,2.5:27,4:36,6:46,10:63};
 function dropFor(amps,metres,area) {
@@ -61,4 +67,4 @@ function drillQuestion(random = Math.random) {
   const rated = pick([6,10,16,20],random), curve = pick(['B','C'],random), m = curve === 'B' ? 5 : 10;
   return {prompt:say(`Guaranteed instant trip for ${curve}${rated}?`,`${curve}${rated} garantált azonnali kioldása?`),...choices(rated*m,[rated*3,rated*(curve === 'B' ? 10 : 5),rated*20],fmt('A'))};
 }
-export { breakerZone, capacity, choices, curveRange, drillQuestion, dropFor, sections, shuffle };
+export { parseNumber, breakerZone, capacity, choices, curveRange, drillQuestion, dropFor, sections, shuffle };

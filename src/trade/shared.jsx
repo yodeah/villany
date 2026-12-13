@@ -2,12 +2,8 @@ import { useState } from 'react';
 import { orderedChoices } from '../review.jsx';
 import { recordAnswer, save, say, state, tr } from '../state.js';
 import { award } from './progress.js';
+import { parseNumber } from './calc.js';
 
-// Reads "2,9" or "2.9" as a number.
-function parseNumber(text) {
-  const value = Number(String(text).trim().replace(',','.').replace(/\s/g,''));
-  return String(text).trim() === '' ? NaN : value;
-}
 
 function Slider({id,label,value,min,max,step = 1,unit,format = value => value,onChange}) {
   return <div className="trade-slider">

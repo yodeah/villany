@@ -5,6 +5,7 @@ import { BreakerLab, CableLab, ContactorLab, LoopLab, SineLab, ThreePhaseLab } f
 import { tradeModules, tradeOrder, tradeTiers } from './modules.js';
 import { levelInfo, moduleStatus, streak, tradePercent } from './progress.js';
 import { TradeQuiz } from './shared.jsx';
+import { MockExam } from './exam.jsx';
 import './styles.css';
 
 const tradeTitle = () => say('Trade track','Szakmai képzés');
@@ -55,6 +56,11 @@ function TradeHub() {
         {state.trade.best.drill ? <span className="badge">{say('Best','Legjobb')} {state.trade.best.drill}</span> : null}</span>
         <h3>{say('60-second speed drill','60 másodperces gyorsasági kör')}</h3>
         <p>{say('Rapid-fire calculations with combo bonuses. A good daily warm-up that keeps your streak alive.','Villámgyors számolás kombóbónusszal. Jó napi bemelegítés, amely életben tartja a sorozatodat.')}</p></button>
+      <button type="button" className="card trade-card trade-mock-card" data-page="mock"><span className="card-top"><span className="tile" aria-hidden="true">⏱</span>
+        {state.trade.mock && !state.trade.mock.finished ? <span className="badge">{say('In progress','Folyamatban')}</span> :
+          state.trade.best.mock ? <span className="badge">{say('Best','Legjobb')} {state.trade.best.mock}/20</span> : null}</span>
+        <h3>{say('Exam mock','Próbavizsga')}</h3>
+        <p>{say('20 mixed questions in 30 minutes, with a breakdown by module. Best taken once you have tried every module.','20 vegyes kérdés 30 perc alatt, modulonkénti értékeléssel. Akkor a leghasznosabb, ha már minden modult kipróbáltál.')}</p></button>
     </div></section>
     {tradeTiers.map(tier => <section className="section" key={tier.id}>
       <div className="section-heading"><h2>{tr(tier.name)}</h2>
@@ -106,9 +112,18 @@ function DrillPage() {
   </>;
 }
 
+function MockPage() {
+  return <>
+    <PageHead kicker={tradeTitle()} title={say('Exam mock','Próbavizsga')}>{say('A timed written test that mixes every trade module. See where you stand before the real exam.','Időre menő írásbeli teszt az összes szakmai modulból. Nézd meg, hol tartasz a valódi vizsga előtt.')}</PageHead>
+    <MockExam />
+    <div className="toolbar"><button type="button" className="btn secondary" data-page="trade">{tradeTitle()}</button></div>
+  </>;
+}
+
 function TradePage({page}) {
   if (page === 'trade') return <TradeHub />;
   if (page === 'drill') return <DrillPage />;
+  if (page === 'mock') return <MockPage />;
   return <TradeModulePage key={page} id={page.slice(6)} />;
 }
 

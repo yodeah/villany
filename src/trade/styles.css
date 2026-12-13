@@ -96,3 +96,21 @@
 .trade-module-done{margin-top:1rem}
 @media (prefers-reduced-motion:reduce){.trade-chart .spinning{animation:none}.trade-meter div{transition:none}}
 .trade-chart .chart-label.tiny{font-size:7.5px;font-weight:700}
+/* Exam mock */
+.trade-mock ul{margin:0;padding-left:1.2rem;display:grid;gap:.35rem}
+.trade-options button.is-chosen{background:#e5e0fb;border-color:#543bd1;outline:2px solid #543bd1}
+.trade-timer.is-low{color:var(--red)}
+.trade-mock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:.35rem}
+.trade-mock-grid button{min-height:44px;border:1px solid #c3ccbd;border-radius:8px;background:var(--white);font-weight:700;color:var(--ink)}
+.trade-mock-grid button.is-answered{background:#dbe9d6;border-color:#276740}
+.trade-mock-grid button[aria-current=step]{outline:3px solid #543bd1;outline-offset:1px}
+.trade-score small{font-size:1.2rem;color:var(--muted)}
+.trade-mock ul.trade-mock-breakdown{list-style:none;padding:0;gap:.6rem}
+.trade-mock-breakdown li{display:grid;grid-template-columns:1fr auto;gap:.3rem .6rem;align-items:center}
+.trade-mock-breakdown .trade-meter{grid-column:1/-1;display:block}
+.trade-mock-breakdown .trade-meter span{display:block;height:100%;background:#276740}
+.trade-mock-breakdown li.is-weak .trade-meter span{background:var(--red)}
+.trade-mock-breakdown li .btn{grid-column:1/-1;justify-self:start}
+.trade-mock-missed{display:grid;gap:.8rem;padding-left:1.3rem}.trade-mock-missed p{margin:.15rem 0}
+.trade-mock-card{background:#eef0fb}
+.trade-mock-question{display:grid;gap:.5rem;margin-top:.4rem}.trade-mock-question .eyebrow{margin:0}

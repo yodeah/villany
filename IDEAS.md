@@ -65,7 +65,6 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
-| Exam mock: timed mixed test across all trade modules | M | High | The Villanyszerelő exam has a written or interactive part of about 90 minutes. A 20-question timed mock drawn from every module, with a score breakdown by topic, would show readiness and point at weak modules. The questions are already in `questionBank` with a `module` field. |
 | More questions per module, with numeric answers | M | High | Each module has three multiple-choice questions, so Smart review soon runs dry. Six to ten each, including typed calculations (Zs, voltage drop, kWh cost), would make spaced review useful. `NumberChallenge` in `src/trade/shared.jsx` already parses typed numbers. |
 | Intermediate switching and staircase timers | M | High | Corridor and staircase lighting with intermediate (crossover) switches and a timer relay is standard practical-exam material. Add a crossover part to the workshop in `src/workshop/circuit.js`, plus a module. |
 | Star-delta starter simulation | M | Medium | The motors module explains star-delta starting but has no lab. A timed changeover from K2 (star) to K3 (delta) with interlocks, extending `ContactorLab` in `src/trade/labs.jsx`, would cover the next control circuit learners meet. |

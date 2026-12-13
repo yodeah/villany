@@ -1,5 +1,5 @@
 import { questionBank } from '../data.js';
-import { parseNumber, shuffle } from './calc.js';
+import { answered, isCorrect, shuffle } from './calc.js';
 import { tradeOrder } from './modules.js';
 
 // The exam mock: a timed, mixed test across every trade module. Kept free of React so it can be tested.
@@ -19,20 +19,6 @@ function buildMock(random = Math.random,size = mockSize) {
     for (const pile of piles) if (pile.length && picked.length < size) picked.push(pile.pop().id);
   }
   return shuffle(picked,random);
-}
-
-function answered(response) {
-  return response !== undefined && response !== null && String(response).trim() !== '';
-}
-
-// A choice question takes the chosen option index; a numeric one takes the typed text.
-function isCorrect(item,response) {
-  if (!answered(response)) return false;
-  if (item.numeric) {
-    const value = parseNumber(response);
-    return Number.isFinite(value) && Math.abs(value-item.numeric.answer) <= (item.numeric.tolerance || 0) + 1e-9;
-  }
-  return response === item.answer;
 }
 
 function scoreMock(ids,answers = {}) {

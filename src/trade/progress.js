@@ -55,16 +55,18 @@ function streak(days = state.trade.days,now = new Date()) {
   }
   return count;
 }
+// A module's quiz counts as passed with three quarters of its questions right: 6 of 8.
+const quizPassMark = total => Math.ceil(total*0.75);
 function moduleStatus(id) {
   const right = state.trade.quiz[id] || [];
   const total = tradeModules[id].questions.length;
   const lab = Boolean(state.trade.labs[id]);
-  const quiz = right.length >= total;
-  return {lab,quiz,right:right.length,total,done:lab && quiz};
+  const quiz = right.length >= quizPassMark(total);
+  return {lab,quiz,right:right.length,total,pass:quizPassMark(total),done:lab && quiz};
 }
 function tradePercent() {
   const done = tradeOrder.filter(id => moduleStatus(id).done).length;
   return Math.round(100*done/tradeOrder.length);
 }
 
-export { award, connectTrade, levelInfo, levels, localDay, moduleStatus, recordBest, refresh, solveLab, streak, tradePercent };
+export { award, connectTrade, levelInfo, levels, localDay, moduleStatus, quizPassMark, recordBest, refresh, solveLab, streak, tradePercent };

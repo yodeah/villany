@@ -5,6 +5,7 @@ import { recordAnswer, save, say, state, tr } from '../state.js';
 import { tradeModules, tradeOrder } from './modules.js';
 import { answered, buildMock, isCorrect, mockMinutes, mockPass, mockSize, scoreMock } from './mock.js';
 import { award, recordBest } from './progress.js';
+import { formatAnswer } from './shared.jsx';
 
 const clock = ms => {
   const seconds = Math.max(0,Math.ceil(ms/1000));
@@ -68,7 +69,7 @@ function MockResult({mock,onRestart}) {
     {missed.length > 0 && <details className="reference"><summary>{say(`Missed questions (${missed.length})`,`Elhibázott kérdések (${missed.length})`)}</summary>
       <ol className="trade-mock-missed">{missed.map(item => <li key={item.id}><p><b>{tr(item.prompt)}</b></p>
         <p className="small">{say('Your answer','A válaszod')}: {answered(mock.answers[item.id]) ? (item.numeric ? mock.answers[item.id]+' '+item.numeric.unit : tr(item.options)[mock.answers[item.id]]) : say('none','nincs')}
-          {' · '}{say('Correct','Helyes')}: <b>{item.numeric ? String(item.numeric.answer).replace('.',state.language === 'hu' ? ',' : '.')+' '+item.numeric.unit : tr(item.options)[item.answer]}</b></p>
+          {' · '}{say('Correct','Helyes')}: <b>{item.numeric ? formatAnswer(item) : tr(item.options)[item.answer]}</b></p>
         <p className="small muted">{tr(item.why)}</p></li>)}</ol></details>}
     <p className="small muted">{say('Missed questions are now first in line in Smart review.','Az elhibázott kérdések most elsőként jönnek a célzott ismétlésben.')}</p>
     <div className="toolbar">

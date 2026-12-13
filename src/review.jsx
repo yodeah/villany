@@ -2,6 +2,7 @@ import { casebook, circuitReviewItems, conceptIds, concepts, lessons, pair, ques
 import { Markup } from './Markup.jsx';
 import { button, card, head } from './ui.js';
 import { label, recordAnswer, save, say, state, tr } from './state.js';
+import { isCorrect } from './trade/calc.js';
 
 function studyStats(concept, now = Date.now()) {
   const items = [...questionBank.values()].filter(item => item.concept === concept);
@@ -49,15 +50,20 @@ export function orderedChoices(item, turn = 0) {
   const orders = [[0,1,2],[1,2,0],[2,0,1],[0,2,1],[2,1,0],[1,0,2]];
   return orders[(seed + turn) % orders.length];
 }
+const escape = text => String(text).replace(/[&<>"]/g,char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[char]);
 function choiceMarkup(item, name, selection, locked, turn = 0) {
+  if (item.numeric) return `<label class="trade-number"><span class="sr-only">${say('Your answer','Válaszod')}</span><span class="trade-number-row">
+    <input type="text" name="${name}" aria-label="${say('Your answer','Válaszod')}" inputmode="decimal" autocomplete="off" required value="${typeof selection === 'string' ? escape(selection) : ''}" ${locked ? 'readonly' : ''}>
+    <span>${item.numeric.unit}</span></span></label>`;
   return orderedChoices(item,turn).map(index =>
     `<label class="choice"><input type="radio" name="${name}" value="${index}" required ${selection === index ? 'checked' : ''} ${locked ? 'disabled' : ''}><span>${tr(item.options)[index]}</span></label>`
   ).join('');
 }
 function answerFeedback(item, answer) {
-  const correct = answer === item.answer;
+  const correct = isCorrect(item,answer);
+  const right = item.numeric ? String(item.numeric.answer).replace('.',say('.',','))+' '+item.numeric.unit : tr(item.options)[item.answer];
   return `<p class="feedback ${correct ? 'good' : 'bad'}"><strong>${correct ? label('correct') : say('Correct answer','Helyes válasz')}.</strong>
-  ${correct ? '' : `${tr(item.options)[item.answer]}<br>`} ${tr(item.why)}</p>`;
+  ${correct ? '' : `${right}<br>`} ${tr(item.why)}</p>`;
 }
 const reviewTitle = () => say('Smart review','Célzott ismétlés');
 const conceptTitle = () => say('Concept tracker','Fogalmak követése');
@@ -76,7 +82,7 @@ function exerciseMarkup(item, practice, turn = 0) {
     ${choiceMarkup(item,'answer',practice.selection,locked,turn)}</fieldset>
     ${practice.hint ? `<div class="hint" id="practice-hint" tabindex="-1"><strong>${tr(concept.title)}</strong><p>${tr(concept.body)}</p></div>` : ''}
     ${locked ? `<div id="practice-feedback" tabindex="-1">${answerFeedback(item,practice.answer)}
-      ${practice.hint && practice.answer === item.answer ? `<p class="small muted">${say('You used a hint. This question stays in your review queue.','Tippet használtál. A kérdés az ismétlési sorban marad.')}</p>` : ''}</div>
+      ${practice.hint && isCorrect(item,practice.answer) ? `<p class="small muted">${say('You used a hint. This question stays in your review queue.','Tippet használtál. A kérdés az ismétlési sorban marad.')}</p>` : ''}</div>
       <div class="toolbar"><button type="button" class="btn" data-advance>${say('Continue','Tovább')}</button>
       ${button(concept.page || 'lesson-'+concept.lesson,say('Read the lesson','Lecke megnyitása'),true)}</div>` :
       `<div class="toolbar"><button class="btn" type="submit">${say('Check answer','Válasz ellenőrzése')}</button>
@@ -182,9 +188,10 @@ function respond(answer) {
   const {progress,item} = activeExercise();
   if (!item || progress.answer !== null) return;
   progress.answer = answer;
-  const recalled = answer === item.answer && !progress.hint;
+  const correct = isCorrect(item,answer);
+  const recalled = correct && !progress.hint;
   progress.right += Number(recalled);
-  recordAnswer(item,answer === item.answer,progress.hint);
+  recordAnswer(item,correct,progress.hint);
   if (!recalled) flagCircuitReview(item.concept);
   else if (item.diagram) {
     delete state.house.practice[item.concept];

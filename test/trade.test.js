@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { concepts, questionBank } from '../src/data.js';
 import { restoreProgress, state } from '../src/state.js';
-import { breakerZone, capacity, drillQuestion, dropFor } from '../src/trade/calc.js';
+import { breakerZone, capacity, drillQuestion, dropFor, isCorrect } from '../src/trade/calc.js';
 import { tradeModules, tradeOrder, tradeTiers } from '../src/trade/modules.js';
 import { levelInfo, localDay, moduleStatus, streak } from '../src/trade/progress.js';
 
@@ -11,23 +11,31 @@ function seeded(seed) {
   return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
 }
 
-test('every trade module sits in exactly one tier and has two concepts and three questions', () => {
+test('every trade module sits in exactly one tier and has two concepts and eight questions', () => {
   assert.deepEqual([...tradeOrder].sort(),Object.keys(tradeModules).sort());
   assert.equal(new Set(tradeTiers.flatMap(tier => tier.modules)).size,tradeOrder.length);
   for (const id of tradeOrder) {
     const module = tradeModules[id];
     assert.equal(module.concepts.length,2,id);
-    assert.equal(module.questions.length,3,id);
+    assert.equal(module.questions.length,8,id);
+    assert.ok(module.questions.length - module.questions.filter(item => item.numeric).length >= 5,id);
   }
 });
 
-test('trade questions are registered for review with three options and a known concept', () => {
+test('trade questions are registered for review with three options or a numeric answer, and a known concept', () => {
   const items = [...questionBank.values()].filter(item => item.module);
-  assert.equal(items.length,tradeOrder.length*3);
+  assert.equal(items.length,tradeOrder.length*8);
+  assert.ok(items.filter(item => item.numeric).length >= 10);
   for (const item of items) {
+    assert.ok(item.prompt.en && item.prompt.hu && item.why.en && item.why.hu,item.id);
+    if (item.numeric) {
+      assert.ok(Number.isFinite(item.numeric.answer) && item.numeric.tolerance >= 0 && item.numeric.unit,item.id);
+      assert.ok(isCorrect(item,String(item.numeric.answer).replace('.',',')),item.id);
+    } else {
     assert.equal(item.options.en.length,3,item.id);
     assert.equal(item.options.hu.length,3,item.id);
     assert.ok(item.answer >= 0 && item.answer < 3,item.id);
+    }
     const concept = concepts.get(item.concept);
     assert.ok(concept,item.id);
     assert.equal(concept.page,'trade-'+item.module);
@@ -79,7 +87,7 @@ test('levels rise with XP and the top level has no next step', () => {
 });
 
 test('saved trade progress is restored and bad values are dropped', () => {
-  restoreProgress({evidence:{},trade:{xp:120.4,labs:{ac:true},quiz:{ac:[0,1,2]},opened:'nope',best:{drill:80},days:['2026-12-11',5]}});
+  restoreProgress({evidence:{},trade:{xp:120.4,labs:{ac:true},quiz:{ac:[0,1,2,3,4,5]},opened:'nope',best:{drill:80},days:['2026-12-11',5]}});
   assert.equal(state.trade.xp,120);
   assert.deepEqual(state.trade.days,['2026-12-11']);
   assert.equal(typeof state.trade.opened,'object');
@@ -87,4 +95,21 @@ test('saved trade progress is restored and bad values are dropped', () => {
   assert.equal(moduleStatus('motors').done,false);
   restoreProgress({evidence:{},trade:{xp:-5}});
   assert.equal(state.trade.xp,120);
+});
+
+test('numeric answers in the question bank match their worked examples', () => {
+  const find = text => [...questionBank.values()].find(item => item.numeric && item.prompt.en.includes(text)).numeric.answer;
+  assert.ok(Math.abs(find('30 m single-phase run')-dropFor(16,30,2.5)) < 0.01);
+  assert.ok(Math.abs(find('20 m of 1.5 mm²')-dropFor(10,20,1.5)/230*100) < 0.01);
+  assert.equal(find('C10 breaker. What is the highest'),230/100);
+  assert.equal(find('Zs = 0.8'),230/0.8);
+  assert.ok(Math.abs(find('phase voltage is 230 V')-Math.sqrt(3)*230) < 1);
+  assert.equal(find('2 kW kettle'),2*0.25*30*70);
+});
+
+test('a module quiz passes with six of eight right', () => {
+  restoreProgress({evidence:{},trade:{quiz:{ac:[0,1,2,3,4]}}});
+  assert.equal(moduleStatus('ac').quiz,false);
+  restoreProgress({evidence:{},trade:{quiz:{ac:[0,1,2,3,4,7]}}});
+  assert.equal(moduleStatus('ac').quiz,true);
 });

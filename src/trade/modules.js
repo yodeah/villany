@@ -1,8 +1,9 @@
 import { concepts, pair, questionBank, registerQuestions } from '../data.js';
+import { moreConcepts, moreQuestions } from './questions.js';
 
 // The trade track takes a learner from secondary-school physics to the knowledge the Hungarian
 // Villanyszerelő (4 0713 04 07) training builds on. Each module has two concepts, an interactive lab
-// with a challenge, and three questions that also feed Smart review.
+// with a challenge, and eight questions that also feed Smart review.
 const q = (prompt, options, answer, why) => ({prompt, options, answer, why});
 
 const tradeTiers = [
@@ -140,12 +141,13 @@ const conceptModules = {};
 for (const id of tradeOrder) {
   const module = tradeModules[id];
   module.id = id;
+  module.questions.push(...moreQuestions[id]);
   module.questions.forEach(item => { item.module = id; });
   for (const [concept,title,body] of module.concepts) {
     concepts.set(concept,{title,body,page:'trade-'+id,moduleTitle:module.title});
     conceptModules[concept] = id;
   }
-  registerQuestions('trade-'+id,module.questions,questionConcepts[id].map(index => module.concepts[index][0]));
+  registerQuestions('trade-'+id,module.questions,[...questionConcepts[id],...moreConcepts[id]].map(index => module.concepts[index][0]));
 }
 const tradeQuestionCount = tradeOrder.reduce((sum,id) => sum + tradeModules[id].questions.length,0);
 

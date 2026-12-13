@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { orderedChoices } from '../review.jsx';
 import { recordAnswer, save, say, state, tr } from '../state.js';
-import { award } from './progress.js';
-import { parseNumber } from './calc.js';
+import { award, quizPassMark } from './progress.js';
+import { isCorrect, parseNumber } from './calc.js';
 
 
 function Slider({id,label,value,min,max,step = 1,unit,format = value => value,onChange}) {
@@ -52,21 +52,26 @@ function ChoiceChallenge({prompt,options,answer,hint,why,solved,onSolve}) {
   </div>;
 }
 
+const formatAnswer = item => String(item.numeric.answer).replace('.',say('.',','))+' '+item.numeric.unit;
+
 // One question at a time with instant feedback. Each first correct answer gives 10 XP and
-// every answer is recorded for Smart review.
+// every answer is recorded for Smart review. Numeric questions take a typed answer.
 function TradeQuiz({module}) {
   const right = state.trade.quiz[module.id] || [];
   const firstOpen = module.questions.findIndex((_,i) => !right.includes(i));
   const [index,setIndex] = useState(firstOpen < 0 ? 0 : firstOpen);
   const [picked,setPicked] = useState(null);
+  const [typed,setTyped] = useState('');
   const [finished,setFinished] = useState(firstOpen < 0);
   const item = module.questions[index];
+  const correct = picked !== null && isCorrect(item,picked);
   const answer = choice => {
     if (picked !== null) return;
+    if (item.numeric && Number.isNaN(parseNumber(choice))) return;
     setPicked(choice);
-    const correct = choice === item.answer;
-    recordAnswer(item,correct);
-    if (correct && !right.includes(index)) {
+    const good = isCorrect(item,choice);
+    recordAnswer(item,good);
+    if (good && !right.includes(index)) {
       state.trade.quiz[module.id] = [...right,index];
       award(10);
     } else save();
@@ -76,27 +81,37 @@ function TradeQuiz({module}) {
     const remaining = module.questions.map((_,i) => i).filter(i => !done.includes(i));
     const after = remaining.find(i => i > index) ?? remaining[0];
     setPicked(null);
+    setTyped('');
     if (after === undefined) setFinished(true);
     else setIndex(after);
   };
+  const count = (state.trade.quiz[module.id] || []).length;
+  const pass = quizPassMark(module.questions.length);
   if (finished) return <section className="panel trade-quiz" id={'quiz-'+module.id}>
     <h2>{say('Knowledge check','Tudáspróba')} <span className="badge done">{say('Passed','Sikeres')}</span></h2>
     <p>{say('You answered every question correctly. They come back in Smart review so you keep them.','Minden kérdésre helyesen válaszoltál. A célzott ismétlésben visszatérnek, hogy meg is maradjanak.')}</p>
-    <div className="toolbar"><button type="button" className="btn secondary" onClick={() => { setFinished(false); setIndex(0); setPicked(null); }}>{say('Go through them again','Átnézem újra')}</button>
+    <div className="toolbar"><button type="button" className="btn secondary" onClick={() => { setFinished(false); setIndex(0); setPicked(null); setTyped(''); }}>{say('Go through them again','Átnézem újra')}</button>
       <button type="button" className="btn secondary" data-start-review={module.concepts[0][0]}>{say('Practice in Smart review','Gyakorlás a célzott ismétlésben')}</button></div>
   </section>;
   return <section className="panel trade-quiz" id={'quiz-'+module.id}>
-    <div className="section-heading"><h2>{say('Knowledge check','Tudáspróba')}</h2>
-      <span className="badge">{say(`Question ${index+1} of ${module.questions.length}`,`${index+1}. kérdés / ${module.questions.length}`)} · ✓ {(state.trade.quiz[module.id] || []).length}</span></div>
+    <div className="section-heading"><h2>{say('Knowledge check','Tudáspróba')}{count >= pass && <span className="badge done">{say('Passed','Sikeres')}</span>}</h2>
+      <span className="badge">{say(`Question ${index+1} of ${module.questions.length}`,`${index+1}. kérdés / ${module.questions.length}`)} · ✓ {count}</span></div>
+    <p className="small muted">{say(`Get ${pass} of ${module.questions.length} right to pass. Wrong answers come back at the end.`,`${module.questions.length} kérdésből ${pass} helyes válasz kell a sikerhez. A rossz válaszok a végén visszatérnek.`)}</p>
     <p className="trade-prompt">{tr(item.prompt)}</p>
+    {item.numeric ? <form className="trade-number" onSubmit={event => { event.preventDefault(); answer(typed); }}>
+      <span className="trade-number-row"><input type="text" inputMode="decimal" autoComplete="off" aria-label={say('Your answer','Válaszod')} value={typed}
+        readOnly={picked !== null} onChange={event => setTyped(event.target.value)} /><span>{item.numeric.unit}</span>
+        {picked === null && <button type="submit" className="btn">{say('Check','Ellenőrzés')}</button>}</span>
+    </form> :
     <div className="trade-options">{orderedChoices(item).map(choice => <button key={choice} type="button" disabled={picked !== null && picked !== choice && choice !== item.answer}
       className={picked === null ? undefined : choice === item.answer ? 'is-right' : picked === choice ? 'is-wrong' : undefined}
-      aria-pressed={picked === choice} onClick={() => answer(choice)}>{tr(item.options)[choice]}</button>)}</div>
+      aria-pressed={picked === choice} onClick={() => answer(choice)}>{tr(item.options)[choice]}</button>)}</div>}
     {picked !== null && <div role="status">
-      <p className={'feedback '+(picked === item.answer ? 'good' : 'bad')}><strong>{picked === item.answer ? say('Correct.','Helyes.') : say('Not this time.','Most nem talált.')}</strong> {tr(item.why)}</p>
+      <p className={'feedback '+(correct ? 'good' : 'bad')}><strong>{correct ? say('Correct.','Helyes.') : say('Not this time.','Most nem talált.')}</strong>
+        {item.numeric && !correct ? ' '+say('Answer: ','Válasz: ')+formatAnswer(item)+'.' : ''} {tr(item.why)}</p>
       <div className="toolbar"><button type="button" className="btn" onClick={next}>{say('Next','Tovább')}</button></div>
     </div>}
   </section>;
 }
 
-export { ChoiceChallenge, NumberChallenge, Segmented, Slider, TradeQuiz, parseNumber };
+export { ChoiceChallenge, NumberChallenge, Segmented, Slider, TradeQuiz, formatAnswer, parseNumber };

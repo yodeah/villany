@@ -172,7 +172,7 @@ document.addEventListener('input',event => {
     save();
     if (previouslyAvailable !== storageAvailable) render();
   } else if (input.form && 'exercise' in input.form.dataset) {
-    activeExercise().progress.selection = Number(input.value);
+    activeExercise().progress.selection = input.type === 'text' ? input.value : Number(input.value);
     save();
   } else if (input.dataset.lab) {
     const key = input.dataset.lab;
@@ -187,7 +187,7 @@ document.addEventListener('submit',event => {
   if ('exercise' in event.target.dataset) {
     event.preventDefault();
     const answer = new FormData(event.target).get('answer');
-    if (answer !== null) answerExercise(Number(answer));
+    if (answer !== null) answerExercise(activeExercise().item?.numeric ? answer : Number(answer));
     return;
   }
   const key = event.target.dataset.quiz;

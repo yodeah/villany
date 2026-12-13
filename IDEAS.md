@@ -65,7 +65,6 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
-| More questions per module, with numeric answers | M | High | Each module has three multiple-choice questions, so Smart review soon runs dry. Six to ten each, including typed calculations (Zs, voltage drop, kWh cost), would make spaced review useful. `NumberChallenge` in `src/trade/shared.jsx` already parses typed numbers. |
 | Intermediate switching and staircase timers | M | High | Corridor and staircase lighting with intermediate (crossover) switches and a timer relay is standard practical-exam material. Add a crossover part to the workshop in `src/workshop/circuit.js`, plus a module. |
 | Star-delta starter simulation | M | Medium | The motors module explains star-delta starting but has no lab. A timed changeover from K2 (star) to K3 (delta) with interlocks, extending `ContactorLab` in `src/trade/labs.jsx`, would cover the next control circuit learners meet. |
 | Reverse (forward/reverse) motor control with interlock | M | Medium | The other classic control exercise. Teaches electrical interlocking: two contactors that must never close together. |
@@ -94,3 +93,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Smart review questions on two-way and master switches, OL and 0 Ω readings, and the RCD test | 3271f74 |
 | Test that inline `say()` and `pair()` texts have a Hungarian translation | b58550d |
 | Trade track: nine interactive modules (mains AC, three-phase, core colours, symbols, cable sizing, breaker curves, earthing and fault loops, safe isolation and test order, contactor control), XP, levels, streaks and a 60-second speed drill | a39563e |
+| Exam mock: 20 mixed trade questions in 30 minutes, a breakdown by module with links to weak ones, and missed questions sent to Smart review | f7432e8 |

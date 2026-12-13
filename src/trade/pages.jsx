@@ -1,9 +1,11 @@
 import { studyLabels, studyStats } from '../review.jsx';
 import { save, say, state, tr } from '../state.js';
+import { pair } from '../data.js';
 import { ColourGame, OrderGame, SpeedDrill } from './games.jsx';
 import { BreakerLab, CableLab, SineLab } from './labs.jsx';
 import { tradeModules, tradeOrder, tradeTiers } from './modules.js';
-import { levelInfo, moduleStatus, streak, tradePercent } from './progress.js';
+import { dailyGoals, levelInfo, moduleStatus, refresh, streak, tierDone, todayXp, tradePercent, weekXp } from './progress.js';
+import { useState } from 'react';
 import { TradeQuiz } from './shared.jsx';
 import { MockExam } from './exam.jsx';
 import { StaircaseLab } from './lighting.jsx';
@@ -21,6 +23,68 @@ function PageHead({kicker,title,children}) {
   return <header className="page-head"><div className="eyebrow muted">{kicker}</div><h1>{title}</h1><p className="muted">{children}</p></header>;
 }
 
+const weekdays = [pair('Su','V'),pair('Mo','H'),pair('Tu','K'),pair('We','Sze'),pair('Th','Cs'),pair('Fr','P'),pair('Sa','Szo')];
+const tierIcons = {foundation:'🔌',core:'💡',pro:'⚙️'};
+const dayName = date => `${tr(weekdays[date.getDay()])} ${date.getDate()}.`;
+
+// Seven bars of XP per day with the daily goal as a dashed line. Tapping or hovering a bar shows its value.
+function WeekChart({goal}) {
+  const week = weekXp();
+  const [pick,setPick] = useState(6);
+  const W = 308, H = 132, top = 18, base = 104, slot = W/7, bar = 26;
+  const max = Math.max(goal,...week.map(entry => entry.xp))*1.1;
+  const y = xp => base-(base-top)*xp/max;
+  const shown = week[pick];
+  return <figure className="trade-week">
+    <figcaption className="small">{say('XP in the last 7 days','XP az elmúlt 7 napban')}</figcaption>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={say('Bar chart of XP per day for the last seven days','Az elmúlt hét nap napi XP-je oszlopdiagramon')}>
+      <line className="week-base" x1="0" x2={W} y1={base} y2={base} />
+      <line className="week-goal" x1="0" x2={W} y1={y(goal)} y2={y(goal)} />
+      <text className="week-goal-label" x={W-2} y={y(goal)-4} textAnchor="end">{say('Goal','Cél')} {goal}</text>
+      {week.map((entry,i) => {
+        const x = i*slot+(slot-bar)/2, h = base-y(entry.xp);
+        return <g key={entry.day} className={i === pick ? 'week-col is-picked' : 'week-col'} onPointerEnter={() => setPick(i)} onClick={() => setPick(i)}>
+          <rect className="week-hit" x={i*slot} y="0" width={slot} height={H} />
+          {entry.xp > 0 && <path className={entry.xp >= goal ? 'week-bar is-met' : 'week-bar'}
+            d={`M${x},${base} V${base-h+Math.min(4,h)} Q${x},${base-h} ${x+Math.min(4,h)},${base-h} H${x+bar-Math.min(4,h)} Q${x+bar},${base-h} ${x+bar},${base-h+Math.min(4,h)} V${base} Z`} />}
+          <text className="week-day" x={i*slot+slot/2} y={H-10} textAnchor="middle">{i === 6 ? say('Today','Ma') : tr(weekdays[entry.date.getDay()])}</text>
+        </g>;
+      })}
+    </svg>
+    <p className="small week-readout" aria-live="polite">{pick === 6 ? say('Today','Ma') : dayName(shown.date)}: <b>{shown.xp} XP</b>{shown.xp >= goal ? ' ✓' : ''}</p>
+    <table className="sr-only"><caption>{say('XP per day','Napi XP')}</caption><tbody>
+      {week.map(entry => <tr key={entry.day}><th scope="row">{entry.day}</th><td>{entry.xp} XP</td></tr>)}</tbody></table>
+  </figure>;
+}
+
+function DailyGoal() {
+  const goal = state.trade.goal;
+  const today = todayXp();
+  const met = today >= goal;
+  const choose = value => { state.trade.goal = value; save(); refresh(); };
+  return <div className="trade-goal">
+    <div className="trade-goal-head"><b>{say('Daily goal','Napi cél')}</b>
+      <span className={met ? 'badge done' : 'badge'}>{met ? '✓ '+say('Goal met','Cél teljesítve') : `${today} / ${goal} XP`}</span></div>
+    <div className="track" role="progressbar" aria-label={say('XP towards today\'s goal','XP a mai célig')} aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(today,goal)}>
+      <div className="fill" style={{width:Math.min(100,100*today/goal)+'%'}} /></div>
+    <div className="trade-goal-pick" role="group" aria-label={say('Choose a daily goal','Napi cél választása')}>
+      {dailyGoals.map(value => <button key={value} type="button" aria-pressed={value === goal} onClick={() => choose(value)}>{value} XP</button>)}</div>
+  </div>;
+}
+
+function TierBadges() {
+  return <ul className="trade-badges" aria-label={say('Tier badges','Szintjelvények')}>
+    {tradeTiers.map(tier => {
+      const done = tierDone(tier);
+      const count = tier.modules.filter(id => moduleStatus(id).done).length;
+      return <li key={tier.id} className={done ? 'is-earned' : undefined}>
+        <span className="trade-badge-icon" aria-hidden="true">{done ? tierIcons[tier.id] : '🔒'}</span>
+        <span><b>{tr(tier.name)}</b><br /><span className="small">{done ? say('Badge earned','Jelvény megszerezve') : say(`${count} of ${tier.modules.length} modules`,`${tier.modules.length} modulból ${count}`)}</span></span>
+      </li>;
+    })}
+  </ul>;
+}
+
 function XpCard() {
   const xp = state.trade.xp;
   const level = levelInfo(xp);
@@ -29,11 +93,13 @@ function XpCard() {
   const into = level.next === null ? 1 : xp-level.min;
   return <section className="panel trade-xp">
     <div><span className="eyebrow muted">{say('Level','Szint')} {level.index+1}</span><h2>{tr(level.name)}</h2></div>
-    <div className="trade-xp-stats"><span><b>{xp}</b> XP</span><span><b>{days}</b> {say(days === 1 ? 'day streak' : 'day streak','napos sorozat')}</span><span><b>{tradePercent()}%</b> {say('modules done','modul kész')}</span></div>
+    <div className="trade-xp-stats"><span><b>{xp}</b> XP</span><span><b>{days}</b> {say('day streak','napos sorozat')}</span><span><b>{tradePercent()}%</b> {say('modules done','modul kész')}</span></div>
     <div className="track trade-xp-track" role="progressbar" aria-label={say('XP to next level','XP a következő szintig')} aria-valuemin={0} aria-valuemax={span} aria-valuenow={into}>
       <div className="fill" style={{width:(100*into/span)+'%'}} /></div>
     <p className="small muted">{level.next === null ? say('Top level reached. Keep your streak going with the speed drill.','Elérted a legmagasabb szintet. A gyorsasági körrel tarthatod a sorozatot.') :
       say(`${level.next-xp} XP to ${tr(level.nextName)}.`,`${level.next-xp} XP a következő szintig: ${tr(level.nextName)}.`)}</p>
+    <div className="trade-xp-extra"><DailyGoal /><WeekChart goal={state.trade.goal} /></div>
+    <TierBadges />
   </section>;
 }
 

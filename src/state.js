@@ -9,7 +9,7 @@ const reviewIntervals = [1,3,7,14,30];
 const storeKey = 'current-school.progress.v1';
 const routes = ['home','skills','house','review','concepts','cases',...casebook.map(entry => entry.id), ...lessons.map((_, i) => 'lesson-' + i), 'labs', ...Object.keys(labInfo), 'final', 'reference', ...tradeRoutes];
 let storageAvailable = true;
-let state = {language:'en', page:'home', scores:{}, drafts:{}, results:{}, evidence:{}, caseProgress:{}, labGoals:{}, skillCheck:{answers:{},done:false,started:false}, reviewSession:null, trade:{xp:0,opened:{},labs:{},quiz:{},best:{},days:[],mock:null}, house:{mode:'hall',boards:{},solved:{},practice:{},compare:[true,true],ticket:0,diagnoses:{},meterNotes:{},efficient:{},meterTasks:{},hunts:{},calls:{}}};
+let state = {language:'en', page:'home', scores:{}, drafts:{}, results:{}, evidence:{}, caseProgress:{}, labGoals:{}, skillCheck:{answers:{},done:false,started:false}, reviewSession:null, trade:{xp:0,opened:{},labs:{},quiz:{},best:{},days:[],daily:{},goal:30,mock:null}, house:{mode:'hall',boards:{},solved:{},practice:{},compare:[true,true],ticket:0,diagnoses:{},meterNotes:{},efficient:{},meterTasks:{},hunts:{},calls:{}}};
 // Copies what can be trusted from saved progress into state and drops the rest.
 function restoreProgress(stored) {
   if (!stored || typeof stored !== 'object') return;
@@ -29,6 +29,11 @@ function restoreProgress(stored) {
     }
     if (Number.isFinite(trade.xp) && trade.xp >= 0) state.trade.xp = Math.round(trade.xp);
     if (Array.isArray(trade.days)) state.trade.days = trade.days.filter(day => typeof day === 'string').slice(-60);
+    if (trade.daily && typeof trade.daily === 'object' && !Array.isArray(trade.daily)) {
+      state.trade.daily = Object.fromEntries(Object.entries(trade.daily)
+        .filter(([day,xp]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(xp) && xp >= 0).sort().slice(-60));
+    }
+    if ([20,30,50,80].includes(trade.goal)) state.trade.goal = trade.goal;
     state.trade.mock = validMock(trade.mock);
   }
   const house = stored.house;

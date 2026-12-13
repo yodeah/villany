@@ -5,7 +5,7 @@ import { restoreProgress, state } from '../src/state.js';
 import { breakerZone, capacity, drillQuestion, dropFor, isCorrect, powerTriangle, rcdPass, rcdTrip, runUp } from '../src/trade/calc.js';
 import { tradeModules, tradeOrder, tradeTiers } from '../src/trade/modules.js';
 import { planCounts, plans } from '../src/trade/plans.js';
-import { levelInfo, localDay, moduleStatus, streak } from '../src/trade/progress.js';
+import { addDaily, levelInfo, localDay, moduleStatus, streak, tierDone, todayXp, weekXp } from '../src/trade/progress.js';
 
 // A small seeded generator so drill runs are repeatable.
 function seeded(seed) {
@@ -154,4 +154,44 @@ test('plan bills of materials come from the drawn symbols and the cable ticks', 
     for (const [,x,y] of plan.items) assert.ok(x >= 0 && x <= 320 && y >= 0 && y <= 220,plan.id);
     assert.equal(new Set(plan.items.map(([,x,y]) => x+','+y)).size,plan.items.length,plan.id);
   }
+});
+
+test('XP per day adds up, keeps 60 days and fills a seven-day week with zeros', () => {
+  let daily = {};
+  daily = addDaily(daily,'2026-12-12',10);
+  daily = addDaily(daily,'2026-12-12',5.4);
+  daily = addDaily(daily,'2026-12-13',20);
+  assert.deepEqual(daily,{'2026-12-12':15,'2026-12-13':20});
+  const now = new Date(2026,11,13,9);
+  const week = weekXp(daily,now);
+  assert.equal(week.length,7);
+  assert.equal(week[0].day,'2026-12-07');
+  assert.deepEqual(week.map(entry => entry.xp),[0,0,0,0,0,15,20]);
+  assert.equal(todayXp(daily,now),20);
+  let many = {};
+  for (let i = 1; i <= 70; i++) many = addDaily(many,localDay(new Date(2026,0,i)),1);
+  assert.equal(Object.keys(many).length,60);
+  assert.equal(Object.keys(many)[0],localDay(new Date(2026,0,11)));
+});
+
+test('saved daily XP and goal are validated on restore', () => {
+  restoreProgress({evidence:{},trade:{daily:{'2026-12-12':30,'bad':5,'2026-12-11':-1,'2026-12-10':'x'},goal:50}});
+  assert.deepEqual(state.trade.daily,{'2026-12-12':30});
+  assert.equal(state.trade.goal,50);
+  restoreProgress({evidence:{},trade:{daily:[1,2],goal:7}});
+  assert.equal(state.trade.goal,50);
+  assert.equal(typeof state.trade.daily,'object');
+});
+
+test('a tier badge needs every module in the tier done', () => {
+  const tier = tradeTiers.find(item => item.id === 'pro');
+  const saved = {labs:state.trade.labs,quiz:state.trade.quiz};
+  state.trade.labs = {}; state.trade.quiz = {};
+  assert.equal(tierDone(tier),false);
+  for (const id of tier.modules) {
+    state.trade.labs[id] = true;
+    state.trade.quiz[id] = tradeModules[id].questions.map((_,i) => i);
+  }
+  assert.equal(tierDone(tier),true);
+  state.trade.labs = saved.labs; state.trade.quiz = saved.quiz;
 });

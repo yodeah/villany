@@ -66,8 +66,8 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
 | Cable sizing with correction factors | M | Medium | `capacity` in `src/trade/calc.js` is one installation method. Adding grouping and ambient-temperature factors and installation methods (in insulation, in conduit, buried) would match real design tables. |
-| Daily goal and weekly XP chart on the hub | S | Medium | The hub shows XP and a streak but no daily target. A small "today" goal and a 7-day bar chart from `state.trade.days` would make the streak feel rewarding. Needs XP per day, not just practice days. |
 | Hungarian regulations overview | S | Medium | Short reference module on who may do what (MEKH, the network operator's rules, the 40/2017 NGM decree, MSZ HD 60364), with links. Needs careful sourcing. |
+| Daily goal counts all practice | S | Medium | Only trade-track labs, quizzes, the drill and the mock give XP, so Smart review answers and solved workshop levels do not move the new daily goal. Awarding a few XP for those would make the goal reflect a whole study session. |
 | Trade track in the skill check | S | Low | The skill check only covers the eight home lessons. A second stage for learners who pass it could place them in the trade track. |
 
 ## Done
@@ -93,3 +93,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Forward/reverse with an electrical interlock and a star-delta starter with a timer in the contactor lab | efdc38f |
 | RCD tester at ½, 1 and 5 × IΔn in the earthing module, with a test record and a challenge | 11c7533 |
 | Power factor lab with P, Q, S and cos φ leading to three-phase P = √3 × U × I × cos φ | f55c22d |
+| Plan-reading game: count fittings and cable cores on an installation plan for its bill of materials | 2aab86b |

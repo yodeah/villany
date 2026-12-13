@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { concepts, questionBank } from '../src/data.js';
 import { restoreProgress, state } from '../src/state.js';
-import { breakerZone, capacity, drillQuestion, dropFor, isCorrect, rcdPass, rcdTrip, runUp } from '../src/trade/calc.js';
+import { breakerZone, capacity, drillQuestion, dropFor, isCorrect, powerTriangle, rcdPass, rcdTrip, runUp } from '../src/trade/calc.js';
 import { tradeModules, tradeOrder, tradeTiers } from '../src/trade/modules.js';
 import { levelInfo, localDay, moduleStatus, streak } from '../src/trade/progress.js';
 
@@ -135,4 +135,13 @@ test('the RCD tester applies the ½ ×, 1 × and 5 × IΔn rules', () => {
   assert.deepEqual(verdicts('stuck'),[true,false,false]);
   assert.equal(rcdPass(1,300),true);
   assert.equal(rcdPass(5,41),false);
+});
+
+test('the power triangle gives P = S cos φ and three-phase P = √3 U I cos φ', () => {
+  const heater = powerTriangle(230,10,0);
+  assert.equal(heater.p,2300);
+  assert.ok(Math.abs(heater.q) < 1e-9);
+  const motor = powerTriangle(400,10,Math.acos(0.85)*180/Math.PI,true);
+  assert.ok(Math.abs(motor.p-5889) < 1);
+  assert.ok(Math.abs(motor.s**2-(motor.p**2+motor.q**2)) < 1e-6);
 });

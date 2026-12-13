@@ -130,3 +130,7 @@
 .trade-rcd-table caption{text-align:left;margin-bottom:.3rem}
 .trade-rcd-table th,.trade-rcd-table td{padding:.4rem .45rem;border-bottom:1px solid var(--line);text-align:left}
 .trade-rcd-table tr.is-right td:last-child{color:#276740;font-weight:800}.trade-rcd-table tr.is-wrong td{background:#f6dcd6}.trade-rcd-table tr.is-wrong td:last-child{color:var(--red);font-weight:800}
+/* Power factor */
+.trade-power-triangle{margin-top:.6rem}
+.trade-chart .power-p{stroke:#276740;stroke-width:4}.trade-chart .power-q{stroke:#a34b16;stroke-width:4}.trade-chart .power-s{stroke:#543bd1;stroke-width:4}
+.trade-chart .chart-label.power-label-s{fill:#543bd1;font-weight:800;font-size:12px}.trade-chart .chart-label.power-label-p{fill:#276740;font-weight:800;font-size:12px}.trade-chart .chart-label.power-label-q{fill:#a34b16;font-weight:800;font-size:12px}

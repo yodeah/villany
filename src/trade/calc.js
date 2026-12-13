@@ -53,6 +53,14 @@ function rcdPass(multiple,ms) {
   return limit === null ? ms === null : ms !== null && ms <= limit;
 }
 
+// Apparent, real and reactive power for a sinusoidal load. Three-phase uses the line voltage and line current:
+// S = √3 × U × I. Simplified: assumes sine waves, so the power factor equals cos φ.
+function powerTriangle(volts,amps,phiDegrees,threePhase = false) {
+  const s = (threePhase ? Math.sqrt(3) : 1)*volts*amps;
+  const phi = phiDegrees*Math.PI/180;
+  return {s,p:s*Math.cos(phi),q:s*Math.sin(phi),pf:Math.cos(phi)};
+}
+
 const sections = [1.5,2.5,4,6,10];
 const capacity = {1.5:19.5,2.5:27,4:36,6:46,10:63};
 function dropFor(amps,metres,area) {
@@ -104,4 +112,4 @@ function drillQuestion(random = Math.random) {
   const rated = pick([6,10,16,20],random), curve = pick(['B','C'],random), m = curve === 'B' ? 5 : 10;
   return {prompt:say(`Guaranteed instant trip for ${curve}${rated}?`,`${curve}${rated} garantált azonnali kioldása?`),...choices(rated*m,[rated*3,rated*(curve === 'B' ? 10 : 5),rated*20],fmt('A'))};
 }
-export { rcdDevices, rcdLimits, rcdPass, rcdTrip, runUp, answered, isCorrect, parseNumber, breakerZone, capacity, choices, curveRange, drillQuestion, dropFor, sections, shuffle };
+export { powerTriangle, rcdDevices, rcdLimits, rcdPass, rcdTrip, runUp, answered, isCorrect, parseNumber, breakerZone, capacity, choices, curveRange, drillQuestion, dropFor, sections, shuffle };

@@ -65,8 +65,8 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Idea | Tokens | Impact | Why |
 | --- | --- | --- | --- |
 | Cable sizing with correction factors | M | Medium | `capacity` in `src/trade/calc.js` is one installation method. Adding grouping and ambient-temperature factors and installation methods (in insulation, in conduit, buried) would match real design tables. |
-| Hungarian regulations overview | S | Medium | Short reference module on who may do what (MEKH, the network operator's rules, the 40/2017 NGM decree, MSZ HD 60364), with links. Needs careful sourcing. |
 | Daily goal counts all practice | S | Medium | Only trade-track labs, quizzes, the drill and the mock give XP, so Smart review answers and solved workshop levels do not move the new daily goal. Awarding a few XP for those would make the goal reflect a whole study session. |
+| Rules questions in Smart review and the mock | S | Medium | The new rules page has a sorter but no questions in the shared bank, so the inspection intervals and the 32 A / 30 mA exemption are never revisited. A few questions tagged to a rules concept would bring them into Smart review and the exam mock. Keep them in step with the sources on the page. |
 | Trade track in the skill check | S | Low | The skill check only covers the eight home lessons. A second stage for learners who pass it could place them in the trade track. |
 
 ## Done
@@ -94,3 +94,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Power factor lab with P, Q, S and cos φ leading to three-phase P = √3 × U × I × cos φ | f55c22d |
 | Plan-reading game: count fittings and cable cores on an installation plan for its bill of materials | 2aab86b |
 | Daily XP goal, 7-day XP chart and tier badges on the trade hub, with XP stored per day | 0df53ad |
+| Phone workshop: taps within 22 px snap to a terminal, and only the parts row stays stuck above the board | f8468d1 |

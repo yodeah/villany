@@ -8,6 +8,7 @@ import { dailyGoals, levelInfo, moduleStatus, refresh, streak, tierDone, todayXp
 import { useState } from 'react';
 import { TradeQuiz } from './shared.jsx';
 import { MockExam } from './exam.jsx';
+import { RulesReference } from './rules.jsx';
 import { StaircaseLab } from './lighting.jsx';
 import { MotorLabs } from './motors.jsx';
 import { EarthingLabs } from './rcd.jsx';
@@ -132,6 +133,10 @@ function TradeHub() {
           state.trade.best.mock ? <span className="badge">{say('Best','Legjobb')} {state.trade.best.mock}/20</span> : null}</span>
         <h3>{say('Exam mock','Próbavizsga')}</h3>
         <p>{say('20 mixed questions in 30 minutes, with a breakdown by module. Best taken once you have tried every module.','20 vegyes kérdés 30 perc alatt, modulonkénti értékeléssel. Akkor a leghasznosabb, ha már minden modult kipróbáltál.')}</p></button>
+      <button type="button" className="card trade-card" data-page="rules"><span className="card-top"><span className="tile" aria-hidden="true">§</span>
+        {state.trade.labs.rules ? <span className="badge done">{say('Solved','Megoldva')}</span> : null}</span>
+        <h3>{say('Rules: who may do what','Szabályok: ki mit végezhet')}</h3>
+        <p>{say('The 40/2017 NGM decree, MSZ HD 60364, safety inspections and registered electricians, with sources.','A 40/2017. NGM rendelet, az MSZ HD 60364, a felülvizsgálatok és a regisztrált villanyszerelők, forrásokkal.')}</p></button>
     </div></section>
     {tradeTiers.map(tier => <section className="section" key={tier.id}>
       <div className="section-heading"><h2>{tr(tier.name)}</h2>
@@ -183,6 +188,14 @@ function DrillPage() {
   </>;
 }
 
+function RulesPage() {
+  return <>
+    <PageHead kicker={tradeTitle()} title={say('Hungarian rules: who may do what','Magyar szabályok: ki mit végezhet')}>{say('The decrees, standards and inspections an electrician in Hungary works under, with links to the sources.','A rendeletek, szabványok és felülvizsgálatok, amelyek szerint Magyarországon a villanyszerelő dolgozik, a források linkjeivel.')}</PageHead>
+    <RulesReference />
+    <div className="toolbar"><button type="button" className="btn secondary" data-page="trade">{tradeTitle()}</button></div>
+  </>;
+}
+
 function MockPage() {
   return <>
     <PageHead kicker={tradeTitle()} title={say('Exam mock','Próbavizsga')}>{say('A timed written test that mixes every trade module. See where you stand before the real exam.','Időre menő írásbeli teszt az összes szakmai modulból. Nézd meg, hol tartasz a valódi vizsga előtt.')}</PageHead>
@@ -195,6 +208,7 @@ function TradePage({page}) {
   if (page === 'trade') return <TradeHub />;
   if (page === 'drill') return <DrillPage />;
   if (page === 'mock') return <MockPage />;
+  if (page === 'rules') return <RulesPage />;
   return <TradeModulePage key={page} id={page.slice(6)} />;
 }
 

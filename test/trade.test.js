@@ -195,3 +195,14 @@ test('a tier badge needs every module in the tier done', () => {
   assert.equal(tierDone(tier),true);
   state.trade.labs = saved.labs; state.trade.quiz = saved.quiz;
 });
+
+test('the who-may-do-it sorter grades every task and has sources for each link', async () => {
+  const { gradeRules, roles, ruleLinks, ruleTasks } = await import('../src/trade/rules.js');
+  const ids = new Set(roles.map(role => role.id));
+  assert.ok(ruleTasks.every(task => ids.has(task.role)));
+  assert.ok(roles.every(role => ruleTasks.some(task => task.role === role.id)));
+  assert.deepEqual(gradeRules({}),{right:0,total:ruleTasks.length,done:false});
+  const all = Object.fromEntries(ruleTasks.map(task => [task.id,task.role]));
+  assert.equal(gradeRules(all).done,true);
+  assert.ok(Object.values(ruleLinks).every(link => /^https:\/\//.test(link.href) && link.label.en && link.label.hu));
+});

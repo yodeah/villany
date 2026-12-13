@@ -54,6 +54,7 @@ function CourseNav() {
       <div className="nav-heading">{tradeTitle()}</div>
       <NavButton page="trade" title={say('Hub · XP and games','Központ · XP és játékok')} icon="⚡" />
       <NavButton page="mock" title={say('Exam mock','Próbavizsga')} icon="⏱" />
+      <NavButton page="rules" title={say('Rules and who may do what','Szabályok, ki mit végezhet')} icon="§" />
       {tradeOrder.map(id => <NavButton key={id} page={'trade-'+id} title={tr(tradeModules[id].title)} icon={tradeModules[id].icon} />)}
     </nav>
     <div className="progress-box">
@@ -72,7 +73,7 @@ function CoursePage({page}) {
   if (page === 'house') return <Workshop />;
   if (page === 'review') return <ReviewPage />;
   if (page === 'skills') return <SkillCheckPage refresh={refreshSkills} />;
-  if (page === 'trade' || page === 'drill' || page === 'mock' || page.startsWith('trade-')) return <TradePage page={page} />;
+  if (page === 'trade' || page === 'drill' || page === 'mock' || page === 'rules' || page.startsWith('trade-')) return <TradePage page={page} />;
   const caseEntry = casebook.find(entry => entry.id === page);
   const pages = {home,labs:labsPage,concepts:conceptPage,cases:casesPage,final:finalPage,reference:referencePage};
   const html = page.startsWith('lesson-') ? lessonPage(Number(page.slice(7))) : caseEntry ? casePage(caseEntry) :

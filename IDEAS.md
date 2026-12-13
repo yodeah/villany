@@ -95,3 +95,4 @@ A running list of ways to improve Current School. Each idea has a rough cost and
 | Plan-reading game: count fittings and cable cores on an installation plan for its bill of materials | 2aab86b |
 | Daily XP goal, 7-day XP chart and tier badges on the trade hub, with XP stored per day | 0df53ad |
 | Phone workshop: taps within 22 px snap to a terminal, and only the parts row stays stuck above the board | f8468d1 |
+| Hungarian rules reference with sources and a who-may-do-it sorter | 3601a64 |

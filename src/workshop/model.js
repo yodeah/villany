@@ -40,7 +40,7 @@ const houseModes = {
 
 Object.assign(houseModes,levelModes);
 
-const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false,disconnectedLamp:null,wireFocus:null,meterMode:'volt',huntHints:0,callNote:null,trips:[],rcdTested:null};
+const houseUI = {tool:'wire',add:null,move:null,first:null,probes:[],blackPin:null,probeNext:null,selected:0,check:null,hintSteps:0,replay:false,prediction:null,trace:null,showWires:false,disconnectedLamp:null,wireFocus:null,meterMode:'volt',huntHints:0,callNote:null,trips:[],rcdTested:null};
 const houseHistory = {};
 const houseFuture = {};
 const hallGuideSteps = [
@@ -158,3 +158,9 @@ function activeTrace(board) {
   return {...result,step:result.steps[index]};
 }
 export { activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, faultLabels, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseHints, houseFuture, houseHistory, houseModes, housePoints, houseTitle, houseUI, prepareHouse };
+
+// The meter's red and black leads. probes holds [red, black] once both touch the circuit; a black lead
+// placed before the red one waits in blackPin. In the insulation test the black lead stays on earth.
+export function probePins() {
+  return {red:houseUI.probes[0] || null,black:houseUI.probes[1] || houseUI.blackPin || null};
+}

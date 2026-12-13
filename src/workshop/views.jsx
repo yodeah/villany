@@ -5,7 +5,7 @@ import { label, number, say, state, tr } from '../state.js';
 import { isProtection, isSwitchPart, loadLevel, readMeter, houseParts, houseRoom, houseRooms, houseStarter, houseTargetRooms, houseTerm, lampLabels, lampLevel, predictionLevel, readHouseMeter, shortWires, solveHouse, withHouseSwitches } from './circuit.js';
 import { voltageColors, wireColorsFor } from './routing.js';
 import { circuitLabels, hasInsulationTester, houseCalls, isMeterLevel, levelGroups, levelParts, meterHunts, meterLessons, meterTiers, nextLevel, tierNames } from './levels.js';
-import { activeHallGuide, activeTrace, detectiveCases, displayedHouse, faultLabels, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseFuture, houseHints, houseHistory, houseModes, housePoints, houseTitle, houseUI } from './model.js';
+import { activeHallGuide, activeTrace, detectiveCases, displayedHouse, faultLabels, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseFuture, houseHints, houseHistory, houseModes, housePoints, houseTitle, houseUI, probePins } from './model.js';
 
 function switchPosition(closed,part) {
   if (part?.type === 'changeover') return closed ? 'C–L2' : 'C–L1';
@@ -170,7 +170,8 @@ function HousePart({part,board,result,traceStep}) {
       title={say('Move','Mozgatás')+' '+name} aria-label={say('Move','Mozgatás')+' '+name}>⠿</button>}
     {Array.from({length:spec.pins},(_,i) => {
       const pin = houseTerm(id,i);
-      const probe = houseUI.probes.indexOf(pin);
+      const leads = houseUI.tool === 'meter' ? probePins() : {};
+      const probe = pin === leads.red ? 0 : pin === leads.black ? 1 : -1;
       const tracing = traceStep?.from === pin || traceStep?.to === pin;
       const wireEnd = houseUI.wireFocus !== null && board.wires[houseUI.wireFocus]?.includes(pin);
       const marked = houseUI.first === pin || probe >= 0 || tracing;
@@ -190,9 +191,7 @@ function houseMessage(board,result) {
   if (houseUI.add) return say('Choose an empty spot in a room.','Válassz egy üres helyet valamelyik helyiségben.');
   if (houseUI.move !== null) return say('Choose an empty spot to move the part. Its wires stay connected.','Válassz üres helyet a mozgatáshoz. A vezetékek csatlakoztatva maradnak.');
   if (houseUI.first) return say('Select a second terminal to connect a wire.','Válassz másik csatlakozási pontot a vezetékhez.');
-  if (houseUI.tool === 'meter' && houseUI.probes.length < 2) return houseUI.probes.length ?
-    say('Select a terminal for the black probe.','Válassz csatlakozási pontot a fekete mérőcsúcshoz.') :
-    say('Select a terminal for the red probe.','Válassz csatlakozási pontot a piros mérőcsúcshoz.');
+  if (houseUI.tool === 'meter' && houseUI.probes.length < 2) return say('Measure with the meter below: drag its red and black probes onto terminals, or tap terminals.','Mérj a lenti műszerrel: húzd a piros és a fekete mérőcsúcsot csatlakozási pontokra, vagy koppints a pontokra.');
   return board.on ? say('Select two terminals to connect a wire. Click a switch to flip it.','Vezetékhez válassz két csatlakozási pontot. A kapcsolóra kattintva átválthatod.') :
     say('The supply is off. Turn it on to test your circuit.','A tápegység ki van kapcsolva. Kapcsold be az áramkör kipróbálásához.');
 }
@@ -360,8 +359,7 @@ function WorkshopBoard({board,result,guide,guideStep,mode,hasPlacement}) {
     {guideStep < 3 && <div className="house-board-foot">
       <p>{replay ? say('Orange outlines mark lamps whose actual result differed from the test goal.','Narancssárga keret jelöli azokat a lámpákat, amelyek működése eltért a tesztben elvárttól.') :
         isMeterLevel(state.house.mode) && houseUI.meterMode === 'ins' ? say('Tap a terminal to test its insulation to earth. Tap the RCD, a breaker or a switch to flip it.','Koppints egy pontra a föld felé mért szigetelés vizsgálatához. A FI relére, kismegszakítóra vagy kapcsolóra koppintva átválthatod.') :
-        isMeterLevel(state.house.mode) ? (houseUI.probes.length === 1 ? say('Now tap a terminal for the black probe.','Most koppints egy pontra a fekete mérőcsúcshoz.') :
-          say('Tap a terminal for the red probe, then one for the black probe. Tap a switch to flip it.','Koppints egy pontra a piros, majd egy másikra a fekete mérőcsúcshoz. A kapcsolóra koppintva átválthatod.')) :
+        isMeterLevel(state.house.mode) ? say('Drag the red and black probes from the meter onto two terminals, or tap two terminals: red first, then black. Tap a switch to flip it.','Húzd a piros és a fekete mérőcsúcsot a műszerről két csatlakozási pontra, vagy koppints két pontra: előbb a pirosra, aztán a feketére. A kapcsolóra koppintva átválthatod.') :
         guideStep > 0 && !houseUI.first ? say('Tap two terminals or drag between them to connect a wire.','A vezetékhez koppints két csatlakozási pontra, vagy húzd az egyiket a másikhoz.') : houseMessage(board,result)}</p>
       <TripNote board={board} />
       {houseUI.tool === 'meter' && <Multimeter board={board} />}
@@ -385,6 +383,27 @@ function TripNote({board}) {
     {' '}{say('An RCD trips when current leaks to earth. A breaker trips on a short circuit or an overload. Tap it to reset it.','A FI relé akkor old le, ha áram szivárog a földbe. A kismegszakító rövidzárlatra vagy túlterhelésre old le. Koppints rá a visszakapcsoláshoz.')}</p>;
 }
 
+const dialModes = [
+  {mode:'volt',angle:-50,label:'V⎓',name:pair('Volts','Volt')},
+  {mode:'ohm',angle:0,label:'Ω',name:pair('Ohms','Ohm')},
+  {mode:'ins',angle:50,label:'MΩ⏚',name:pair('Insulation','Szigetelés')}
+];
+
+function MeterProbe({color,pin,pinName,disabled}) {
+  const red = color === 'red';
+  const name = red ? say('Red probe','Piros mérőcsúcs') : say('Black probe','Fekete mérőcsúcs');
+  const where = disabled ? say('on earth','a földön') : pin ? pinName(pin) : say('in its socket','a helyén');
+  return <div className={'meter-jack jack-'+color}>
+    <span className="meter-jack-label" aria-hidden="true">{red ? 'VΩ' : 'COM'}</span>
+    <button type="button" id={'probe-'+color} className={'meter-probe probe-'+color+(pin ? ' is-out' : '')} data-work="probe" data-value={color}
+      disabled={disabled} aria-pressed={houseUI.probeNext === color}
+      aria-label={`${name}: ${where}. ${say('Drag it onto a terminal, or tap it and then a terminal.','Húzd egy csatlakozási pontra, vagy koppints rá, majd egy pontra.')}`}>
+      <span className="meter-probe-tip" aria-hidden="true" /><span className="meter-probe-grip" aria-hidden="true" />
+    </button>
+    <span className="meter-jack-where small">{where}</span>
+  </div>;
+}
+
 function Multimeter({board}) {
   const mode = houseUI.meterMode;
   const insulation = hasInsulationTester(state.house.mode);
@@ -393,29 +412,42 @@ function Multimeter({board}) {
   const screen = !reading ? '- - -' : reading.live ? say('OFF?','KI?') : reading.mode !== 'volt' ?
     (reading.ohms === Infinity ? 'OL' : digits(reading.ohms,1)+' Ω') : reading.volts === null ? '- - -' : digits(Math.abs(reading.volts) < 0.005 ? 0 : reading.volts,2)+' V';
   const beep = reading?.mode === 'ohm' && reading.ohms === 0;
-  const [red,black] = houseUI.probes;
+  const {red,black} = probePins();
   const pinName = pin => board.parts.some(part => part.id === Number(pin.split(':')[0])) ? housePinName(board,pin) : '—';
-  const message = mode === 'ins' ? (!reading ? say('Tap one terminal. The black lead is on earth.','Koppints egy pontra. A fekete vezeték a földön van.') :
+  const next = houseUI.probeNext;
+  const message = next ? (next === 'red' ? say('Red probe in hand: tap a terminal.','Piros mérőcsúcs a kezedben: koppints egy pontra.') : say('Black probe in hand: tap a terminal.','Fekete mérőcsúcs a kezedben: koppints egy pontra.')) :
+    mode === 'ins' ? (!reading ? say('Drag the red probe onto one terminal, or tap a terminal. The black lead is on earth.','Húzd a piros mérőcsúcsot egy pontra, vagy koppints egy pontra. A fekete vezeték a földön van.') :
       reading.live ? say('Turn the supply off first. An insulation tester drives its own high test voltage.','Előbb kapcsold ki a tápot. A szigetelésmérő saját, nagy mérőfeszültséget használ.') :
       reading.ohms === Infinity ? say('OL: healthy. No current leaks from here to earth.','OL: rendben. Innen nem szivárog áram a földbe.') :
       say('Low insulation: current leaks to earth somewhere on this circuit. The lowest reading is closest to the fault.','Gyenge szigetelés: ezen az áramkörön valahol áram szivárog a földbe. A legkisebb érték van a legközelebb a hibához.')) :
-    houseUI.probes.length === 0 ? say('Tap a terminal for the red probe.','Koppints egy pontra a piros mérőcsúcshoz.') :
-    houseUI.probes.length === 1 ? say('Tap a terminal for the black probe.','Koppints egy pontra a fekete mérőcsúcshoz.') :
+    !red && !black ? '' :
+    !black ? say('Now place the black probe.','Most tedd le a fekete mérőcsúcsot.') :
+    !red ? say('Now place the red probe.','Most tedd le a piros mérőcsúcsot.') :
     reading.live ? say('Turn the supply off first. Measuring resistance on a live circuit gives a false reading and can damage a real meter.','Előbb kapcsold ki a tápot. Feszültség alatti áramkörön az ellenállásmérés hamis értéket ad, és egy valódi műszert károsíthat.') :
     reading.mode === 'volt' && reading.volts === null ? say('No reading: these terminals have no path to the supply.','Nincs mérés: ezeknek a pontoknak nincs útja a táphoz.') :
     beep ? say('Beep: continuity. The terminals are joined by a conductor.','Sípolás: folytonosság. A pontokat vezető köti össze.') :
     reading.mode === 'ohm' && reading.ohms === Infinity ? say('OL: open circuit. No path between the probes.','OL: szakadás. Nincs út a mérőcsúcsok között.') : '';
   const verdict = reading?.mode === 'ins' && !reading.live ? (reading.ohms === Infinity ? 'is-pass' : 'is-fail') : '';
+  const modes = dialModes.filter(entry => entry.mode !== 'ins' || insulation);
+  const angle = (modes.find(entry => entry.mode === mode) || modes[0]).angle;
   return <div className="multimeter" role="group" aria-label={say('Multimeter','Multiméter')}>
-    <div className="multimeter-modes">
-      <Tool action="meter-mode" value="volt" aria-pressed={mode === 'volt'}>{say('Volts','Volt')} V⎓</Tool>
-      <Tool action="meter-mode" value="ohm" aria-pressed={mode === 'ohm'}>{say('Ohms','Ohm')} Ω</Tool>
-      {insulation && <Tool action="meter-mode" value="ins" aria-pressed={mode === 'ins'}>{say('Insulation','Szigetelés')} ⏚</Tool>}
+    <div className="meter-body">
+      <div className="meter-head"><span className="meter-brand">CS-6</span><span className="meter-kind">{say('Digital multimeter','Digitális multiméter')}</span></div>
+      <output className={'multimeter-screen'+(reading?.live ? ' is-warning' : '')+(verdict ? ' '+verdict : '')} id="multimeter-screen">
+        <span className="meter-mode-tag" aria-hidden="true">{mode === 'volt' ? 'DC' : mode === 'ohm' ? 'Ω' : 'INS'}</span>{screen}{beep && <span aria-hidden="true"> ♪</span>}</output>
+      <div className="meter-controls">
+      <div className="meter-dial" role="group" aria-label={say('Measuring range','Méréshatár')}>
+        {modes.map(entry => <Tool key={entry.mode} action="meter-mode" value={entry.mode} aria-pressed={mode === entry.mode} aria-label={tr(entry.name)}
+          className={'meter-range range-'+entry.mode} style={{'--a':entry.angle+'deg'}}>{entry.label}</Tool>)}
+        <span className="meter-knob" aria-hidden="true" style={{'--a':angle+'deg'}}><i /></span>
+      </div>
+      <div className="meter-jacks">
+        <MeterProbe color="black" pin={black} pinName={pinName} disabled={mode === 'ins'} />
+        <MeterProbe color="red" pin={red} pinName={pinName} />
+      </div>
+      </div>
     </div>
-    <output className={'multimeter-screen'+(reading?.live ? ' is-warning' : '')+(verdict ? ' '+verdict : '')} id="multimeter-screen">{screen}{beep && <span aria-hidden="true"> ♪</span>}</output>
-    <p className="multimeter-probes small"><span className="probe-dot probe-red" aria-hidden="true" />{say('Red','Piros')}: {red ? pinName(red) : '—'}
-      <span className="probe-dot probe-black" aria-hidden="true" />{say('Black','Fekete')}: {mode === 'ins' ? say('Earth','Föld') : black ? pinName(black) : '—'}</p>
-    {message && <p className="small muted multimeter-note">{message}</p>}
+    {message && <p className="small multimeter-note" role="status">{message}</p>}
   </div>;
 }
 

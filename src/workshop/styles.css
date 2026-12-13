@@ -60,16 +60,10 @@
 .type-changeover .house-pin.pin-2{left:50%;top:100%;width:38px;height:24px}
 .type-changeover .house-pin.pin-1{left:100%}
 .house-meter-workspace{grid-template-columns:minmax(0,1fr)}
-.multimeter{display:grid;gap:.45rem;margin-top:.6rem;padding:.7rem;border-radius:12px;background:#2a2f2c;color:#f2f4ee;box-shadow:inset 0 0 0 3px #f2c230}
-.multimeter-modes{display:flex;gap:.4rem;flex-wrap:wrap}
-.multimeter-modes .house-tool{min-height:40px;background:#3d4440;color:#f2f4ee;border-color:#59625c}
-.multimeter-modes .house-tool[aria-pressed="true"]{background:#f2c230;color:#1d211f;border-color:#f2c230}
+.multimeter{display:grid;gap:.45rem;margin-top:.6rem;justify-items:center}
 .multimeter-screen{display:block;font:700 clamp(1.6rem,6vw,2.2rem)/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;background:#c9d6b0;color:#1d2a18;border-radius:8px;padding:.45rem .7rem;text-align:right;letter-spacing:.04em;box-shadow:inset 0 2px 4px #0005}
 .multimeter-screen.is-warning{background:#f1c9b8;color:#6e2414}
-.multimeter-probes{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem;margin:0}
-.multimeter .multimeter-note{color:#cfd6cc;margin:0}
-.probe-dot{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;border:2px solid #f2f4ee}
-.probe-red{background:#d63a2a}.probe-black{background:#111}
+.multimeter .multimeter-note{color:var(--muted);margin:0;text-align:center;max-width:24rem}
 .house-meter-steps{list-style:none;padding:0;margin:.4rem 0;display:grid;gap:.45rem}
 .house-meter-steps li{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem .6rem;border:1px solid var(--line);border-radius:8px}
 .house-meter-steps li.is-done{background:#eff4e9;border-color:#a9c3a5}
@@ -92,7 +86,6 @@
 .part-tripped .part-body{background:#ffe2c8;border-color:#d9630b;box-shadow:0 0 0 3px #f6a15a66}
 .part-tripped .house-toggle{background:#d9630b}
 .house-trip-note{margin:.5rem 0 0;padding:.55rem .7rem;border-radius:8px;background:#fff1e3;border:1px solid #f0a86a;color:#6b3206;font-size:.88rem}
-.multimeter-modes .house-tool{flex:1 1 auto}
 .multimeter-screen.is-pass{background:#bfe3b8}
 .multimeter-screen.is-fail{background:#f6c4b4;color:#6e1a0b}
 .house-call-tools{margin:.3rem 0 .6rem;padding-left:1.1rem;display:grid;gap:.3rem}
@@ -113,3 +106,36 @@
 @media(max-width:560px){.house-palette{top:calc(-1 * var(--tray-top,0px))}.house-board-wrap{scroll-margin-top:5rem}
 .house-palette .house-tray{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:.2rem}
 .house-palette .house-tool{flex:0 0 4.4rem;touch-action:pan-x pan-y;overflow-wrap:normal;hyphens:auto}}
+/* Handheld multimeter: holster, LCD, rotary range dial and two probe jacks */
+.meter-body{width:min(100% - 20px,320px);display:grid;gap:.6rem;padding:.75rem .8rem .7rem;border-radius:22px 22px 30px 30px;background:#2a2f2c;color:#f2f4ee;
+  box-shadow:0 0 0 8px #f2c230,0 0 0 9px #b48d17,0 6px 16px 9px #14281c33;margin:10px 10px 12px}
+.meter-head{display:flex;justify-content:space-between;align-items:baseline;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#cfd6cc}
+.meter-brand{font-weight:900;color:#f2c230;font-size:.85rem}
+.meter-body .multimeter-screen{position:relative;border:3px solid #151816;min-height:3.2rem;display:flex;align-items:center;justify-content:flex-end}
+.meter-mode-tag{position:absolute;left:.5rem;top:.3rem;font-size:.62rem;letter-spacing:.06em;opacity:.75}
+.meter-controls{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:end;gap:.3rem}
+.meter-dial{position:relative;height:124px}
+.meter-knob{position:absolute;left:50%;top:78px;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#5d6661,#1b1e1c 70%);box-shadow:0 0 0 4px #3d4440,0 3px 6px #0008;transform:rotate(var(--a));transition:transform .25s}
+.meter-knob i{position:absolute;left:50%;top:5px;width:6px;height:28px;margin-left:-3px;border-radius:3px;background:#f2c230}
+@media (prefers-reduced-motion:reduce){.meter-knob{transition:none}}
+.meter-dial .meter-range{position:absolute;left:50%;top:78px;width:46px;height:44px;min-height:44px;margin:-22px 0 0 -23px;padding:0;justify-content:center;
+  border-radius:50%;background:#3d4440;color:#f2f4ee;border:1px solid #59625c;font-weight:800;font-size:.82rem;
+  transform:rotate(var(--a)) translateY(-66px) rotate(calc(-1 * var(--a)))}
+.meter-dial .meter-range[aria-pressed="true"]{background:#f2c230;color:#1d211f;border-color:#f2c230}
+.meter-dial .range-ins{font-size:.68rem}
+.meter-jacks{display:flex;justify-content:space-around;gap:.3rem}
+.meter-jack{display:grid;justify-items:center;gap:.25rem;min-width:0;flex:1}
+.meter-jack-label{font-size:.7rem;font-weight:800;letter-spacing:.06em;color:#cfd6cc}
+.meter-jack-where{color:#e1e7dc;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+.meter-probe{position:relative;width:44px;height:84px;border:0;background:transparent;padding:0;display:grid;justify-items:center;align-content:start;touch-action:none;cursor:grab;
+  user-select:none;-webkit-user-select:none}
+.meter-probe:disabled{cursor:default;opacity:.45}
+.meter-probe-tip{width:4px;height:16px;border-radius:2px 2px 0 0;background:linear-gradient(#dfe5e2,#8d9692)}
+.meter-probe-grip{width:16px;height:62px;border-radius:5px 5px 8px 8px;box-shadow:inset -3px 0 0 #0003,0 0 0 2px #f2f4ee55}
+.probe-red .meter-probe-grip{background:#c8321f}.probe-black .meter-probe-grip{background:#111;box-shadow:inset -3px 0 0 #fff2,0 0 0 2px #f2f4ee88}
+.meter-probe::after{content:"";position:absolute;bottom:-6px;width:22px;height:10px;border-radius:50%;background:#111;box-shadow:inset 0 0 0 3px #555}
+.meter-probe.is-out .meter-probe-tip,.meter-probe.is-out .meter-probe-grip{opacity:.35}
+.meter-probe[aria-pressed="true"] .meter-probe-grip{outline:3px solid #f2c230;outline-offset:2px}
+.meter-probe:focus-visible{outline:3px solid #f2c230;outline-offset:2px;border-radius:8px}
+.house-drag-lead{height:4px}.house-drag-lead.lead-red{background:#c8321f}.house-drag-lead.lead-black{background:#1d1d1b}

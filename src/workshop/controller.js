@@ -4,7 +4,7 @@ import { number, save, say, state, tr } from '../state.js';
 import { assessLevel, callFinished, hasInsulationTester, houseCalls, isMeterLevel, meterHunts, meterLessons, repairFault } from './levels.js';
 import { houseEfficiency, isProtection, liveTerminals, settleProtection, isSwitchPart, readMeter, houseParts, houseRoom, houseStarter, lampLabels, predictionLevel, readHouseMeter, shortWires, solveHouse } from './circuit.js';
 import { nearestWire, nextWireColor, pointAlong, routeWires, wireColorsFor } from './routing.js';
-import { activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseFuture, houseHints, houseHistory, housePoints, houseUI } from './model.js';
+import { probePins, activeHallGuide, activeTrace, currentHouse, detectiveCases, displayedHouse, hallGuideHints, hallGuideStep, hallGuideSteps, houseBoardKey, houseFuture, houseHints, houseHistory, housePoints, houseUI } from './model.js';
 
 let houseObserver;
 let drawnWires = [];
@@ -110,6 +110,40 @@ function drawHouseWires() {
     ctx.fillText(String(i+1),spot[0],spot[1]+0.5);
   }
   ctx.globalAlpha = 1;
+  if (houseUI.tool === 'meter') drawMeterLeads(ctx,rect,terminal);
+}
+// The meter sits below the plan, so each lead rises from the bottom edge to the terminal its probe touches.
+function drawMeterLeads(ctx,rect,terminal) {
+  const {red,black} = probePins();
+  const leads = [[black,'#1d1d1b',0.42],[red,'#c8321f',0.58]];
+  for (const [pin,color,at] of leads) {
+    const end = pin && terminal(pin);
+    if (!end) continue;
+    const x0 = rect.width*at, y0 = rect.height+4;
+    const tipX = end.x, tipY = end.y+16;
+    ctx.beginPath();
+    ctx.moveTo(x0,y0);
+    ctx.bezierCurveTo(x0,y0-50,tipX,tipY+60,tipX,tipY);
+    ctx.strokeStyle = '#fffdf1';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    // Probe body and metal tip touching the terminal.
+    ctx.beginPath();
+    ctx.moveTo(tipX,tipY);
+    ctx.lineTo(end.x,end.y+6);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(end.x,end.y+6);
+    ctx.lineTo(end.x,end.y);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#9aa3a0';
+    ctx.stroke();
+  }
 }
 function houseWireAt(clientX,clientY) {
   const plan = document.getElementById('house-plan');
@@ -198,7 +232,7 @@ function houseAnnounce(en,hu) {
   if (region) region.textContent = say(en,hu);
 }
 function clearHouseSelection() {
-  Object.assign(houseUI,{add:null,move:null,first:null,probes:[],wireFocus:null});
+  Object.assign(houseUI,{add:null,move:null,first:null,probes:[],blackPin:null,probeNext:null,wireFocus:null});
 }
 function showHallGuide(focus,hint) {
   const guide = activeHallGuide();
@@ -284,32 +318,48 @@ function placeHousePart(action,value,slot) {
   if (guide) showHallGuide('part-'+id);
   else houseAnnounce(action === 'add' ? 'Part placed.' : 'Part moved.',action === 'add' ? 'Alkatrész elhelyezve.' : 'Alkatrész áthelyezve.');
 }
+function liftProbes(pin) {
+  Object.assign(houseUI,{probes:[],blackPin:null,probeNext:null});
+  updateHouse('pin-'+pin);
+}
+function placeProbe(color,pin) {
+  houseUI.tool = 'meter';
+  houseUI.probeNext = null;
+  if (houseUI.meterMode === 'ins') {
+    if (color === 'black') return houseAnnounce('The black lead stays on earth for the insulation test.','A szigetelésméréshez a fekete vezeték a földön marad.');
+    houseUI.probes = [pin];
+  } else {
+    let {red,black} = probePins();
+    if (color === 'red') { red = pin; if (black === pin) black = null; }
+    else { black = pin; if (red === pin) red = null; }
+    houseUI.probes = red && black ? [red,black] : red ? [red] : [];
+    houseUI.blackPin = !red && black ? black : null;
+  }
+  updateHouse('pin-'+pin);
+  if (houseUI.meterMode === 'ins' || houseUI.probes.length === 2) {
+    const measurement = houseUI.meterMode === 'volt' ? readHouseMeter(solveHouse(displayedHouse()),houseUI.probes) : null;
+    if (state.house.mode === 'detective' && measurement !== null) {
+      const notes = state.house.meterNotes[state.house.ticket] ||= [];
+      notes.push({pins:[...houseUI.probes],volts:measurement});
+      if (notes.length > 5) notes.shift();
+      save();
+      updateHouse('pin-'+pin);
+    }
+    meterAnnouncement();
+  } else houseAnnounce(color === 'red' ? 'Red probe placed.' : 'Black probe placed.',color === 'red' ? 'Piros mérőcsúcs a helyén.' : 'Fekete mérőcsúcs a helyén.');
+}
 function selectHousePin(pin) {
   const board = currentHouse();
   if (isMeterLevel(state.house.mode)) houseUI.tool = 'meter';
-  if (houseUI.tool === 'meter' && houseUI.meterMode === 'ins') {
-    houseUI.probes = houseUI.probes[0] === pin ? [] : [pin];
-    updateHouse('pin-'+pin);
-    meterAnnouncement();
-    return;
-  }
   if (houseUI.tool === 'meter') {
-    if (houseUI.probes.length === 2) houseUI.probes = [pin];
-    else if (houseUI.probes[0] === pin) houseUI.probes = [];
-    else houseUI.probes.push(pin);
-    updateHouse('pin-'+pin);
-    if (houseUI.probes.length === 2) {
-      const measurement = houseUI.meterMode === 'volt' ? readHouseMeter(solveHouse(displayedHouse()),houseUI.probes) : null;
-      if (state.house.mode === 'detective' && measurement !== null) {
-        const notes = state.house.meterNotes[state.house.ticket] ||= [];
-        notes.push({pins:[...houseUI.probes],volts:measurement});
-        if (notes.length > 5) notes.shift();
-        save();
-        updateHouse('pin-'+pin);
-      }
-      meterAnnouncement();
+    if (houseUI.probeNext) return placeProbe(houseUI.probeNext,pin);
+    if (houseUI.meterMode === 'ins' || houseUI.probes.length === 2) {
+      if (houseUI.probes[0] === pin && houseUI.meterMode === 'ins') return liftProbes(pin);
+      Object.assign(houseUI,{probes:[],blackPin:null});
+      return placeProbe('red',pin);
     }
-    return;
+    if (houseUI.probes[0] === pin) return liftProbes(pin);
+    return placeProbe(houseUI.probes.length ? 'black' : 'red',pin);
   }
   if (houseUI.add || houseUI.move !== null) clearHouseSelection();
   const first = houseUI.first;
@@ -353,9 +403,19 @@ function houseAction(action,value,origin = '') {
     document.getElementById('house-mission')?.scrollIntoView({block:'nearest'});
     return;
   }
+  if (action === 'probe') {
+    // Tapping a probe picks it up; the next terminal tapped gets it. Tapping it again puts it back.
+    const color = value === 'black' ? 'black' : 'red';
+    houseUI.tool = 'meter';
+    houseUI.probeNext = houseUI.probeNext === color ? null : color;
+    if (houseUI.probeNext) houseAnnounce(color === 'red' ? 'Red probe picked up. Tap a terminal.' : 'Black probe picked up. Tap a terminal.',
+      color === 'red' ? 'Piros mérőcsúcs a kezedben. Koppints egy pontra.' : 'Fekete mérőcsúcs a kezedben. Koppints egy pontra.');
+    updateHouse('probe-'+color);
+    return;
+  }
   if (action === 'meter-mode') {
     const next = value === 'ohm' ? 'ohm' : value === 'ins' && hasInsulationTester(mode) ? 'ins' : 'volt';
-    if ((next === 'ins') !== (houseUI.meterMode === 'ins')) houseUI.probes = [];
+    if ((next === 'ins') !== (houseUI.meterMode === 'ins')) Object.assign(houseUI,{probes:[],blackPin:null,probeNext:null});
     houseUI.meterMode = next;
     houseUI.tool = 'meter';
     updateHouse(focus);
@@ -757,7 +817,7 @@ document.addEventListener('pointerdown',event => {
   houseSuppressClick = false;
   if (state.page !== 'house' || houseUI.replay) return;
   const control = event.target.closest('[data-work]');
-  if (!control || !['add','move','pin'].includes(control.dataset.work)) return;
+  if (!control || !['add','move','pin','probe'].includes(control.dataset.work)) return;
   const touch = event.pointerType === 'touch';
   if (touch && control.dataset.work === 'add' && !event.target.closest('.house-part-handle')) return;
   houseDrag = {control,id:event.pointerId,x:event.clientX,y:event.clientY,touch,active:false};
@@ -774,12 +834,17 @@ document.addEventListener('pointermove',event => {
     drag.ghost = document.createElement('div');
     drag.ghost.className = 'house-ghost';
     const {work,value} = drag.control.dataset;
-    drag.ghost.textContent = work === 'pin' ? say('Terminal','Csatlakozási pont') :
+    drag.ghost.textContent = work === 'probe' ? (value === 'black' ? say('Black probe','Fekete mérőcsúcs') : say('Red probe','Piros mérőcsúcs')) :
+      work === 'pin' ? say('Terminal','Csatlakozási pont') :
       work === 'add' ? tr(houseParts[value].name) : say('Move part','Alkatrész mozgatása');
     document.body.appendChild(drag.ghost);
     const plan = document.getElementById('house-plan');
     plan.classList.add('has-drag');
-    if (work === 'pin') {
+    if (work === 'probe') {
+      drag.wire = document.createElement('div');
+      drag.wire.className = 'house-drag-wire house-drag-lead lead-'+value;
+      document.body.appendChild(drag.wire);
+    } else if (work === 'pin') {
       drag.wire = document.createElement('div');
       drag.wire.className = 'house-drag-wire';
       if (state.house.wireColors !== 'voltage') drag.wire.style.background = nextWireColor(currentHouse().wires);
@@ -814,7 +879,10 @@ document.addEventListener('pointerup',event => {
   stopHouseDrag();
   if (!drag.active) return;
   houseSuppressClick = true;
-  if (work === 'pin') {
+  if (work === 'probe') {
+    const pin = houseDropPin(event.clientX,event.clientY,drag.control,true);
+    if (pin) placeProbe(value === 'black' ? 'black' : 'red',pin.dataset.value);
+  } else if (work === 'pin') {
     const pin = houseDropPin(event.clientX,event.clientY,drag.control,drag.touch);
     if (pin) {
       clearHouseSelection();
@@ -885,7 +953,7 @@ document.addEventListener('keydown',event => {
   if (event.key !== 'Escape') return;
   if (houseUI.replay) return houseAction('replay','');
   if (houseUI.wireFocus !== null) return houseAction('wire-focus','');
-  if (!houseDrag && !houseUI.add && houseUI.move === null && !houseUI.first && !houseUI.probes.length) return;
+  if (!houseDrag && !houseUI.add && houseUI.move === null && !houseUI.first && !houseUI.probes.length && !houseUI.blackPin && !houseUI.probeNext) return;
   stopHouseDrag();
   clearHouseSelection();
   updateHouse('[data-work="wire"]');
